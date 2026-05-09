@@ -5,11 +5,17 @@ import isp.operating.system.DesignConstants;
 import isp.operating.system.RoundedPanel;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
+import javax.swing.table.DefaultTableCellRenderer;
+import javax.swing.table.DefaultTableModel;
+import javax.swing.table.JTableHeader;
 import java.awt.*;
 
 public class ReportGangguanPanel extends JPanel {
     private CalendarDatePicker dpDari;
     private CalendarDatePicker dpSampai;
+    private JTable table;
+    private DefaultTableModel model;
+    private JButton btnExport;
 
     public ReportGangguanPanel() {
         initComponents();
@@ -39,9 +45,130 @@ public class ReportGangguanPanel extends JPanel {
         btnTampilkan.setFocusPainted(false);
         btnTampilkan.setCursor(new Cursor(Cursor.HAND_CURSOR));
         btnTampilkan.setOpaque(true);
+        btnTampilkan.setPreferredSize(new Dimension(120, 36));
+        btnTampilkan.addActionListener(e -> loadData(dpDari.getText(), dpSampai.getText()));
 
         contentLabel.setFont(DesignConstants.FONT_BODY);
         contentLabel.setForeground(DesignConstants.TEXT_MUTED);
+        contentLabel.setVisible(false);
+        
+        cardReport.setLayout(new BorderLayout(0, 16));
+        
+        JPanel topPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 16, 0));
+        topPanel.setOpaque(false);
+        
+        JPanel pnlLeftDari = new JPanel(new BorderLayout(0, 4));
+        pnlLeftDari.setOpaque(false);
+        pnlLeftDari.add(lblDari, BorderLayout.NORTH);
+        pnlDari.setPreferredSize(new Dimension(200, 36));
+        pnlLeftDari.add(pnlDari, BorderLayout.CENTER);
+        
+        JPanel pnlLeftSampai = new JPanel(new BorderLayout(0, 4));
+        pnlLeftSampai.setOpaque(false);
+        pnlLeftSampai.add(lblSampai, BorderLayout.NORTH);
+        pnlSampai.setPreferredSize(new Dimension(200, 36));
+        pnlLeftSampai.add(pnlSampai, BorderLayout.CENTER);
+        
+        JPanel pnlAction = new JPanel(new BorderLayout(0, 4));
+        pnlAction.setOpaque(false);
+        pnlAction.add(new JLabel(" "), BorderLayout.NORTH); // Spacer
+        
+        JPanel actionButtons = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+        actionButtons.setOpaque(false);
+        actionButtons.add(btnTampilkan);
+        
+        btnExport = new JButton("Export CSV");
+        btnExport.setFont(DesignConstants.FONT_BUTTON);
+        btnExport.setForeground(Color.WHITE);
+        btnExport.setBackground(DesignConstants.SUCCESS_COLOR);
+        btnExport.setBorder(new EmptyBorder(0, 20, 0, 20));
+        btnExport.setFocusPainted(false);
+        btnExport.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        btnExport.setOpaque(true);
+        btnExport.setPreferredSize(new Dimension(120, 36));
+        btnExport.addActionListener(e -> isp.operating.system.util.CSVExporter.exportToCSV(table, "Report_Gangguan"));
+        actionButtons.add(btnExport);
+        
+        pnlAction.add(actionButtons, BorderLayout.CENTER);
+        
+        topPanel.add(pnlLeftDari);
+        topPanel.add(pnlLeftSampai);
+        topPanel.add(pnlAction);
+        
+        cardReport.removeAll();
+        cardReport.add(topPanel, BorderLayout.NORTH);
+        
+        table = new JTable();
+        model = new DefaultTableModel(
+            new Object [][] {},
+            new String [] {
+                "No", "Teknisi", "Total Laporan", "Selesai", "Pending"
+            }
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false, false, false, false
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        };
+        table.setModel(model);
+        table.setRowHeight(40);
+        table.setIntercellSpacing(new Dimension(0, 1));
+        table.setShowHorizontalLines(true);
+        table.setShowVerticalLines(false);
+        table.setGridColor(DesignConstants.BORDER_COLOR);
+        table.setSelectionBackground(DesignConstants.PRIMARY_BLUE.brighter());
+        table.setSelectionForeground(DesignConstants.TEXT_COLOR);
+        table.setFont(DesignConstants.FONT_BODY);
+        table.setForeground(DesignConstants.TEXT_COLOR);
+        table.setBackground(DesignConstants.SURFACE_COLOR);
+
+        JTableHeader hdr = table.getTableHeader();
+        hdr.setFont(DesignConstants.FONT_LABEL);
+        hdr.setBackground(DesignConstants.BACKGROUND_COLOR);
+        hdr.setForeground(DesignConstants.TEXT_MUTED);
+        hdr.setPreferredSize(new Dimension(100, 40));
+        hdr.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, DesignConstants.BORDER_COLOR));
+        ((DefaultTableCellRenderer) hdr.getDefaultRenderer()).setHorizontalAlignment(SwingConstants.LEFT);
+        
+        JScrollPane scrollPane = new JScrollPane(table);
+        scrollPane.setBorder(BorderFactory.createEmptyBorder());
+        scrollPane.getViewport().setBackground(DesignConstants.SURFACE_COLOR);
+        cardReport.add(scrollPane, BorderLayout.CENTER);
+        
+        cardReport.revalidate();
+        cardReport.repaint();
+    }
+
+    private void loadData(String dari, String sampai) {
+        model.setRowCount(0);
+        String sql = "SELECT dt.nama AS teknisi, COUNT(g.id) AS total_laporan, " +
+                     "SUM(CASE WHEN g.status_gangguan = 'Selesai' THEN 1 ELSE 0 END) AS selesai, " +
+                     "SUM(CASE WHEN g.status_gangguan != 'Selesai' THEN 1 ELSE 0 END) AS pending " +
+                     "FROM data_teknisi dt " +
+                     "LEFT JOIN gangguan g ON dt.id = g.id_teknisi " +
+                     "WHERE g.tanggal_laporan BETWEEN STR_TO_DATE(?, '%d/%m/%Y') AND STR_TO_DATE(?, '%d/%m/%Y') " +
+                     "GROUP BY dt.id, dt.nama";
+        
+        try (java.sql.Connection conn = isp.operating.system.Koneksi.getConnection();
+             java.sql.PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, dari);
+            ps.setString(2, sampai);
+            try (java.sql.ResultSet rs = ps.executeQuery()) {
+                int i = 1;
+                while (rs.next()) {
+                    model.addRow(new Object[]{
+                        i++, 
+                        rs.getString("teknisi"), 
+                        rs.getInt("total_laporan"), 
+                        rs.getInt("selesai"), 
+                        rs.getInt("pending")
+                    });
+                }
+            }
+        } catch (Exception e) { e.printStackTrace(); }
     }
 
     @SuppressWarnings("unchecked")
