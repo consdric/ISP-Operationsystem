@@ -5,11 +5,17 @@ import isp.operating.system.DesignConstants;
 import isp.operating.system.RoundedPanel;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
+import javax.swing.table.DefaultTableModel;
 import java.awt.*;
+import java.awt.event.ActionEvent;
 
 public class ReportInventoryPerangkatPanel extends JPanel {
     private CalendarDatePicker dpDari;
     private CalendarDatePicker dpSampai;
+    private JTable table;
+    private DefaultTableModel model;
+    private JLabel lblTotalNilaiAset;
+    private JButton btnExport;
 
     public ReportInventoryPerangkatPanel() {
         initComponents();
@@ -20,28 +26,115 @@ public class ReportInventoryPerangkatPanel extends JPanel {
         titleLabel.setFont(DesignConstants.FONT_TITLE);
         titleLabel.setForeground(DesignConstants.TEXT_COLOR);
         
-        lblDari.setFont(DesignConstants.FONT_LABEL);
-        lblDari.setForeground(DesignConstants.TEXT_MUTED);
+        // Hide date filters as per requirement
+        lblDari.setVisible(false);
+        lblSampai.setVisible(false);
+        pnlDari.setVisible(false);
+        pnlSampai.setVisible(false);
+        btnTampilkan.setVisible(false);
+        contentLabel.setVisible(false);
         
-        lblSampai.setFont(DesignConstants.FONT_LABEL);
-        lblSampai.setForeground(DesignConstants.TEXT_MUTED);
-        
-        dpDari = new CalendarDatePicker(null);
-        pnlDari.add(dpDari, BorderLayout.CENTER);
-        
-        dpSampai = new CalendarDatePicker(null);
-        pnlSampai.add(dpSampai, BorderLayout.CENTER);
-        
-        btnTampilkan.setFont(DesignConstants.FONT_BUTTON);
-        btnTampilkan.setForeground(Color.WHITE);
-        btnTampilkan.setBackground(DesignConstants.PRIMARY_BLUE);
-        btnTampilkan.setBorder(new EmptyBorder(0, 20, 0, 20));
-        btnTampilkan.setFocusPainted(false);
-        btnTampilkan.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        btnTampilkan.setOpaque(true);
+        // Setup table
+        String[] columns = {"No", "Nama Barang", "Jenis", "Merk", "Sisa Stok", "Total Terjual", "Estimasi Nilai Aset"};
+        model = new DefaultTableModel(columns, 0) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
+        table = new JTable(model);
+        table.setRowHeight(40);
+        table.setIntercellSpacing(new Dimension(0, 1));
+        table.setShowHorizontalLines(true);
+        table.setShowVerticalLines(false);
+        table.setGridColor(DesignConstants.BORDER_COLOR);
+        table.setSelectionBackground(DesignConstants.SELECTION_BG);
+        table.setSelectionForeground(DesignConstants.TEXT_COLOR);
+        table.setFont(DesignConstants.FONT_BODY);
+        table.setForeground(DesignConstants.TEXT_COLOR);
+        table.setBackground(DesignConstants.SURFACE_COLOR);
 
-        contentLabel.setFont(DesignConstants.FONT_BODY);
-        contentLabel.setForeground(DesignConstants.TEXT_MUTED);
+        javax.swing.table.JTableHeader hdr = table.getTableHeader();
+        hdr.setFont(DesignConstants.FONT_LABEL);
+        hdr.setBackground(DesignConstants.BACKGROUND_COLOR);
+        hdr.setForeground(DesignConstants.TEXT_MUTED);
+        hdr.setPreferredSize(new Dimension(100, 40));
+        hdr.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, DesignConstants.BORDER_COLOR));
+        
+        JScrollPane scrollPane = new JScrollPane(table);
+        scrollPane.setBorder(BorderFactory.createEmptyBorder());
+        scrollPane.getViewport().setBackground(Color.WHITE);
+        
+        // Summary Label
+        lblTotalNilaiAset = new JLabel("Total Nilai Aset: Rp 0");
+        lblTotalNilaiAset.setFont(DesignConstants.FONT_SUBTITLE);
+        lblTotalNilaiAset.setForeground(DesignConstants.TEXT_COLOR);
+        
+        // Export Button
+        btnExport = new JButton("Export CSV");
+        btnExport.setFont(DesignConstants.FONT_BUTTON);
+        btnExport.setForeground(Color.WHITE);
+        btnExport.setBackground(DesignConstants.SUCCESS_COLOR);
+        btnExport.setBorder(new EmptyBorder(0, 20, 0, 20));
+        btnExport.setFocusPainted(false);
+        btnExport.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        btnExport.setOpaque(true);
+        btnExport.setPreferredSize(new Dimension(120, 36));
+        btnExport.addActionListener(e -> isp.operating.system.util.CSVExporter.exportToCSV(table, this));
+        
+        // Layout in cardReport
+        cardReport.setLayout(new BorderLayout(0, 20));
+        
+        JPanel headerPanel = new JPanel(new BorderLayout());
+        headerPanel.setOpaque(false);
+        headerPanel.add(lblTotalNilaiAset, BorderLayout.WEST);
+        headerPanel.add(btnExport, BorderLayout.EAST);
+        
+        cardReport.removeAll();
+        cardReport.add(headerPanel, BorderLayout.NORTH);
+        cardReport.add(scrollPane, BorderLayout.CENTER);
+        
+        cardReport.revalidate();
+        cardReport.repaint();
+        
+        loadData();
+    }
+
+    private void loadData() {
+        model.setRowCount(0);
+        long totalNilaiAsetAll = 0;
+        
+        String sql = "SELECT db.nama, db.jenis, db.merk, db.stock, db.harga, " +
+                     "COALESCE(SUM(dtp.jumlah), 0) AS total_terjual " +
+                     "FROM data_barang db " +
+                     "LEFT JOIN detail_transaksi_penjualan dtp ON db.id = dtp.id_barang " +
+                     "GROUP BY db.id, db.nama, db.jenis, db.merk, db.stock, db.harga";
+        
+        try (java.sql.Connection conn = isp.operating.system.Koneksi.getConnection();
+             java.sql.PreparedStatement ps = conn.prepareStatement(sql);
+             java.sql.ResultSet rs = ps.executeQuery()) {
+             
+            int i = 1;
+            while (rs.next()) {
+                int stock = rs.getInt("stock");
+                long harga = rs.getLong("harga");
+                long nilaiAset = stock * harga;
+                
+                totalNilaiAsetAll += nilaiAset;
+                
+                model.addRow(new Object[]{
+                    i++, 
+                    rs.getString("nama"), 
+                    rs.getString("jenis"), 
+                    rs.getString("merk"), 
+                    stock, 
+                    rs.getInt("total_terjual"), 
+                    String.format("Rp %,d", nilaiAset)
+                });
+            }
+            
+            lblTotalNilaiAset.setText("Total Nilai Aset: Rp " + String.format("%,d", totalNilaiAsetAll));
+        } catch (Exception e) { e.printStackTrace(); }
     }
 
     @SuppressWarnings("unchecked")
