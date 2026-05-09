@@ -15,20 +15,20 @@ public class DashboardPanel extends javax.swing.JPanel {
     private void loadData() {
         try (java.sql.Connection conn = isp.operating.system.Koneksi.getConnection()) {
             // 1. Total Pelanggan Aktif
-            try (java.sql.PreparedStatement ps = conn.prepareStatement("SELECT COUNT(*) FROM data_pelanggan WHERE status_pelanggan = 'Aktif' AND (is_delete IS NULL OR is_delete = 0)");
+            try (java.sql.PreparedStatement ps = conn.prepareStatement("SELECT COUNT(*) FROM data_pelanggan WHERE status_pelanggan = 'Aktif'");
                  java.sql.ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) lblVal1.setText(String.format("%,d", rs.getInt(1)));
             }
             
             // 2. Total Gangguan Pending
-            try (java.sql.PreparedStatement ps = conn.prepareStatement("SELECT COUNT(*) FROM gangguan WHERE status_gangguan != 'Selesai' AND (is_delete IS NULL OR is_delete = 0)");
+            try (java.sql.PreparedStatement ps = conn.prepareStatement("SELECT COUNT(*) FROM gangguan WHERE status_gangguan != 'Selesai'");
                  java.sql.ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) lblVal2.setText(String.format("%,d", rs.getInt(1)));
             }
             
             // 3. Total Pendapatan
             long totalPendapatan = 0;
-            try (java.sql.PreparedStatement ps = conn.prepareStatement("SELECT SUM(biaya_pemasangan) FROM installasi WHERE is_delete IS NULL OR is_delete = 0");
+            try (java.sql.PreparedStatement ps = conn.prepareStatement("SELECT SUM(biaya_pemasangan) FROM installasi");
                  java.sql.ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) totalPendapatan += rs.getLong(1);
             }

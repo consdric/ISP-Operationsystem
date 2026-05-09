@@ -28,8 +28,8 @@
       <Group type="103" groupAlignment="0" attributes="0">
           <Group type="102" attributes="0">
               <Group type="103" groupAlignment="0" attributes="0">
-                  <Component" titleLabel" min="-2" max="-2" attributes="0"/>
-                  <Component" cardReport" alignment="0" max="32767" attributes="0"/>
+                  <Component id="titleLabel" min="-2" max="-2" attributes="0"/>
+                  <Component id="cardReport" alignment="0" max="32767" attributes="0"/>
               </Group>
               <EmptySpace min="-2" pref="0" max="-2" attributes="0"/>
           </Group>
@@ -38,9 +38,9 @@
     <DimensionLayout dim="1">
       <Group type="103" groupAlignment="0" attributes="0">
           <Group type="102" alignment="0" attributes="0">
-              <Component" titleLabel" min="-2" max="-2" attributes="0"/>
+              <Component id="titleLabel" min="-2" max="-2" attributes="0"/>
               <EmptySpace min="-2" pref="24" max="-2" attributes="0"/>
-              <Component" cardReport" max="32767" attributes="0"/>
+              <Component id="cardReport" max="32767" attributes="0"/>
           </Group>
       </Group>
     </DimensionLayout>
@@ -71,19 +71,19 @@
           <Group type="103" groupAlignment="0" attributes="0">
               <Group type="102" attributes="0">
                   <Group type="103" groupAlignment="0" attributes="0">
-                      <Component" contentLabel" min="-2" max="-2" attributes="0"/>
+                      <Component id="contentLabel" min="-2" max="-2" attributes="0"/>
                       <Group type="102" alignment="0" attributes="0">
                           <Group type="103" groupAlignment="0" attributes="0">
-                              <Component" lblDari" alignment="0" min="-2" max="-2" attributes="0"/>
-                              <Component" pnlDari" alignment="0" min="-2" pref="200" max="-2" attributes="0"/>
+                              <Component id="lblDari" alignment="0" min="-2" max="-2" attributes="0"/>
+                              <Component id="pnlDari" alignment="0" min="-2" pref="200" max="-2" attributes="0"/>
                           </Group>
                           <EmptySpace min="-2" pref="16" max="-2" attributes="0"/>
                           <Group type="103" groupAlignment="0" attributes="0">
-                              <Component" lblSampai" alignment="0" min="-2" max="-2" attributes="0"/>
+                              <Component id="lblSampai" alignment="0" min="-2" max="-2" attributes="0"/>
                               <Group type="102" alignment="0" attributes="0">
-                                  <Component" pnlSampai" min="-2" pref="200" max="-2" attributes="0"/>
+                                  <Component id="pnlSampai" min="-2" pref="200" max="-2" attributes="0"/>
                                   <EmptySpace min="-2" pref="16" max="-2" attributes="0"/>
-                                  <Component" btnTampilkan" min="-2" max="-2" attributes="0"/>
+                                  <Component id="btnTampilkan" min="-2" max="-2" attributes="0"/>
                               </Group>
                           </Group>
                       </Group>
@@ -96,17 +96,17 @@
           <Group type="103" groupAlignment="0" attributes="0">
               <Group type="102" alignment="0" attributes="0">
                   <Group type="103" groupAlignment="3" attributes="0">
-                      <Component" lblDari" alignment="3" min="-2" max="-2" attributes="0"/>
-                      <Component" lblSampai" alignment="3" min="-2" max="-2" attributes="0"/>
+                      <Component id="lblDari" alignment="3" min="-2" max="-2" attributes="0"/>
+                      <Component id="lblSampai" alignment="3" min="-2" max="-2" attributes="0"/>
                   </Group>
                   <EmptySpace min="-2" pref="4" max="-2" attributes="0"/>
                   <Group type="103" groupAlignment="0" max="-2" attributes="0">
-                      <Component" btnTampilkan" max="32767" attributes="0"/>
-                      <Component" pnlSampai" max="32767" attributes="0"/>
-                      <Component" pnlDari" alignment="0" max="32767" attributes="0"/>
+                      <Component id="btnTampilkan" max="32767" attributes="0"/>
+                      <Component id="pnlSampai" max="32767" attributes="0"/>
+                      <Component id="pnlDari" alignment="0" max="32767" attributes="0"/>
                   </Group>
                   <EmptySpace min="-2" pref="24" max="-2" attributes="0"/>
-                  <Component" contentLabel" min="-2" max="-2" attributes="0"/>
+                  <Component id="contentLabel" min="-2" max="-2" attributes="0"/>
                   <EmptySpace pref="160" max="32767" attributes="0"/>
               </Group>
           </Group>

@@ -8,18 +8,12 @@ public class Koneksi {
     private static final String URL = "jdbc:mysql://localhost:3306/isp_db";
     private static final String USER = "root";
     private static final String PASS = "root";
-    private static Connection connection;
 
     public static Connection getConnection() throws SQLException {
-        if (connection == null || connection.isClosed()) {
-            connection = DriverManager.getConnection(URL, USER, PASS);
-        }
-        return connection;
+        return DriverManager.getConnection(URL, USER, PASS);
     }
 
     public static void closeConnection() {
-        if (connection != null) {
-            try { connection.close(); } catch (SQLException e) {}
-        }
+        // No longer needed for shared connection
     }
 }

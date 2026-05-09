@@ -1,15 +1,16 @@
 package isp.operating.system.report_data_pelanggan;
 
-import isp.operating.system.CalendarDatePicker;
 import isp.operating.system.DesignConstants;
-import isp.operating.system.RoundedPanel;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
+import javax.swing.table.DefaultTableCellRenderer;
+import javax.swing.table.DefaultTableModel;
+import javax.swing.table.JTableHeader;
 import java.awt.*;
 
 public class ReportDataPelangganPanel extends JPanel {
-    private javax.swing.table.DefaultTableModel model;
-    private JTable table;
+    private DefaultTableModel model;
+    private JLabel lblSummaryTotal;
 
     public ReportDataPelangganPanel() {
         initComponents();
@@ -20,59 +21,111 @@ public class ReportDataPelangganPanel extends JPanel {
         titleLabel.setFont(DesignConstants.FONT_TITLE);
         titleLabel.setForeground(DesignConstants.TEXT_COLOR);
         
-        pnlDari.setVisible(false); 
-        pnlSampai.setVisible(false); 
-        lblDari.setVisible(false); 
-        lblSampai.setVisible(false);
-        btnTampilkan.setVisible(false);
-        contentLabel.setVisible(false);
-
-        String[] columns = {"No", "Nama Pelanggan", "Status", "Paket Internet", "Tgl Pemasangan"};
-        model = new javax.swing.table.DefaultTableModel(null, columns) {
-            @Override public boolean isCellEditable(int row, int column) { return false; }
-        };
-        table = new JTable(model);
-        JScrollPane sp = new JScrollPane(table);
-
-        JComboBox<String> cmbStatus = new JComboBox<>(new String[]{"Semua", "Aktif", "Non-Aktif"});
-        JButton btnExport = new JButton("Export CSV");
-        btnExport.addActionListener(e -> isp.operating.system.util.CSVExporter.exportToCSV(table, this));
-
+        // Setup Content Panel
         cardReport.removeAll();
-        cardReport.setLayout(new BorderLayout(10, 10));
-        JPanel topPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        topPanel.setOpaque(false);
-        topPanel.add(new JLabel("Status:"));
-        topPanel.add(cmbStatus);
-        topPanel.add(btnExport);
-        cardReport.add(topPanel, BorderLayout.NORTH);
-        cardReport.add(sp, BorderLayout.CENTER);
+        cardReport.setLayout(new BorderLayout(0, 16));
+        cardReport.setBorder(new EmptyBorder(8, 8, 8, 8));
+        
+        // Filter & Summary Bar
+        JPanel northPanel = new JPanel(new BorderLayout(0, 12));
+        northPanel.setOpaque(false);
+        northPanel.setBorder(new EmptyBorder(8, 8, 16, 8));
+        
+        JPanel filterPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 16, 0));
+        filterPanel.setOpaque(false);
+        
+        JComboBox<String> cmbStatus = new JComboBox<>(new String[]{"Semua", "Aktif", "Non-Aktif"});
+        cmbStatus.setPreferredSize(new Dimension(150, 36));
+        cmbStatus.addActionListener(e -> loadData((String) cmbStatus.getSelectedItem()));
+        
+        JButton btnExport = new JButton("Export Data");
+        btnExport.setFont(DesignConstants.FONT_BUTTON);
+        btnExport.setForeground(Color.WHITE);
+        btnExport.setBackground(DesignConstants.SUCCESS_COLOR);
+        btnExport.setFocusPainted(false);
+        btnExport.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        btnExport.setPreferredSize(new Dimension(120, 36));
+        btnExport.addActionListener(e -> isp.operating.system.util.ReportExporter.export(table, this));
+        
+        filterPanel.add(new JLabel("Status:"));
+        filterPanel.add(cmbStatus);
+        filterPanel.add(btnExport);
+        
+        lblSummaryTotal = new JLabel("Total Pelanggan: 0");
+        lblSummaryTotal.setFont(DesignConstants.FONT_LABEL);
+        lblSummaryTotal.setForeground(DesignConstants.TEXT_MUTED);
+        
+        JPanel summaryPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 16, 0));
+        summaryPanel.setOpaque(false);
+        summaryPanel.add(lblSummaryTotal);
+        
+        northPanel.add(filterPanel, BorderLayout.NORTH);
+        northPanel.add(summaryPanel, BorderLayout.CENTER);
+        
+        // Table Styling
+        model = (DefaultTableModel) table.getModel();
+        table.setRowHeight(52);
+        table.setRowMargin(6);
+        table.setIntercellSpacing(new Dimension(0, 1));
+        table.setShowHorizontalLines(true);
+        table.setShowVerticalLines(false);
+        table.setGridColor(new Color(243, 244, 246));
+        table.setSelectionBackground(new Color(238, 242, 255));
+        table.setSelectionForeground(DesignConstants.TEXT_COLOR);
+        table.setFont(new Font("SansSerif", Font.PLAIN, 13));
+        table.setForeground(DesignConstants.TEXT_COLOR);
+        table.setBackground(DesignConstants.SURFACE_COLOR);
+        
+        JTableHeader hdr = table.getTableHeader();
+        hdr.setFont(new Font("SansSerif", Font.BOLD, 12));
+        hdr.setBackground(new Color(249, 250, 251));
+        hdr.setForeground(new Color(100, 116, 139));
+        hdr.setPreferredSize(new Dimension(100, 44));
+        hdr.setBorder(BorderFactory.createMatteBorder(0, 0, 2, 0, new Color(229, 231, 235)));
+        ((DefaultTableCellRenderer) hdr.getDefaultRenderer()).setHorizontalAlignment(SwingConstants.LEFT);
+
+        table.getColumnModel().getColumn(0).setPreferredWidth(50);
+        table.getColumnModel().getColumn(0).setMaxWidth(60);
+        table.getColumnModel().getColumn(0).setCellRenderer(new CenterRenderer());
+        table.getColumnModel().getColumn(1).setCellRenderer(new BoldRenderer());
+        table.getColumnModel().getColumn(2).setCellRenderer(new StatusBadgeRenderer());
+        table.getColumnModel().getColumn(3).setCellRenderer(new MutedRenderer());
+        table.getColumnModel().getColumn(4).setCellRenderer(new MutedRenderer());
+        
+        spTable.setBorder(null);
+        spTable.getViewport().setBackground(DesignConstants.SURFACE_COLOR);
+        
+        cardReport.add(northPanel, BorderLayout.NORTH);
+        cardReport.add(spTable, BorderLayout.CENTER);
+        
         cardReport.revalidate();
         cardReport.repaint();
-
-        cmbStatus.addActionListener(e -> loadData((String) cmbStatus.getSelectedItem()));
-
-        loadData("Semua");
+        
+        if (!java.beans.Beans.isDesignTime()) {
+            loadData("Semua");
+        }
     }
 
     private void loadData(String statusFilter) {
+        if (model == null) return;
         model.setRowCount(0);
         String sql = "SELECT dp.nama_pelanggan, dp.status_pelanggan, pi.nama AS paket_internet, " +
                      "DATE_FORMAT(ins.tanggal_pemasangan, '%d/%m/%Y') AS tgl_pasang " +
                      "FROM data_pelanggan dp " +
                      "LEFT JOIN installasi ins ON dp.id = ins.id_pelanggan " +
-                     "LEFT JOIN data_paket_internet pi ON ins.id_paket = pi.id " +
-                     "WHERE (dp.is_delete IS NULL OR dp.is_delete = 0) ";
-        if (!"Semua".equals(statusFilter)) {
-            sql += " AND dp.status_pelanggan = '" + statusFilter + "'";
-        }
+                     "LEFT JOIN data_paket_internet pi ON ins.id_paket = pi.id ";
+        boolean hasFilter = !"Semua".equals(statusFilter);
+        if (hasFilter) sql += " WHERE dp.status_pelanggan = ?";
         
         try (java.sql.Connection conn = isp.operating.system.Koneksi.getConnection();
-             java.sql.PreparedStatement ps = conn.prepareStatement(sql);
-             java.sql.ResultSet rs = ps.executeQuery()) {
-            int i = 1;
-            while (rs.next()) {
-                model.addRow(new Object[]{i++, rs.getString("nama_pelanggan"), rs.getString("status_pelanggan"), rs.getString("paket_internet"), rs.getString("tgl_pasang")});
+             java.sql.PreparedStatement ps = conn.prepareStatement(sql)) {
+            if (hasFilter) ps.setString(1, statusFilter);
+            try (java.sql.ResultSet rs = ps.executeQuery()) {
+                int i = 1;
+                while (rs.next()) {
+                    model.addRow(new Object[]{i++, rs.getString("nama_pelanggan"), rs.getString("status_pelanggan"), rs.getString("paket_internet"), rs.getString("tgl_pasang")});
+                }
+                lblSummaryTotal.setText("Total Pelanggan: " + (i - 1));
             }
         } catch (Exception e) { e.printStackTrace(); }
     }
@@ -89,6 +142,8 @@ public class ReportDataPelangganPanel extends JPanel {
         pnlSampai = new javax.swing.JPanel();
         btnTampilkan = new javax.swing.JButton();
         contentLabel = new javax.swing.JLabel();
+        spTable = new javax.swing.JScrollPane();
+        table = new javax.swing.JTable();
 
         setBackground(isp.operating.system.DesignConstants.BACKGROUND_COLOR);
         setBorder(javax.swing.BorderFactory.createEmptyBorder(24, 32, 24, 32));
@@ -112,6 +167,14 @@ public class ReportDataPelangganPanel extends JPanel {
 
         contentLabel.setText("Modul Report Data Pelanggan belum diimplementasikan.");
 
+        table.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {},
+            new String [] {
+                "No", "Nama Pelanggan", "Status", "Paket Internet", "Tgl Pemasangan"
+            }
+        ));
+        spTable.setViewportView(table);
+
         javax.swing.GroupLayout cardReportLayout = new javax.swing.GroupLayout(cardReport);
         cardReport.setLayout(cardReportLayout);
         cardReportLayout.setHorizontalGroup(
@@ -131,6 +194,7 @@ public class ReportDataPelangganPanel extends JPanel {
                                 .addGap(16, 16, 16)
                                 .addComponent(btnTampilkan)))))
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+            .addComponent(spTable)
         );
         cardReportLayout.setVerticalGroup(
             cardReportLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -145,7 +209,8 @@ public class ReportDataPelangganPanel extends JPanel {
                     .addComponent(pnlDari, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                 .addGap(24, 24, 24)
                 .addComponent(contentLabel)
-                .addContainerGap(160, Short.MAX_VALUE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(spTable, javax.swing.GroupLayout.DEFAULT_SIZE, 200, Short.MAX_VALUE))
         );
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
@@ -175,6 +240,81 @@ public class ReportDataPelangganPanel extends JPanel {
     private javax.swing.JLabel lblSampai;
     private javax.swing.JPanel pnlDari;
     private javax.swing.JPanel pnlSampai;
+    private javax.swing.JScrollPane spTable;
+    private javax.swing.JTable table;
     private javax.swing.JLabel titleLabel;
     // End of variables declaration//GEN-END:variables
+
+    static class CenterRenderer extends DefaultTableCellRenderer {
+        @Override
+        public Component getTableCellRendererComponent(JTable t, Object v, boolean s, boolean f, int r, int c) {
+            JLabel l = (JLabel) super.getTableCellRendererComponent(t, v, s, f, r, c);
+            l.setHorizontalAlignment(SwingConstants.CENTER);
+            l.setFont(new Font("SansSerif", Font.PLAIN, 12));
+            l.setForeground(DesignConstants.TEXT_MUTED);
+            if (s) l.setBackground(new Color(238, 242, 255));
+            else l.setBackground(r % 2 == 0 ? DesignConstants.SURFACE_COLOR : new Color(249, 250, 251));
+            return l;
+        }
+    }
+
+    static class BoldRenderer extends DefaultTableCellRenderer {
+        @Override
+        public Component getTableCellRendererComponent(JTable t, Object v, boolean s, boolean f, int r, int c) {
+            JLabel l = (JLabel) super.getTableCellRendererComponent(t, v, s, f, r, c);
+            l.setFont(new Font("SansSerif", Font.BOLD, 13));
+            l.setForeground(DesignConstants.TEXT_COLOR);
+            l.setBorder(new EmptyBorder(0, 8, 0, 0));
+            if (s) l.setBackground(new Color(238, 242, 255));
+            else l.setBackground(r % 2 == 0 ? DesignConstants.SURFACE_COLOR : new Color(249, 250, 251));
+            return l;
+        }
+    }
+
+    static class MutedRenderer extends DefaultTableCellRenderer {
+        @Override
+        public Component getTableCellRendererComponent(JTable t, Object v, boolean s, boolean f, int r, int c) {
+            JLabel l = (JLabel) super.getTableCellRendererComponent(t, v, s, f, r, c);
+            l.setFont(new Font("SansSerif", Font.PLAIN, 12));
+            l.setForeground(DesignConstants.TEXT_MUTED);
+            if (s) l.setBackground(new Color(238, 242, 255));
+            else l.setBackground(r % 2 == 0 ? DesignConstants.SURFACE_COLOR : new Color(249, 250, 251));
+            return l;
+        }
+    }
+
+    static class StatusBadgeRenderer extends DefaultTableCellRenderer {
+        @Override
+        public Component getTableCellRendererComponent(JTable t, Object v, boolean s, boolean f, int r, int c) {
+            JPanel panel = new JPanel(new GridBagLayout());
+            String status = v != null ? v.toString() : "";
+            JLabel badge = new JLabel("  " + status + "  ");
+            badge.setFont(new Font("SansSerif", Font.BOLD, 11));
+            badge.setOpaque(true);
+            badge.setBorder(BorderFactory.createEmptyBorder(4, 12, 4, 12));
+
+            if ("Aktif".equals(status)) {
+                badge.setBackground(new Color(220, 252, 231));
+                badge.setForeground(new Color(22, 163, 74));
+            } else if ("Suspend".equals(status)) {
+                badge.setBackground(new Color(254, 243, 199));
+                badge.setForeground(new Color(161, 98, 7));
+            } else if ("Nonaktif".equals(status)) {
+                badge.setBackground(new Color(243, 244, 246));
+                badge.setForeground(new Color(107, 114, 128));
+            } else if ("Isolir".equals(status)) {
+                badge.setBackground(new Color(254, 226, 226));
+                badge.setForeground(new Color(220, 38, 38));
+            } else {
+                badge.setBackground(new Color(243, 244, 246));
+                badge.setForeground(new Color(107, 114, 128));
+            }
+
+            panel.add(badge);
+            panel.setOpaque(true);
+            if (s) panel.setBackground(new Color(238, 242, 255));
+            else panel.setBackground(r % 2 == 0 ? DesignConstants.SURFACE_COLOR : new Color(249, 250, 251));
+            return panel;
+        }
+    }
 }
