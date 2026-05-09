@@ -8,8 +8,8 @@ import javax.swing.border.EmptyBorder;
 import java.awt.*;
 
 public class ReportDataPelangganPanel extends JPanel {
-    private CalendarDatePicker dpDari;
-    private CalendarDatePicker dpSampai;
+    private javax.swing.table.DefaultTableModel model;
+    private JTable table;
 
     public ReportDataPelangganPanel() {
         initComponents();
@@ -20,28 +20,61 @@ public class ReportDataPelangganPanel extends JPanel {
         titleLabel.setFont(DesignConstants.FONT_TITLE);
         titleLabel.setForeground(DesignConstants.TEXT_COLOR);
         
-        lblDari.setFont(DesignConstants.FONT_LABEL);
-        lblDari.setForeground(DesignConstants.TEXT_MUTED);
-        
-        lblSampai.setFont(DesignConstants.FONT_LABEL);
-        lblSampai.setForeground(DesignConstants.TEXT_MUTED);
-        
-        dpDari = new CalendarDatePicker(null);
-        pnlDari.add(dpDari, BorderLayout.CENTER);
-        
-        dpSampai = new CalendarDatePicker(null);
-        pnlSampai.add(dpSampai, BorderLayout.CENTER);
-        
-        btnTampilkan.setFont(DesignConstants.FONT_BUTTON);
-        btnTampilkan.setForeground(Color.WHITE);
-        btnTampilkan.setBackground(DesignConstants.PRIMARY_BLUE);
-        btnTampilkan.setBorder(new EmptyBorder(0, 20, 0, 20));
-        btnTampilkan.setFocusPainted(false);
-        btnTampilkan.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        btnTampilkan.setOpaque(true);
+        pnlDari.setVisible(false); 
+        pnlSampai.setVisible(false); 
+        lblDari.setVisible(false); 
+        lblSampai.setVisible(false);
+        btnTampilkan.setVisible(false);
+        contentLabel.setVisible(false);
 
-        contentLabel.setFont(DesignConstants.FONT_BODY);
-        contentLabel.setForeground(DesignConstants.TEXT_MUTED);
+        String[] columns = {"No", "Nama Pelanggan", "Status", "Paket Internet", "Tgl Pemasangan"};
+        model = new javax.swing.table.DefaultTableModel(null, columns) {
+            @Override public boolean isCellEditable(int row, int column) { return false; }
+        };
+        table = new JTable(model);
+        JScrollPane sp = new JScrollPane(table);
+
+        JComboBox<String> cmbStatus = new JComboBox<>(new String[]{"Semua", "Aktif", "Non-Aktif"});
+        JButton btnExport = new JButton("Export CSV");
+        btnExport.addActionListener(e -> isp.operating.system.util.CSVExporter.exportToCSV(table, this));
+
+        cardReport.removeAll();
+        cardReport.setLayout(new BorderLayout(10, 10));
+        JPanel topPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        topPanel.setOpaque(false);
+        topPanel.add(new JLabel("Status:"));
+        topPanel.add(cmbStatus);
+        topPanel.add(btnExport);
+        cardReport.add(topPanel, BorderLayout.NORTH);
+        cardReport.add(sp, BorderLayout.CENTER);
+        cardReport.revalidate();
+        cardReport.repaint();
+
+        cmbStatus.addActionListener(e -> loadData((String) cmbStatus.getSelectedItem()));
+
+        loadData("Semua");
+    }
+
+    private void loadData(String statusFilter) {
+        model.setRowCount(0);
+        String sql = "SELECT dp.nama_pelanggan, dp.status_pelanggan, pi.nama AS paket_internet, " +
+                     "DATE_FORMAT(ins.tanggal_pemasangan, '%d/%m/%Y') AS tgl_pasang " +
+                     "FROM data_pelanggan dp " +
+                     "LEFT JOIN installasi ins ON dp.id = ins.id_pelanggan " +
+                     "LEFT JOIN data_paket_internet pi ON ins.id_paket = pi.id " +
+                     "WHERE (dp.is_delete IS NULL OR dp.is_delete = 0) ";
+        if (!"Semua".equals(statusFilter)) {
+            sql += " AND dp.status_pelanggan = '" + statusFilter + "'";
+        }
+        
+        try (java.sql.Connection conn = isp.operating.system.Koneksi.getConnection();
+             java.sql.PreparedStatement ps = conn.prepareStatement(sql);
+             java.sql.ResultSet rs = ps.executeQuery()) {
+            int i = 1;
+            while (rs.next()) {
+                model.addRow(new Object[]{i++, rs.getString("nama_pelanggan"), rs.getString("status_pelanggan"), rs.getString("paket_internet"), rs.getString("tgl_pasang")});
+            }
+        } catch (Exception e) { e.printStackTrace(); }
     }
 
     @SuppressWarnings("unchecked")
