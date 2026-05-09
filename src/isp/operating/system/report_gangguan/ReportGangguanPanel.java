@@ -16,6 +16,9 @@ public class ReportGangguanPanel extends JPanel {
     private JTable table;
     private DefaultTableModel model;
     private JButton btnExport;
+    private JLabel lblSummaryTotalLaporan;
+    private JLabel lblSummarySelesai;
+    private JLabel lblSummaryPending;
 
     public ReportGangguanPanel() {
         initComponents();
@@ -86,7 +89,7 @@ public class ReportGangguanPanel extends JPanel {
         btnExport.setCursor(new Cursor(Cursor.HAND_CURSOR));
         btnExport.setOpaque(true);
         btnExport.setPreferredSize(new Dimension(120, 36));
-        btnExport.addActionListener(e -> isp.operating.system.util.CSVExporter.exportToCSV(table, "Report_Gangguan"));
+        btnExport.addActionListener(e -> isp.operating.system.util.CSVExporter.exportToCSV(table, this));
         actionButtons.add(btnExport);
         
         pnlAction.add(actionButtons, BorderLayout.CENTER);
@@ -95,8 +98,32 @@ public class ReportGangguanPanel extends JPanel {
         topPanel.add(pnlLeftSampai);
         topPanel.add(pnlAction);
         
+        JPanel summaryPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 16, 0));
+        summaryPanel.setOpaque(false);
+        
+        lblSummaryTotalLaporan = new JLabel("Total Laporan: 0");
+        lblSummaryTotalLaporan.setFont(DesignConstants.FONT_LABEL);
+        lblSummaryTotalLaporan.setForeground(DesignConstants.TEXT_COLOR);
+        
+        lblSummarySelesai = new JLabel("Selesai: 0");
+        lblSummarySelesai.setFont(DesignConstants.FONT_LABEL);
+        lblSummarySelesai.setForeground(DesignConstants.SUCCESS_COLOR);
+        
+        lblSummaryPending = new JLabel("Pending: 0");
+        lblSummaryPending.setFont(DesignConstants.FONT_LABEL);
+        lblSummaryPending.setForeground(DesignConstants.DANGER_COLOR);
+        
+        summaryPanel.add(lblSummaryTotalLaporan);
+        summaryPanel.add(lblSummarySelesai);
+        summaryPanel.add(lblSummaryPending);
+        
+        JPanel northPanel = new JPanel(new BorderLayout(0, 16));
+        northPanel.setOpaque(false);
+        northPanel.add(topPanel, BorderLayout.NORTH);
+        northPanel.add(summaryPanel, BorderLayout.CENTER);
+        
         cardReport.removeAll();
-        cardReport.add(topPanel, BorderLayout.NORTH);
+        cardReport.add(northPanel, BorderLayout.NORTH);
         
         table = new JTable();
         model = new DefaultTableModel(
@@ -158,15 +185,30 @@ public class ReportGangguanPanel extends JPanel {
             ps.setString(2, sampai);
             try (java.sql.ResultSet rs = ps.executeQuery()) {
                 int i = 1;
+                int sumTotal = 0;
+                int sumSelesai = 0;
+                int sumPending = 0;
                 while (rs.next()) {
+                    int tLaporan = rs.getInt("total_laporan");
+                    int sSelesai = rs.getInt("selesai");
+                    int sPending = rs.getInt("pending");
+                    
+                    sumTotal += tLaporan;
+                    sumSelesai += sSelesai;
+                    sumPending += sPending;
+                    
                     model.addRow(new Object[]{
                         i++, 
                         rs.getString("teknisi"), 
-                        rs.getInt("total_laporan"), 
-                        rs.getInt("selesai"), 
-                        rs.getInt("pending")
+                        tLaporan, 
+                        sSelesai, 
+                        sPending
                     });
                 }
+                
+                if (lblSummaryTotalLaporan != null) lblSummaryTotalLaporan.setText("Total Laporan: " + sumTotal);
+                if (lblSummarySelesai != null) lblSummarySelesai.setText("Selesai: " + sumSelesai);
+                if (lblSummaryPending != null) lblSummaryPending.setText("Pending: " + sumPending);
             }
         } catch (Exception e) { e.printStackTrace(); }
     }
