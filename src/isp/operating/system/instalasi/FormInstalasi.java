@@ -43,7 +43,6 @@ public class FormInstalasi extends javax.swing.JDialog {
         styleLabel(lblPelanggan);
         styleLabel(lblPaket);
         styleLabel(lblTeknisi);
-        styleLabel(lblSN);
         styleLabel(lblTanggal);
         styleLabel(lblBiaya);
         styleLabel(lblKeterangan);
@@ -52,7 +51,6 @@ public class FormInstalasi extends javax.swing.JDialog {
         styleCombo(fPaket);
         styleCombo(fTeknisi);
 
-        styleField(fSN);
         styleField(fBiaya);
         styleField(fKeterangan);
 
@@ -81,7 +79,6 @@ public class FormInstalasi extends javax.swing.JDialog {
             for (int i = 0; i < teknisiIds.length; i++) {
                 if (teknisiIds[i] == existing.getIdTeknisi()) { fTeknisi.setSelectedIndex(i); break; }
             }
-            fSN.setText(existing.getSnModem());
             fBiaya.setText(existing.getBiayaPemasangan());
             fKeterangan.setText(existing.getKeterangan());
             
@@ -188,8 +185,6 @@ public class FormInstalasi extends javax.swing.JDialog {
         fPaket = new javax.swing.JComboBox<>();
         lblTeknisi = new javax.swing.JLabel();
         fTeknisi = new javax.swing.JComboBox<>();
-        lblSN = new javax.swing.JLabel();
-        fSN = new javax.swing.JTextField();
         lblTanggal = new javax.swing.JLabel();
         dpTanggal = new isp.operating.system.CalendarDatePicker();
         lblBiaya = new javax.swing.JLabel();
@@ -214,8 +209,6 @@ public class FormInstalasi extends javax.swing.JDialog {
         lblTeknisi.setText("Teknisi");
 
         fTeknisi.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Andi Prasetya", "Bayu Surya", "Cahyo Wibowo" }));
-
-        lblSN.setText("SN Modem");
 
         lblTanggal.setText("Tanggal Pemasangan");
 
@@ -252,8 +245,6 @@ public class FormInstalasi extends javax.swing.JDialog {
                             .addComponent(fPaket, javax.swing.GroupLayout.PREFERRED_SIZE, 352, javax.swing.GroupLayout.PREFERRED_SIZE)
                             .addComponent(lblTeknisi)
                             .addComponent(fTeknisi, javax.swing.GroupLayout.PREFERRED_SIZE, 352, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(lblSN)
-                            .addComponent(fSN, javax.swing.GroupLayout.PREFERRED_SIZE, 352, javax.swing.GroupLayout.PREFERRED_SIZE)
                             .addComponent(lblTanggal)
                             .addComponent(dpTanggal, javax.swing.GroupLayout.PREFERRED_SIZE, 352, javax.swing.GroupLayout.PREFERRED_SIZE)
                             .addComponent(lblBiaya)
@@ -283,10 +274,6 @@ public class FormInstalasi extends javax.swing.JDialog {
                 .addComponent(lblTeknisi)
                 .addGap(4, 4, 4)
                 .addComponent(fTeknisi, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(12, 12, 12)
-                .addComponent(lblSN)
-                .addGap(4, 4, 4)
-                .addComponent(fSN, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(12, 12, 12)
                 .addComponent(lblTanggal)
                 .addGap(4, 4, 4)
@@ -337,7 +324,6 @@ public class FormInstalasi extends javax.swing.JDialog {
         String biayaRaw = fBiaya.getText().trim();
         String biayaClean = biayaRaw.replaceAll("[^0-9]", "");
         String keterangan = fKeterangan.getText().trim();
-        String sn = fSN.getText().trim();
 
         try {
             Connection conn = Koneksi.getConnection();
@@ -388,11 +374,9 @@ public class FormInstalasi extends javax.swing.JDialog {
     private javax.swing.JTextField fKeterangan;
     private javax.swing.JComboBox<String> fPaket;
     private javax.swing.JComboBox<String> fPelanggan;
-    private javax.swing.JTextField fSN;
     private javax.swing.JComboBox<String> fTeknisi;
     private javax.swing.JLabel lblBiaya;
     private javax.swing.JLabel lblKeterangan;
-    private javax.swing.JLabel lblSN;
     private javax.swing.JLabel lblPaket;
     private javax.swing.JLabel lblPelanggan;
     private javax.swing.JLabel lblTanggal;

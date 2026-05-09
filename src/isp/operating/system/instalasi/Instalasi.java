@@ -8,7 +8,6 @@ public class Instalasi {
     private String namaPaket;
     private int idTeknisi;
     private String namaTeknisi;
-    private String snModem;
     private String tanggalPemasangan;
     private String biayaPemasangan;
     private String keterangan;
@@ -44,8 +43,6 @@ public class Instalasi {
     public void setIdTeknisi(int idTeknisi) { this.idTeknisi = idTeknisi; }
     public String getNamaTeknisi() { return namaTeknisi; }
     public void setNamaTeknisi(String namaTeknisi) { this.namaTeknisi = namaTeknisi; }
-    public String getSnModem() { return snModem; }
-    public void setSnModem(String snModem) { this.snModem = snModem; }
     public String getTanggalPemasangan() { return tanggalPemasangan; }
     public void setTanggalPemasangan(String tanggalPemasangan) { this.tanggalPemasangan = tanggalPemasangan; }
     public String getBiayaPemasangan() { return biayaPemasangan; }
