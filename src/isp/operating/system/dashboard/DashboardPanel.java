@@ -55,16 +55,11 @@ public class DashboardPanel extends JPanel {
         styleStatCard(cardGangguanStat, lblIcon3, "\u26A0\uFE0F", lblStatTitle3, "Gangguan Open", lblStatVal3, new Color(220, 38, 38));
         styleStatCard(cardPendapatan, lblIcon4, "\uD83D\uDCB0", lblStatTitle4, "Pendapatan Bulan Ini", lblStatVal4, new Color(22, 163, 74));
 
-        styleInstalasiTable();
-        styleGangguanTable();
-
         if (!java.beans.Beans.isDesignTime()) {
             loadStats();
             loadLowStock();
             loadTechPerformance();
             loadRecentActivity();
-            loadRecentInstalasi();
-            loadRecentGangguan();
         }
     }
 
@@ -114,82 +109,6 @@ public class DashboardPanel extends JPanel {
     private static final Color ROW_EVEN = new Color(249, 250, 251);
     private static final Color ROW_ODD = Color.WHITE;
 
-    private void styleInstalasiTable() {
-        tableInstalasi.setRowHeight(38);
-        tableInstalasi.setShowHorizontalLines(true);
-        tableInstalasi.setShowVerticalLines(false);
-        tableInstalasi.setGridColor(new Color(243, 244, 246));
-        tableInstalasi.setSelectionBackground(new Color(238, 242, 255));
-        tableInstalasi.setSelectionForeground(DesignConstants.TEXT_COLOR);
-        tableInstalasi.setFont(new Font("SansSerif", Font.PLAIN, 12));
-        tableInstalasi.setForeground(DesignConstants.TEXT_COLOR);
-        tableInstalasi.setIntercellSpacing(new Dimension(0, 0));
-        tableInstalasi.setFillsViewportHeight(true);
-
-        JTableHeader hdr = tableInstalasi.getTableHeader();
-        hdr.setFont(new Font("SansSerif", Font.BOLD, 11));
-        hdr.setBackground(new Color(249, 250, 251));
-        hdr.setForeground(new Color(100, 116, 139));
-        hdr.setPreferredSize(new Dimension(100, 34));
-        hdr.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(229, 231, 235)));
-
-        tableInstalasi.getColumnModel().getColumn(0).setPreferredWidth(35);
-        tableInstalasi.getColumnModel().getColumn(0).setMaxWidth(40);
-        tableInstalasi.getColumnModel().getColumn(1).setPreferredWidth(130);
-        tableInstalasi.getColumnModel().getColumn(2).setPreferredWidth(100);
-        tableInstalasi.getColumnModel().getColumn(3).setPreferredWidth(100);
-        tableInstalasi.getColumnModel().getColumn(4).setPreferredWidth(90);
-        tableInstalasi.getColumnModel().getColumn(5).setPreferredWidth(110);
-
-        tableInstalasi.getColumnModel().getColumn(0).setCellRenderer(new CenterCell());
-        tableInstalasi.getColumnModel().getColumn(1).setCellRenderer(new BoldCell());
-        tableInstalasi.getColumnModel().getColumn(4).setCellRenderer(new CenterCell());
-        tableInstalasi.getColumnModel().getColumn(5).setCellRenderer(new RightCell());
-
-        modelInstalasi = (DefaultTableModel) tableInstalasi.getModel();
-
-        spInstalasi.setBorder(null);
-        spInstalasi.getViewport().setBackground(DesignConstants.SURFACE_COLOR);
-    }
-
-    private void styleGangguanTable() {
-        tableGangguan.setRowHeight(38);
-        tableGangguan.setShowHorizontalLines(true);
-        tableGangguan.setShowVerticalLines(false);
-        tableGangguan.setGridColor(new Color(243, 244, 246));
-        tableGangguan.setSelectionBackground(new Color(238, 242, 255));
-        tableGangguan.setSelectionForeground(DesignConstants.TEXT_COLOR);
-        tableGangguan.setFont(new Font("SansSerif", Font.PLAIN, 12));
-        tableGangguan.setForeground(DesignConstants.TEXT_COLOR);
-        tableGangguan.setIntercellSpacing(new Dimension(0, 0));
-        tableGangguan.setFillsViewportHeight(true);
-
-        JTableHeader hdr = tableGangguan.getTableHeader();
-        hdr.setFont(new Font("SansSerif", Font.BOLD, 11));
-        hdr.setBackground(new Color(249, 250, 251));
-        hdr.setForeground(new Color(100, 116, 139));
-        hdr.setPreferredSize(new Dimension(100, 34));
-        hdr.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(229, 231, 235)));
-
-        tableGangguan.getColumnModel().getColumn(0).setPreferredWidth(35);
-        tableGangguan.getColumnModel().getColumn(0).setMaxWidth(40);
-        tableGangguan.getColumnModel().getColumn(1).setPreferredWidth(120);
-        tableGangguan.getColumnModel().getColumn(2).setPreferredWidth(100);
-        tableGangguan.getColumnModel().getColumn(3).setPreferredWidth(150);
-        tableGangguan.getColumnModel().getColumn(4).setPreferredWidth(90);
-        tableGangguan.getColumnModel().getColumn(5).setPreferredWidth(85);
-
-        tableGangguan.getColumnModel().getColumn(0).setCellRenderer(new CenterCell());
-        tableGangguan.getColumnModel().getColumn(1).setCellRenderer(new BoldCell());
-        tableGangguan.getColumnModel().getColumn(4).setCellRenderer(new CenterCell());
-        tableGangguan.getColumnModel().getColumn(5).setCellRenderer(new CenterCell());
-
-        modelGangguan = (DefaultTableModel) tableGangguan.getModel();
-
-        spGangguan.setBorder(null);
-        spGangguan.getViewport().setBackground(DesignConstants.SURFACE_COLOR);
-    }
-
     private void loadStats() {
         try (Connection conn = Koneksi.getConnection()) {
             try (PreparedStatement ps = conn.prepareStatement(
@@ -223,55 +142,6 @@ public class DashboardPanel extends JPanel {
                 if (rs.next()) total += rs.getLong(1);
             }
             lblStatVal4.setText("Rp " + String.format("%,d", total));
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-    }
-
-    private void loadRecentInstalasi() {
-        if (modelInstalasi == null) return;
-        modelInstalasi.setRowCount(0);
-        String sql = "SELECT dp.nama_pelanggan, dpi.nama AS paket, dt.nama AS teknisi, " +
-                     "DATE_FORMAT(ins.tanggal_pemasangan, '%d/%m/%Y') AS tgl, ins.biaya_pemasangan " +
-                     "FROM installasi ins " +
-                     "JOIN data_pelanggan dp ON ins.id_pelanggan = dp.id " +
-                     "JOIN data_paket_internet dpi ON ins.id_paket = dpi.id " +
-                     "JOIN data_teknisi dt ON ins.id_teknisi = dt.id " +
-                     "ORDER BY ins.id DESC LIMIT 5";
-        try (Connection conn = Koneksi.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
-            int i = 1;
-            while (rs.next()) {
-                modelInstalasi.addRow(new Object[]{i++,
-                    rs.getString("nama_pelanggan"), rs.getString("paket"),
-                    rs.getString("teknisi"), rs.getString("tgl"),
-                    "Rp " + String.format("%,d", rs.getLong("biaya_pemasangan"))});
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-    }
-
-    private void loadRecentGangguan() {
-        if (modelGangguan == null) return;
-        modelGangguan.setRowCount(0);
-        String sql = "SELECT dp.nama_pelanggan, dt.nama AS teknisi, g.keterangan, " +
-                     "DATE_FORMAT(g.tanggal_laporan, '%d/%m/%Y') AS tgl, g.status_gangguan " +
-                     "FROM gangguan g " +
-                     "JOIN data_pelanggan dp ON g.id_pelanggan = dp.id " +
-                     "JOIN data_teknisi dt ON g.id_teknisi = dt.id " +
-                     "ORDER BY g.id DESC LIMIT 5";
-        try (Connection conn = Koneksi.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
-            int i = 1;
-            while (rs.next()) {
-                modelGangguan.addRow(new Object[]{i++,
-                    rs.getString("nama_pelanggan"), rs.getString("teknisi"),
-                    rs.getString("keterangan"), rs.getString("tgl"),
-                    rs.getString("status_gangguan")});
-            }
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -353,14 +223,12 @@ public class DashboardPanel extends JPanel {
         lblIcon4 = new javax.swing.JLabel();
         lblStatTitle4 = new javax.swing.JLabel();
         lblStatVal4 = new javax.swing.JLabel();
-        cardInstalasi = new RoundedPanel(12, DesignConstants.SURFACE_COLOR);
-        lblInstalasiTitle = new javax.swing.JLabel();
-        spInstalasi = new javax.swing.JScrollPane();
-        tableInstalasi = new javax.swing.JTable();
-        cardGangguan = new RoundedPanel(12, DesignConstants.SURFACE_COLOR);
-        lblGangguanTitle = new javax.swing.JLabel();
-        spGangguan = new javax.swing.JScrollPane();
-        tableGangguan = new javax.swing.JTable();
+        pnlLowStock = new RoundedPanel(12, DesignConstants.SURFACE_COLOR);
+        pnlTechPerformance = new RoundedPanel(12, DesignConstants.SURFACE_COLOR);
+        cardActivity = new RoundedPanel(12, DesignConstants.SURFACE_COLOR);
+        lblActivityTitle = new javax.swing.JLabel();
+        spActivity = new javax.swing.JScrollPane();
+        tableActivity = new javax.swing.JTable();
 
         setBackground(DesignConstants.BACKGROUND_COLOR);
         setBorder(new javax.swing.border.EmptyBorder(24, 32, 24, 32));
@@ -453,69 +321,62 @@ public class DashboardPanel extends JPanel {
             .addGap(0, 0, Short.MAX_VALUE)
         );
 
-        cardInstalasi.setBackground(DesignConstants.SURFACE_COLOR);
+        pnlLowStock.setBackground(DesignConstants.SURFACE_COLOR);
 
-        lblInstalasiTitle.setFont(DesignConstants.FONT_HEADER);
-        lblInstalasiTitle.setForeground(DesignConstants.TEXT_COLOR);
-        lblInstalasiTitle.setText("Instalasi Terbaru");
+        javax.swing.GroupLayout pnlLowStockLayout = new javax.swing.GroupLayout(pnlLowStock);
+        pnlLowStock.setLayout(pnlLowStockLayout);
+        pnlLowStockLayout.setHorizontalGroup(
+            pnlLowStockLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 0, Short.MAX_VALUE)
+        );
+        pnlLowStockLayout.setVerticalGroup(
+            pnlLowStockLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 200, Short.MAX_VALUE)
+        );
 
-        tableInstalasi.setModel(new javax.swing.table.DefaultTableModel(
+        pnlTechPerformance.setBackground(DesignConstants.SURFACE_COLOR);
+
+        javax.swing.GroupLayout pnlTechPerformanceLayout = new javax.swing.GroupLayout(pnlTechPerformance);
+        pnlTechPerformance.setLayout(pnlTechPerformanceLayout);
+        pnlTechPerformanceLayout.setHorizontalGroup(
+            pnlTechPerformanceLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 0, Short.MAX_VALUE)
+        );
+        pnlTechPerformanceLayout.setVerticalGroup(
+            pnlTechPerformanceLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 200, Short.MAX_VALUE)
+        );
+
+        cardActivity.setBackground(DesignConstants.SURFACE_COLOR);
+
+        lblActivityTitle.setFont(DesignConstants.FONT_HEADER);
+        lblActivityTitle.setForeground(DesignConstants.TEXT_COLOR);
+        lblActivityTitle.setText("Aktivitas Terbaru");
+
+        tableActivity.setModel(new javax.swing.table.DefaultTableModel(
             new Object[][]{},
-            new String[]{"No", "Pelanggan", "Paket", "Teknisi", "Tanggal", "Biaya"}
+            new String[]{"Tipe", "Pelanggan", "Keterangan", "Tanggal", "Status"}
         ));
-        spInstalasi.setViewportView(tableInstalasi);
+        spActivity.setViewportView(tableActivity);
 
-        javax.swing.GroupLayout cardInstalasiLayout = new javax.swing.GroupLayout(cardInstalasi);
-        cardInstalasi.setLayout(cardInstalasiLayout);
-        cardInstalasiLayout.setHorizontalGroup(
-            cardInstalasiLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(cardInstalasiLayout.createSequentialGroup()
+        javax.swing.GroupLayout cardActivityLayout = new javax.swing.GroupLayout(cardActivity);
+        cardActivity.setLayout(cardActivityLayout);
+        cardActivityLayout.setHorizontalGroup(
+            cardActivityLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(cardActivityLayout.createSequentialGroup()
                 .addGap(20, 20, 20)
-                .addGroup(cardInstalasiLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(lblInstalasiTitle)
-                    .addComponent(spInstalasi))
+                .addGroup(cardActivityLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(lblActivityTitle)
+                    .addComponent(spActivity))
                 .addGap(20, 20, 20))
         );
-        cardInstalasiLayout.setVerticalGroup(
-            cardInstalasiLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(cardInstalasiLayout.createSequentialGroup()
+        cardActivityLayout.setVerticalGroup(
+            cardActivityLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(cardActivityLayout.createSequentialGroup()
                 .addGap(16, 16, 16)
-                .addComponent(lblInstalasiTitle)
+                .addComponent(lblActivityTitle)
                 .addGap(12, 12, 12)
-                .addComponent(spInstalasi, javax.swing.GroupLayout.DEFAULT_SIZE, 170, Short.MAX_VALUE)
-                .addGap(16, 16, 16))
-        );
-
-        cardGangguan.setBackground(DesignConstants.SURFACE_COLOR);
-
-        lblGangguanTitle.setFont(DesignConstants.FONT_HEADER);
-        lblGangguanTitle.setForeground(DesignConstants.TEXT_COLOR);
-        lblGangguanTitle.setText("Gangguan Terbaru");
-
-        tableGangguan.setModel(new javax.swing.table.DefaultTableModel(
-            new Object[][]{},
-            new String[]{"No", "Pelanggan", "Teknisi", "Keterangan", "Tanggal", "Status"}
-        ));
-        spGangguan.setViewportView(tableGangguan);
-
-        javax.swing.GroupLayout cardGangguanLayout = new javax.swing.GroupLayout(cardGangguan);
-        cardGangguan.setLayout(cardGangguanLayout);
-        cardGangguanLayout.setHorizontalGroup(
-            cardGangguanLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(cardGangguanLayout.createSequentialGroup()
-                .addGap(20, 20, 20)
-                .addGroup(cardGangguanLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(lblGangguanTitle)
-                    .addComponent(spGangguan))
-                .addGap(20, 20, 20))
-        );
-        cardGangguanLayout.setVerticalGroup(
-            cardGangguanLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(cardGangguanLayout.createSequentialGroup()
-                .addGap(16, 16, 16)
-                .addComponent(lblGangguanTitle)
-                .addGap(12, 12, 12)
-                .addComponent(spGangguan, javax.swing.GroupLayout.DEFAULT_SIZE, 170, Short.MAX_VALUE)
+                .addComponent(spActivity, javax.swing.GroupLayout.DEFAULT_SIZE, 200, Short.MAX_VALUE)
                 .addGap(16, 16, 16))
         );
 
@@ -534,9 +395,10 @@ public class DashboardPanel extends JPanel {
                 .addComponent(cardPendapatan, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(0, 0, Short.MAX_VALUE))
             .addGroup(layout.createSequentialGroup()
-                .addComponent(cardInstalasi, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(pnlLowStock, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addGap(16, 16, 16)
-                .addComponent(cardGangguan, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addComponent(pnlTechPerformance, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+            .addComponent(cardActivity, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -550,26 +412,26 @@ public class DashboardPanel extends JPanel {
                     .addComponent(cardPelanggan, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(24, 24, 24)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(cardInstalasi, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(cardGangguan, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
+                    .addComponent(pnlLowStock, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(pnlTechPerformance, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addGap(24, 24, 24)
+                .addComponent(cardActivity, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
     }// </editor-fold>//GEN-END:initComponents
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private RoundedPanel cardGangguan;
+    private RoundedPanel cardActivity;
     private RoundedPanel cardGangguanStat;
-    private RoundedPanel cardInstalasi;
     private RoundedPanel cardPelanggan;
     private RoundedPanel cardPendapatan;
     private RoundedPanel cardTeknisi;
     private javax.swing.JPanel headerPanel;
+    private javax.swing.JLabel lblActivityTitle;
     private javax.swing.JLabel lblDate;
-    private javax.swing.JLabel lblGangguanTitle;
     private javax.swing.JLabel lblIcon1;
     private javax.swing.JLabel lblIcon2;
     private javax.swing.JLabel lblIcon3;
     private javax.swing.JLabel lblIcon4;
-    private javax.swing.JLabel lblInstalasiTitle;
     private javax.swing.JLabel lblStatTitle1;
     private javax.swing.JLabel lblStatTitle2;
     private javax.swing.JLabel lblStatTitle3;
@@ -580,10 +442,10 @@ public class DashboardPanel extends JPanel {
     private javax.swing.JLabel lblStatVal4;
     private javax.swing.JLabel lblSubtitle;
     private javax.swing.JLabel lblTitle;
-    private javax.swing.JScrollPane spGangguan;
-    private javax.swing.JScrollPane spInstalasi;
-    private javax.swing.JTable tableGangguan;
-    private javax.swing.JTable tableInstalasi;
+    private RoundedPanel pnlLowStock;
+    private RoundedPanel pnlTechPerformance;
+    private javax.swing.JScrollPane spActivity;
+    private javax.swing.JTable tableActivity;
     // End of variables declaration//GEN-END:variables
 
     static class CenterCell extends DefaultTableCellRenderer {
