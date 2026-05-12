@@ -14,7 +14,9 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 
 public class DashboardPanel extends JPanel {
 
@@ -148,19 +150,66 @@ public class DashboardPanel extends JPanel {
     }
 
     private void loadLowStock() {
-        // Implementation: Query data_barang where stock < 5
-        String sql = "SELECT nama, stock FROM data_barang WHERE stock < 5 AND (is_delete IS NULL OR is_delete = 0)";
+        pnlLowStock.removeAll();
+        pnlLowStock.setLayout(new BoxLayout(pnlLowStock, BoxLayout.Y_AXIS));
+        pnlLowStock.setBorder(new EmptyBorder(16, 20, 16, 20));
+
+        JLabel title = new JLabel("⚠️ Stok Menipis");
+        title.setFont(DesignConstants.FONT_LABEL);
+        title.setForeground(DesignConstants.DANGER_COLOR);
+        pnlLowStock.add(title);
+        pnlLowStock.add(Box.createVerticalStrut(12));
+
+        String sql = "SELECT nama, stock FROM data_barang WHERE stock < 5 AND (is_delete IS NULL OR is_delete = 0) ORDER BY stock ASC";
         try (Connection conn = Koneksi.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
-            // Task 3 will implement rendering
+            
+            boolean hasData = false;
+            while (rs.next()) {
+                hasData = true;
+                JPanel itemRow = new JPanel(new BorderLayout());
+                itemRow.setOpaque(false);
+                itemRow.setMaximumSize(new Dimension(Integer.MAX_VALUE, 25));
+                
+                JLabel nameLabel = new JLabel(rs.getString("nama"));
+                nameLabel.setFont(DesignConstants.FONT_SMALL);
+                
+                JLabel stockLabel = new JLabel("Sisa " + rs.getInt("stock") + " unit");
+                stockLabel.setFont(DesignConstants.FONT_SMALL);
+                stockLabel.setForeground(DesignConstants.TEXT_MUTED);
+                
+                itemRow.add(nameLabel, BorderLayout.WEST);
+                itemRow.add(stockLabel, BorderLayout.EAST);
+                
+                pnlLowStock.add(itemRow);
+                pnlLowStock.add(Box.createVerticalStrut(8));
+            }
+            
+            if (!hasData) {
+                JLabel emptyLabel = new JLabel("Semua stok aman");
+                emptyLabel.setFont(DesignConstants.FONT_SMALL);
+                emptyLabel.setForeground(DesignConstants.TEXT_MUTED);
+                pnlLowStock.add(emptyLabel);
+            }
         } catch (Exception e) {
             e.printStackTrace();
         }
+        pnlLowStock.revalidate();
+        pnlLowStock.repaint();
     }
 
     private void loadTechPerformance() {
-        // Implementation: Query technician completions for current month
+        pnlTechPerformance.removeAll();
+        pnlTechPerformance.setLayout(new BoxLayout(pnlTechPerformance, BoxLayout.Y_AXIS));
+        pnlTechPerformance.setBorder(new EmptyBorder(16, 20, 16, 20));
+
+        JLabel title = new JLabel("🏆 Performa Teknisi (Bulan Ini)");
+        title.setFont(DesignConstants.FONT_LABEL);
+        title.setForeground(DesignConstants.TEXT_COLOR);
+        pnlTechPerformance.add(title);
+        pnlTechPerformance.add(Box.createVerticalStrut(12));
+
         String sql = "SELECT dt.nama, " +
                      "(SELECT COUNT(*) FROM installasi ins WHERE ins.id_teknisi = dt.id " +
                      " AND ins.tanggal_pemasangan BETWEEN DATE_FORMAT(CURDATE() ,'%Y-%m-01') AND LAST_DAY(CURDATE())) + " +
@@ -168,13 +217,73 @@ public class DashboardPanel extends JPanel {
                      " AND g.tanggal_laporan BETWEEN DATE_FORMAT(CURDATE() ,'%Y-%m-01') AND LAST_DAY(CURDATE())) as total " +
                      "FROM data_teknisi dt WHERE (dt.is_delete IS NULL OR dt.is_delete = 0) " +
                      "ORDER BY total DESC LIMIT 5";
+        
         try (Connection conn = Koneksi.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
-            // Task 3 will implement rendering
+            
+            List<Object[]> techData = new ArrayList<>();
+            int maxTotal = 0;
+            
+            while (rs.next()) {
+                String name = rs.getString("nama");
+                int total = rs.getInt("total");
+                techData.add(new Object[]{name, total});
+                if (total > maxTotal) maxTotal = total;
+            }
+            
+            if (maxTotal == 0) maxTotal = 1; // Prevent div by zero
+
+            for (Object[] data : techData) {
+                String name = (String) data[0];
+                int total = (int) data[1];
+                
+                JPanel techRow = new JPanel();
+                techRow.setLayout(new BoxLayout(techRow, BoxLayout.Y_AXIS));
+                techRow.setOpaque(false);
+                techRow.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
+                
+                JPanel labelRow = new JPanel(new BorderLayout());
+                labelRow.setOpaque(false);
+                JLabel nameLabel = new JLabel(name);
+                nameLabel.setFont(DesignConstants.FONT_SMALL);
+                JLabel totalLabel = new JLabel(total + " Task");
+                totalLabel.setFont(DesignConstants.FONT_SMALL);
+                totalLabel.setForeground(DesignConstants.TEXT_MUTED);
+                labelRow.add(nameLabel, BorderLayout.WEST);
+                labelRow.add(totalLabel, BorderLayout.EAST);
+                
+                JProgressBar bar = new JProgressBar(0, maxTotal);
+                bar.setValue(total);
+                bar.setForeground(DesignConstants.PRIMARY_BLUE);
+                bar.setBackground(new Color(DesignConstants.PRIMARY_BLUE.getRed(), DesignConstants.PRIMARY_BLUE.getGreen(), DesignConstants.PRIMARY_BLUE.getBlue(), 30));
+                bar.setPreferredSize(new Dimension(100, 6));
+                bar.setMaximumSize(new Dimension(Integer.MAX_VALUE, 6));
+                bar.setUI(new javax.swing.plaf.basic.BasicProgressBarUI() {
+                    protected Color getSelectionBackground() { return Color.TRANSLUCENT > 0 ? new Color(0,0,0,0) : super.getSelectionBackground(); }
+                    protected Color getSelectionForeground() { return Color.TRANSLUCENT > 0 ? new Color(0,0,0,0) : super.getSelectionForeground(); }
+                });
+                
+                techRow.add(labelRow);
+                techRow.add(Box.createVerticalStrut(4));
+                techRow.add(bar);
+                
+                pnlTechPerformance.add(techRow);
+                pnlTechPerformance.add(Box.createVerticalStrut(10));
+            }
+            
+            if (techData.isEmpty()) {
+                JLabel emptyLabel = new JLabel("Belum ada aktivitas teknisi");
+                emptyLabel.setFont(DesignConstants.FONT_SMALL);
+                emptyLabel.setForeground(DesignConstants.TEXT_MUTED);
+                pnlTechPerformance.add(emptyLabel);
+            }
+            
         } catch (Exception e) {
             e.printStackTrace();
         }
+        pnlTechPerformance.revalidate();
+        pnlTechPerformance.repaint();
     }
 
     private void loadRecentActivity() {
