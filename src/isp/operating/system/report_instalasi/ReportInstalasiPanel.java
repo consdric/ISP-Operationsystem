@@ -28,37 +28,6 @@ public class ReportInstalasiPanel extends JPanel {
     }
 
     private void myInit() {
-        setBackground(DesignConstants.BACKGROUND_COLOR);
-        setBorder(new EmptyBorder(24, 32, 24, 32));
-
-        lblTitle.setFont(DesignConstants.FONT_TITLE);
-        lblTitle.setForeground(DesignConstants.TEXT_COLOR);
-        lblSubtitle.setFont(DesignConstants.FONT_SUBTITLE);
-        lblSubtitle.setForeground(DesignConstants.TEXT_MUTED);
-
-        lblDari.setFont(DesignConstants.FONT_LABEL);
-        lblDari.setForeground(DesignConstants.TEXT_MUTED);
-        lblSampai.setFont(DesignConstants.FONT_LABEL);
-        lblSampai.setForeground(DesignConstants.TEXT_MUTED);
-
-        btnTampilkan.setFont(DesignConstants.FONT_BUTTON);
-        btnTampilkan.setForeground(Color.WHITE);
-        btnTampilkan.setBackground(DesignConstants.PRIMARY_BLUE);
-        btnTampilkan.setFocusPainted(false);
-        btnTampilkan.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        btnTampilkan.setPreferredSize(new Dimension(120, 36));
-        btnTampilkan.setBorder(new EmptyBorder(8, 16, 8, 16));
-        btnTampilkan.setOpaque(true);
-
-        btnExport.setFont(DesignConstants.FONT_BUTTON);
-        btnExport.setForeground(Color.WHITE);
-        btnExport.setBackground(DesignConstants.SUCCESS_COLOR);
-        btnExport.setFocusPainted(false);
-        btnExport.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        btnExport.setPreferredSize(new Dimension(140, 36));
-        btnExport.setBorder(new EmptyBorder(8, 16, 8, 16));
-        btnExport.setOpaque(true);
-
         dpDari = new CalendarDatePicker(null);
         dpSampai = new CalendarDatePicker(null);
         dpDari.setPreferredSize(new Dimension(180, 36));
@@ -67,26 +36,6 @@ public class ReportInstalasiPanel extends JPanel {
         pnlDari.add(dpDari);
         pnlSampai.setLayout(new BorderLayout());
         pnlSampai.add(dpSampai);
-
-        headerPanel.removeAll();
-        headerPanel.setOpaque(false);
-
-        JPanel leftHeader = new JPanel();
-        leftHeader.setLayout(new BoxLayout(leftHeader, BoxLayout.Y_AXIS));
-        leftHeader.setOpaque(false);
-        leftHeader.add(lblTitle);
-        leftHeader.add(Box.createVerticalStrut(2));
-        leftHeader.add(lblSubtitle);
-
-        JPanel rightHeader = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
-        rightHeader.setOpaque(false);
-        rightHeader.add(btnExport);
-
-        headerPanel.setLayout(new BorderLayout(16, 0));
-        headerPanel.add(leftHeader, BorderLayout.CENTER);
-        headerPanel.add(rightHeader, BorderLayout.EAST);
-
-        cardPanel.setBorder(new EmptyBorder(8, 8, 8, 8));
 
         tableModel = (DefaultTableModel) table.getModel();
         styleTable();
@@ -100,12 +49,6 @@ public class ReportInstalasiPanel extends JPanel {
 
         spTable.setBorder(null);
         spTable.getViewport().setBackground(DesignConstants.SURFACE_COLOR);
-
-        paginationPanel.setBackground(DesignConstants.SURFACE_COLOR);
-        lblTotalInstalasi.setFont(DesignConstants.FONT_LABEL);
-        lblTotalInstalasi.setForeground(DesignConstants.TEXT_MUTED);
-        lblTotalPendapatan.setFont(DesignConstants.FONT_LABEL);
-        lblTotalPendapatan.setForeground(DesignConstants.TEXT_MUTED);
     }
 
     private void styleTable() {
@@ -117,9 +60,6 @@ public class ReportInstalasiPanel extends JPanel {
         table.setGridColor(new Color(243, 244, 246));
         table.setSelectionBackground(new Color(238, 242, 255));
         table.setSelectionForeground(DesignConstants.TEXT_COLOR);
-        table.setFont(new Font("SansSerif", Font.PLAIN, 13));
-        table.setForeground(DesignConstants.TEXT_COLOR);
-        table.setBackground(DesignConstants.SURFACE_COLOR);
 
         JTableHeader hdr = table.getTableHeader();
         hdr.setFont(new Font("SansSerif", Font.BOLD, 12));
@@ -183,11 +123,22 @@ public class ReportInstalasiPanel extends JPanel {
         lblTotalInstalasi = new javax.swing.JLabel();
         lblTotalPendapatan = new javax.swing.JLabel();
 
+        setBackground(isp.operating.system.DesignConstants.BACKGROUND_COLOR);
+        setBorder(new javax.swing.border.EmptyBorder(24, 32, 24, 32));
+
         headerPanel.setOpaque(false);
 
+        lblTitle.setFont(isp.operating.system.DesignConstants.FONT_TITLE);
+        lblTitle.setForeground(isp.operating.system.DesignConstants.TEXT_COLOR);
         lblTitle.setText("Report Instalasi");
+
+        lblSubtitle.setFont(isp.operating.system.DesignConstants.FONT_SUBTITLE);
+        lblSubtitle.setForeground(isp.operating.system.DesignConstants.TEXT_MUTED);
         lblSubtitle.setText("Laporan jumlah instalasi dan pendapatan per paket dalam rentang tanggal tertentu.");
 
+        btnExport.setBackground(isp.operating.system.DesignConstants.SUCCESS_COLOR);
+        btnExport.setFont(isp.operating.system.DesignConstants.FONT_BUTTON);
+        btnExport.setForeground(java.awt.Color.WHITE);
         btnExport.setText("Export Data");
         btnExport.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -220,6 +171,7 @@ public class ReportInstalasiPanel extends JPanel {
         );
 
         cardPanel.setBackground(DesignConstants.SURFACE_COLOR);
+        cardPanel.setBorder(new javax.swing.border.EmptyBorder(8, 8, 8, 8));
 
         pnlDari.setOpaque(false);
         pnlDari.setLayout(new java.awt.BorderLayout());
@@ -245,7 +197,12 @@ public class ReportInstalasiPanel extends JPanel {
 
         paginationPanel.setOpaque(false);
 
+        lblTotalInstalasi.setFont(isp.operating.system.DesignConstants.FONT_LABEL);
+        lblTotalInstalasi.setForeground(isp.operating.system.DesignConstants.TEXT_MUTED);
         lblTotalInstalasi.setText("Total Instalasi: 0");
+
+        lblTotalPendapatan.setFont(isp.operating.system.DesignConstants.FONT_LABEL);
+        lblTotalPendapatan.setForeground(isp.operating.system.DesignConstants.TEXT_MUTED);
         lblTotalPendapatan.setText("Total Pendapatan: Rp 0");
 
         javax.swing.GroupLayout paginationPanelLayout = new javax.swing.GroupLayout(paginationPanel);
@@ -314,21 +271,15 @@ public class ReportInstalasiPanel extends JPanel {
         this.setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addGap(32, 32, 32)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(headerPanel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(cardPanel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-                .addGap(32, 32, 32))
+            .addComponent(headerPanel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addComponent(cardPanel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addGap(24, 24, 24)
                 .addComponent(headerPanel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(24, 24, 24)
-                .addComponent(cardPanel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addGap(24, 24, 24))
+                .addComponent(cardPanel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
     }// </editor-fold>//GEN-END:initComponents
 

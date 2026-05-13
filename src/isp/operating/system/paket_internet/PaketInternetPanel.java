@@ -25,25 +25,7 @@ public class PaketInternetPanel extends javax.swing.JPanel {
     }
 
     private void myInit() {
-        setBackground(DesignConstants.BACKGROUND_COLOR);
-        setBorder(new EmptyBorder(24, 32, 24, 32));
-        
-        lblTitle.setFont(DesignConstants.FONT_TITLE);
-        lblTitle.setForeground(DesignConstants.TEXT_COLOR);
-        lblSubtitle.setFont(DesignConstants.FONT_SUBTITLE);
-        lblSubtitle.setForeground(DesignConstants.TEXT_MUTED);
-        
-        btnAdd.setFont(DesignConstants.FONT_BUTTON);
-        btnAdd.setForeground(Color.WHITE);
-        btnAdd.setBackground(DesignConstants.PRIMARY_BLUE);
-        btnAdd.setBorder(new EmptyBorder(8, 16, 8, 16));
-        btnAdd.setFocusPainted(false);
-        btnAdd.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        btnAdd.setOpaque(true);
-
         jScrollPane1.getVerticalScrollBar().setUnitIncrement(16);
-        jScrollPane1.setBackground(DesignConstants.BACKGROUND_COLOR);
-        jScrollPane1.getViewport().setBackground(DesignConstants.BACKGROUND_COLOR);
 
         refreshCards();
     }
@@ -58,12 +40,22 @@ public class PaketInternetPanel extends javax.swing.JPanel {
         jScrollPane1 = new javax.swing.JScrollPane();
         gridPanel = new javax.swing.JPanel();
 
+        setBackground(DesignConstants.BACKGROUND_COLOR);
+        setBorder(new javax.swing.border.EmptyBorder(24, 32, 24, 32));
+
         headerPanel.setOpaque(false);
 
+        lblTitle.setFont(DesignConstants.FONT_TITLE);
+        lblTitle.setForeground(DesignConstants.TEXT_COLOR);
         lblTitle.setText("Paket Internet");
 
+        lblSubtitle.setFont(DesignConstants.FONT_SUBTITLE);
+        lblSubtitle.setForeground(DesignConstants.TEXT_MUTED);
         lblSubtitle.setText("Kelola paket layanan internet yang tersedia.");
 
+        btnAdd.setBackground(DesignConstants.PRIMARY_BLUE);
+        btnAdd.setFont(DesignConstants.FONT_BUTTON);
+        btnAdd.setForeground(java.awt.Color.WHITE);
         btnAdd.setText("Tambah Paket");
         btnAdd.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {

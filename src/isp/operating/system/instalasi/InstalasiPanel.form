@@ -1,6 +1,13 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 
 <Form version="1.5" maxVersion="1.9" type="org.netbeans.modules.form.forminfo.JPanelFormInfo">
+  <Properties>
+    <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
+      <Border info="org.netbeans.modules.form.compat2.border.EmptyBorderInfo">
+        <EmptyBorder bottom="24" left="32" right="32" top="24"/>
+      </Border>
+    </Property>
+  </Properties>
   <AuxValues>
     <AuxValue name="FormSettings_autoResourcing" type="java.lang.Integer" value="0"/>
     <AuxValue name="FormSettings_autoSetComponentName" type="java.lang.Boolean" value="false"/>
@@ -24,7 +31,7 @@
       <Group type="103" groupAlignment="0" attributes="0">
           <Group type="102" alignment="0" attributes="0">
               <Component id="headerPanel" min="-2" max="-2" attributes="0"/>
-              <EmptySpace min="-2" max="-2" attributes="0"/>
+              <EmptySpace min="-2" pref="24" max="-2" attributes="0"/>
               <Component id="cardPanel" max="32767" attributes="0"/>
           </Group>
       </Group>
@@ -53,7 +60,7 @@
           <Group type="103" groupAlignment="0" attributes="0">
               <Group type="102" alignment="0" attributes="0">
                   <Component id="lblTitle" min="-2" max="-2" attributes="0"/>
-                  <EmptySpace min="0" pref="0" max="-2" attributes="0"/>
+                  <EmptySpace min="-2" pref="4" max="-2" attributes="0"/>
                   <Component id="lblSubtitle" min="-2" max="-2" attributes="0"/>
                   <EmptySpace min="0" pref="0" max="32767" attributes="0"/>
               </Group>
@@ -67,16 +74,37 @@
       <SubComponents>
         <Component class="javax.swing.JLabel" name="lblTitle">
           <Properties>
+            <Property name="font" type="java.awt.Font" editor="org.netbeans.modules.form.RADConnectionPropertyEditor">
+              <Connection code="isp.operating.system.DesignConstants.FONT_TITLE" type="code"/>
+            </Property>
+            <Property name="foreground" type="java.awt.Color" editor="org.netbeans.modules.form.RADConnectionPropertyEditor">
+              <Connection code="isp.operating.system.DesignConstants.TEXT_COLOR" type="code"/>
+            </Property>
             <Property name="text" type="java.lang.String" value="Instalasi"/>
           </Properties>
         </Component>
         <Component class="javax.swing.JLabel" name="lblSubtitle">
           <Properties>
+            <Property name="font" type="java.awt.Font" editor="org.netbeans.modules.form.RADConnectionPropertyEditor">
+              <Connection code="isp.operating.system.DesignConstants.FONT_SUBTITLE" type="code"/>
+            </Property>
+            <Property name="foreground" type="java.awt.Color" editor="org.netbeans.modules.form.RADConnectionPropertyEditor">
+              <Connection code="isp.operating.system.DesignConstants.TEXT_MUTED" type="code"/>
+            </Property>
             <Property name="text" type="java.lang.String" value="Kelola data instalasi dan pemasangan jaringan."/>
           </Properties>
         </Component>
         <Component class="javax.swing.JButton" name="btnAdd">
           <Properties>
+            <Property name="background" type="java.awt.Color" editor="org.netbeans.modules.form.RADConnectionPropertyEditor">
+              <Connection code="isp.operating.system.DesignConstants.PRIMARY_BLUE" type="code"/>
+            </Property>
+            <Property name="font" type="java.awt.Font" editor="org.netbeans.modules.form.RADConnectionPropertyEditor">
+              <Connection code="isp.operating.system.DesignConstants.FONT_BUTTON" type="code"/>
+            </Property>
+            <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
+              <Color blue="ff" green="ff" red="ff" type="rgb"/>
+            </Property>
             <Property name="text" type="java.lang.String" value="+ Tambah Instalasi"/>
           </Properties>
           <Events>
@@ -87,8 +115,8 @@
     </Container>
     <Container class="isp.operating.system.RoundedPanel" name="cardPanel">
       <Properties>
-        <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
-          <Color blue="ff" green="ff" red="ff" type="rgb"/>
+        <Property name="background" type="java.awt.Color" editor="org.netbeans.modules.form.RADConnectionPropertyEditor">
+          <Connection code="isp.operating.system.DesignConstants.SURFACE_COLOR" type="code"/>
         </Property>
       </Properties>
       <AuxValues>
@@ -226,11 +254,26 @@
           <SubComponents>
             <Component class="javax.swing.JLabel" name="lblPageInfo">
               <Properties>
+                <Property name="font" type="java.awt.Font" editor="org.netbeans.modules.form.RADConnectionPropertyEditor">
+                  <Connection code="isp.operating.system.DesignConstants.FONT_SMALL" type="code"/>
+                </Property>
+                <Property name="foreground" type="java.awt.Color" editor="org.netbeans.modules.form.RADConnectionPropertyEditor">
+                  <Connection code="isp.operating.system.DesignConstants.TEXT_MUTED" type="code"/>
+                </Property>
                 <Property name="text" type="java.lang.String" value="Menampilkan 1-15 dari 24 data  |  Halaman 1 / 2"/>
               </Properties>
             </Component>
             <Component class="javax.swing.JButton" name="btnFirst">
               <Properties>
+                <Property name="background" type="java.awt.Color" editor="org.netbeans.modules.form.RADConnectionPropertyEditor">
+                  <Connection code="isp.operating.system.DesignConstants.SURFACE_COLOR" type="code"/>
+                </Property>
+                <Property name="font" type="java.awt.Font" editor="org.netbeans.modules.form.RADConnectionPropertyEditor">
+                  <Connection code="isp.operating.system.DesignConstants.FONT_BODY" type="code"/>
+                </Property>
+                <Property name="foreground" type="java.awt.Color" editor="org.netbeans.modules.form.RADConnectionPropertyEditor">
+                  <Connection code="isp.operating.system.DesignConstants.TEXT_COLOR" type="code"/>
+                </Property>
                 <Property name="text" type="java.lang.String" value="&#x276a;"/>
               </Properties>
               <Events>
@@ -239,6 +282,15 @@
             </Component>
             <Component class="javax.swing.JButton" name="btnPrev">
               <Properties>
+                <Property name="background" type="java.awt.Color" editor="org.netbeans.modules.form.RADConnectionPropertyEditor">
+                  <Connection code="isp.operating.system.DesignConstants.SURFACE_COLOR" type="code"/>
+                </Property>
+                <Property name="font" type="java.awt.Font" editor="org.netbeans.modules.form.RADConnectionPropertyEditor">
+                  <Connection code="isp.operating.system.DesignConstants.FONT_BODY" type="code"/>
+                </Property>
+                <Property name="foreground" type="java.awt.Color" editor="org.netbeans.modules.form.RADConnectionPropertyEditor">
+                  <Connection code="isp.operating.system.DesignConstants.TEXT_COLOR" type="code"/>
+                </Property>
                 <Property name="text" type="java.lang.String" value="&#x25c0;"/>
               </Properties>
               <Events>
@@ -247,6 +299,15 @@
             </Component>
             <Component class="javax.swing.JButton" name="btnNext">
               <Properties>
+                <Property name="background" type="java.awt.Color" editor="org.netbeans.modules.form.RADConnectionPropertyEditor">
+                  <Connection code="isp.operating.system.DesignConstants.SURFACE_COLOR" type="code"/>
+                </Property>
+                <Property name="font" type="java.awt.Font" editor="org.netbeans.modules.form.RADConnectionPropertyEditor">
+                  <Connection code="isp.operating.system.DesignConstants.FONT_BODY" type="code"/>
+                </Property>
+                <Property name="foreground" type="java.awt.Color" editor="org.netbeans.modules.form.RADConnectionPropertyEditor">
+                  <Connection code="isp.operating.system.DesignConstants.TEXT_COLOR" type="code"/>
+                </Property>
                 <Property name="text" type="java.lang.String" value="&#x25b6;"/>
               </Properties>
               <Events>
@@ -255,6 +316,15 @@
             </Component>
             <Component class="javax.swing.JButton" name="btnLast">
               <Properties>
+                <Property name="background" type="java.awt.Color" editor="org.netbeans.modules.form.RADConnectionPropertyEditor">
+                  <Connection code="isp.operating.system.DesignConstants.SURFACE_COLOR" type="code"/>
+                </Property>
+                <Property name="font" type="java.awt.Font" editor="org.netbeans.modules.form.RADConnectionPropertyEditor">
+                  <Connection code="isp.operating.system.DesignConstants.FONT_BODY" type="code"/>
+                </Property>
+                <Property name="foreground" type="java.awt.Color" editor="org.netbeans.modules.form.RADConnectionPropertyEditor">
+                  <Connection code="isp.operating.system.DesignConstants.TEXT_COLOR" type="code"/>
+                </Property>
                 <Property name="text" type="java.lang.String" value="&#x276b;"/>
               </Properties>
               <Events>

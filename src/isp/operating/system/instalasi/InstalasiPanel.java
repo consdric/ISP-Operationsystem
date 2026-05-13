@@ -37,22 +37,6 @@ public class InstalasiPanel extends JPanel {
     }
 
     private void myInit() {
-        setBackground(DesignConstants.BACKGROUND_COLOR);
-        setBorder(new EmptyBorder(24, 32, 24, 32));
-        
-        lblTitle.setFont(DesignConstants.FONT_TITLE);
-        lblTitle.setForeground(DesignConstants.TEXT_COLOR);
-        lblSubtitle.setFont(DesignConstants.FONT_SUBTITLE);
-        lblSubtitle.setForeground(DesignConstants.TEXT_MUTED);
-        
-        btnAdd.setFont(DesignConstants.FONT_BUTTON);
-        btnAdd.setForeground(Color.WHITE);
-        btnAdd.setBackground(DesignConstants.PRIMARY_BLUE);
-        btnAdd.setBorder(new EmptyBorder(10, 20, 10, 20));
-        btnAdd.setFocusPainted(false);
-        btnAdd.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        btnAdd.setOpaque(true);
-
         fSearch = new JTextField();
         fSearch.setFont(DesignConstants.FONT_BODY);
         fSearch.setPreferredSize(new Dimension(220, 36));
@@ -83,8 +67,6 @@ public class InstalasiPanel extends JPanel {
         headerPanel.setOpaque(false);
         headerPanel.add(leftHeader, BorderLayout.CENTER);
         headerPanel.add(rightHeader, BorderLayout.EAST);
-
-        cardPanel.setBorder(new EmptyBorder(8, 8, 8, 8));
 
         tableModel = (DefaultTableModel) table.getModel();
         table.setRowHeight(52);
@@ -120,28 +102,7 @@ public class InstalasiPanel extends JPanel {
 
         jScrollPane1.getViewport().setBackground(DesignConstants.SURFACE_COLOR);
 
-        lblPageInfo.setFont(new Font("SansSerif", Font.PLAIN, 12));
-        lblPageInfo.setForeground(DesignConstants.TEXT_MUTED);
-
-        stylePagBtn(btnFirst);
-        stylePagBtn(btnPrev);
-        stylePagBtn(btnNext);
-        stylePagBtn(btnLast);
-
         refreshTable();
-    }
-
-    private void stylePagBtn(JButton btn) {
-        btn.setFont(new Font("SansSerif", Font.PLAIN, 14));
-        btn.setForeground(DesignConstants.TEXT_COLOR);
-        btn.setBackground(DesignConstants.SURFACE_COLOR);
-        btn.setBorder(BorderFactory.createCompoundBorder(
-            BorderFactory.createLineBorder(new Color(209, 213, 219)),
-            new EmptyBorder(4, 10, 4, 10)
-        ));
-        btn.setFocusPainted(false);
-        btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        btn.setOpaque(true);
     }
 
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
@@ -161,12 +122,22 @@ public class InstalasiPanel extends JPanel {
         btnNext = new javax.swing.JButton();
         btnLast = new javax.swing.JButton();
 
+        setBackground(DesignConstants.BACKGROUND_COLOR);
+        setBorder(new javax.swing.border.EmptyBorder(24, 32, 24, 32));
+
         headerPanel.setOpaque(false);
 
+        lblTitle.setFont(DesignConstants.FONT_TITLE);
+        lblTitle.setForeground(DesignConstants.TEXT_COLOR);
         lblTitle.setText("Instalasi");
 
+        lblSubtitle.setFont(DesignConstants.FONT_SUBTITLE);
+        lblSubtitle.setForeground(DesignConstants.TEXT_MUTED);
         lblSubtitle.setText("Kelola data instalasi dan pemasangan jaringan.");
 
+        btnAdd.setBackground(DesignConstants.PRIMARY_BLUE);
+        btnAdd.setFont(DesignConstants.FONT_BUTTON);
+        btnAdd.setForeground(java.awt.Color.WHITE);
         btnAdd.setText("+ Tambah Instalasi");
         btnAdd.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -197,7 +168,8 @@ public class InstalasiPanel extends JPanel {
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
 
-        cardPanel.setBackground(new java.awt.Color(255, 255, 255));
+        cardPanel.setBackground(DesignConstants.SURFACE_COLOR);
+        cardPanel.setBorder(new javax.swing.border.EmptyBorder(8, 8, 8, 8));
 
         jScrollPane1.setBorder(null);
 
@@ -214,15 +186,23 @@ public class InstalasiPanel extends JPanel {
 
         paginationPanel.setOpaque(false);
 
+        lblPageInfo.setFont(DesignConstants.FONT_SMALL);
+        lblPageInfo.setForeground(DesignConstants.TEXT_MUTED);
         lblPageInfo.setText("Menampilkan 1-15 dari 24 data  |  Halaman 1 / 2");
 
-        btnFirst.setText("\u27EA");
+        btnFirst.setBackground(DesignConstants.SURFACE_COLOR);
+        btnFirst.setFont(DesignConstants.FONT_BODY);
+        btnFirst.setForeground(DesignConstants.TEXT_COLOR);
+        btnFirst.setText("\u276A");
         btnFirst.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnFirstActionPerformed(evt);
             }
         });
 
+        btnPrev.setBackground(DesignConstants.SURFACE_COLOR);
+        btnPrev.setFont(DesignConstants.FONT_BODY);
+        btnPrev.setForeground(DesignConstants.TEXT_COLOR);
         btnPrev.setText("\u25C0");
         btnPrev.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -230,6 +210,9 @@ public class InstalasiPanel extends JPanel {
             }
         });
 
+        btnNext.setBackground(DesignConstants.SURFACE_COLOR);
+        btnNext.setFont(DesignConstants.FONT_BODY);
+        btnNext.setForeground(DesignConstants.TEXT_COLOR);
         btnNext.setText("\u25B6");
         btnNext.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -237,7 +220,10 @@ public class InstalasiPanel extends JPanel {
             }
         });
 
-        btnLast.setText("\u27EB");
+        btnLast.setBackground(DesignConstants.SURFACE_COLOR);
+        btnLast.setFont(DesignConstants.FONT_BODY);
+        btnLast.setForeground(DesignConstants.TEXT_COLOR);
+        btnLast.setText("\u276B");
         btnLast.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnLastActionPerformed(evt);
@@ -300,7 +286,7 @@ public class InstalasiPanel extends JPanel {
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
                 .addComponent(headerPanel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGap(24, 24, 24)
                 .addComponent(cardPanel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
     }// </editor-fold>//GEN-END:initComponents

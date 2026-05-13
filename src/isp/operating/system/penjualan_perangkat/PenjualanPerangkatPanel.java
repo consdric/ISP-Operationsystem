@@ -32,20 +32,6 @@ public class PenjualanPerangkatPanel extends javax.swing.JPanel {
     }
 
     private void myInit() {
-        titleLabel.setFont(DesignConstants.FONT_TITLE);
-        titleLabel.setForeground(DesignConstants.TEXT_COLOR);
-
-        subtitleLabel.setFont(DesignConstants.FONT_SUBTITLE);
-        subtitleLabel.setForeground(DesignConstants.TEXT_MUTED);
-
-        btnTambah.setFont(DesignConstants.FONT_BUTTON);
-        btnTambah.setForeground(Color.WHITE);
-        btnTambah.setBackground(DesignConstants.PRIMARY_BLUE);
-        btnTambah.setBorder(new EmptyBorder(10, 20, 10, 20));
-        btnTambah.setFocusPainted(false);
-        btnTambah.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        btnTambah.setOpaque(true);
-
         fSearch = new JTextField();
         fSearch.setFont(DesignConstants.FONT_BODY);
         fSearch.setPreferredSize(new Dimension(220, 36));
@@ -125,28 +111,7 @@ public class PenjualanPerangkatPanel extends javax.swing.JPanel {
 
         jScrollPane1.getViewport().setBackground(DesignConstants.SURFACE_COLOR);
 
-        lblPageInfo.setFont(new Font("SansSerif", Font.PLAIN, 12));
-        lblPageInfo.setForeground(DesignConstants.TEXT_MUTED);
-
-        setupPagBtn(btnFirst);
-        setupPagBtn(btnPrev);
-        setupPagBtn(btnNext);
-        setupPagBtn(btnLast);
-
         refreshTable();
-    }
-
-    private void setupPagBtn(JButton btn) {
-        btn.setFont(new Font("SansSerif", Font.PLAIN, 14));
-        btn.setForeground(DesignConstants.TEXT_COLOR);
-        btn.setBackground(DesignConstants.SURFACE_COLOR);
-        btn.setBorder(BorderFactory.createCompoundBorder(
-            BorderFactory.createLineBorder(new Color(209, 213, 219)),
-            new EmptyBorder(4, 10, 4, 10)
-        ));
-        btn.setFocusPainted(false);
-        btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        btn.setOpaque(true);
     }
 
     private String formatAngka(double val) {
@@ -543,10 +508,17 @@ public class PenjualanPerangkatPanel extends javax.swing.JPanel {
         setBackground(isp.operating.system.DesignConstants.BACKGROUND_COLOR);
         setBorder(javax.swing.BorderFactory.createEmptyBorder(24, 32, 24, 32));
 
+        titleLabel.setFont(DesignConstants.FONT_TITLE);
+        titleLabel.setForeground(DesignConstants.TEXT_COLOR);
         titleLabel.setText("Penjualan Perangkat");
 
+        subtitleLabel.setFont(DesignConstants.FONT_SUBTITLE);
+        subtitleLabel.setForeground(DesignConstants.TEXT_MUTED);
         subtitleLabel.setText("Kelola data transaksi penjualan perangkat.");
 
+        btnTambah.setBackground(DesignConstants.PRIMARY_BLUE);
+        btnTambah.setFont(DesignConstants.FONT_BUTTON);
+        btnTambah.setForeground(java.awt.Color.WHITE);
         btnTambah.setText("+ Tambah Penjualan");
         btnTambah.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -584,8 +556,13 @@ public class PenjualanPerangkatPanel extends javax.swing.JPanel {
             table.getColumnModel().getColumn(4).setMaxWidth(170);
         }
 
+        lblPageInfo.setFont(DesignConstants.FONT_SMALL);
+        lblPageInfo.setForeground(DesignConstants.TEXT_MUTED);
         lblPageInfo.setText("Menampilkan 1-15 dari 25 data | Halaman 1 / 2");
 
+        btnFirst.setBackground(DesignConstants.SURFACE_COLOR);
+        btnFirst.setFont(DesignConstants.FONT_BODY);
+        btnFirst.setForeground(DesignConstants.TEXT_COLOR);
         btnFirst.setText("\u276A");
         btnFirst.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -593,6 +570,9 @@ public class PenjualanPerangkatPanel extends javax.swing.JPanel {
             }
         });
 
+        btnPrev.setBackground(DesignConstants.SURFACE_COLOR);
+        btnPrev.setFont(DesignConstants.FONT_BODY);
+        btnPrev.setForeground(DesignConstants.TEXT_COLOR);
         btnPrev.setText("\u25C0");
         btnPrev.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -600,6 +580,9 @@ public class PenjualanPerangkatPanel extends javax.swing.JPanel {
             }
         });
 
+        btnNext.setBackground(DesignConstants.SURFACE_COLOR);
+        btnNext.setFont(DesignConstants.FONT_BODY);
+        btnNext.setForeground(DesignConstants.TEXT_COLOR);
         btnNext.setText("\u25B6");
         btnNext.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -607,6 +590,9 @@ public class PenjualanPerangkatPanel extends javax.swing.JPanel {
             }
         });
 
+        btnLast.setBackground(DesignConstants.SURFACE_COLOR);
+        btnLast.setFont(DesignConstants.FONT_BODY);
+        btnLast.setForeground(DesignConstants.TEXT_COLOR);
         btnLast.setText("\u276B");
         btnLast.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {

@@ -32,21 +32,7 @@ public class DataTeknisiPanel extends JPanel {
     }
 
     private void myInit() {
-        setBackground(DesignConstants.BACKGROUND_COLOR);
         
-        lblTitle.setFont(DesignConstants.FONT_TITLE);
-        lblTitle.setForeground(DesignConstants.TEXT_COLOR);
-        lblSubtitle.setFont(DesignConstants.FONT_SUBTITLE);
-        lblSubtitle.setForeground(DesignConstants.TEXT_MUTED);
-        
-        btnAdd.setFont(DesignConstants.FONT_BUTTON);
-        btnAdd.setForeground(Color.WHITE);
-        btnAdd.setBackground(DesignConstants.PRIMARY_BLUE);
-        btnAdd.setBorder(new EmptyBorder(10, 20, 10, 20));
-        btnAdd.setFocusPainted(false);
-        btnAdd.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        btnAdd.setOpaque(true);
-
         fSearch = new JTextField();
         fSearch.setFont(DesignConstants.FONT_BODY);
         fSearch.setPreferredSize(new Dimension(220, 36));
@@ -77,8 +63,6 @@ public class DataTeknisiPanel extends JPanel {
         headerPanel.setOpaque(false);
         headerPanel.add(leftHeader, BorderLayout.CENTER);
         headerPanel.add(rightHeader, BorderLayout.EAST);
-
-        cardPanel.setBorder(new EmptyBorder(8, 8, 8, 8));
 
         tableModel = (DefaultTableModel) table.getModel();
         table.setRowHeight(52);
@@ -162,12 +146,22 @@ public class DataTeknisiPanel extends JPanel {
         btnNext = new javax.swing.JButton();
         btnLast = new javax.swing.JButton();
 
+        setBackground(DesignConstants.BACKGROUND_COLOR);
+        setBorder(new javax.swing.border.EmptyBorder(24, 32, 24, 32));
+
         headerPanel.setOpaque(false);
 
+        lblTitle.setFont(DesignConstants.FONT_TITLE);
+        lblTitle.setForeground(DesignConstants.TEXT_COLOR);
         lblTitle.setText("Data Teknisi");
 
+        lblSubtitle.setFont(DesignConstants.FONT_SUBTITLE);
+        lblSubtitle.setForeground(DesignConstants.TEXT_MUTED);
         lblSubtitle.setText("Kelola data teknisi jaringan.");
 
+        btnAdd.setBackground(DesignConstants.PRIMARY_BLUE);
+        btnAdd.setFont(DesignConstants.FONT_BUTTON);
+        btnAdd.setForeground(java.awt.Color.WHITE);
         btnAdd.setText("+ Tambah Teknisi");
         btnAdd.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -199,11 +193,19 @@ public class DataTeknisiPanel extends JPanel {
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
 
+        cardPanel.setBackground(DesignConstants.SURFACE_COLOR);
+        cardPanel.setBorder(new javax.swing.border.EmptyBorder(8, 8, 8, 8));
+
         table.setModel(new javax.swing.table.DefaultTableModel(new Object [][] {}, new String [] { "No", "Nama", "No Telepon", "Alamat", "Email", "Aksi" }));
         spTable.setViewportView(table);
 
+        lblPageInfo.setFont(DesignConstants.FONT_SMALL);
+        lblPageInfo.setForeground(DesignConstants.TEXT_MUTED);
         lblPageInfo.setText("Menampilkan 1-15 dari 24 data");
 
+        btnFirst.setBackground(DesignConstants.SURFACE_COLOR);
+        btnFirst.setFont(DesignConstants.FONT_BODY);
+        btnFirst.setForeground(DesignConstants.TEXT_COLOR);
         btnFirst.setText("\u276A");
         btnFirst.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -211,6 +213,9 @@ public class DataTeknisiPanel extends JPanel {
             }
         });
 
+        btnPrev.setBackground(DesignConstants.SURFACE_COLOR);
+        btnPrev.setFont(DesignConstants.FONT_BODY);
+        btnPrev.setForeground(DesignConstants.TEXT_COLOR);
         btnPrev.setText("\u25C0");
         btnPrev.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -218,6 +223,9 @@ public class DataTeknisiPanel extends JPanel {
             }
         });
 
+        btnNext.setBackground(DesignConstants.SURFACE_COLOR);
+        btnNext.setFont(DesignConstants.FONT_BODY);
+        btnNext.setForeground(DesignConstants.TEXT_COLOR);
         btnNext.setText("\u25B6");
         btnNext.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -225,6 +233,9 @@ public class DataTeknisiPanel extends JPanel {
             }
         });
 
+        btnLast.setBackground(DesignConstants.SURFACE_COLOR);
+        btnLast.setFont(DesignConstants.FONT_BODY);
+        btnLast.setForeground(DesignConstants.TEXT_COLOR);
         btnLast.setText("\u276B");
         btnLast.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -288,20 +299,16 @@ public class DataTeknisiPanel extends JPanel {
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addGap(32, 32, 32)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(headerPanel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(cardPanel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-                .addGap(32, 32, 32))
+                .addComponent(headerPanel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+            .addGroup(layout.createSequentialGroup()
+                .addComponent(cardPanel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addGap(24, 24, 24)
                 .addComponent(headerPanel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(24, 24, 24)
-                .addComponent(cardPanel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addGap(24, 24, 24))
+                .addComponent(cardPanel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
     }// </editor-fold>//GEN-END:initComponents
 

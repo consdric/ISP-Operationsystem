@@ -32,19 +32,6 @@ public class DataInventoryPerangkatPanel extends javax.swing.JPanel {
     }
 
     private void myInit() {
-        // Styling Header
-        lblTitle.setFont(DesignConstants.FONT_TITLE);
-        lblTitle.setForeground(DesignConstants.TEXT_COLOR);
-        lblSubtitle.setFont(DesignConstants.FONT_SUBTITLE);
-        lblSubtitle.setForeground(DesignConstants.TEXT_MUTED);
-        
-        btnAdd.setFont(DesignConstants.FONT_BUTTON);
-        btnAdd.setForeground(Color.WHITE);
-        btnAdd.setBackground(DesignConstants.PRIMARY_BLUE);
-        btnAdd.setBorder(new EmptyBorder(10, 20, 10, 20));
-        btnAdd.setFocusPainted(false);
-        btnAdd.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        btnAdd.setOpaque(true);
         btnAdd.addActionListener(e -> new FormInventoryPerangkat((Frame) SwingUtilities.getWindowAncestor(this), null, data, () -> { loadDataFromDB(); refreshTable(); }));
 
         fSearch = new JTextField();
@@ -115,33 +102,12 @@ public class DataInventoryPerangkatPanel extends javax.swing.JPanel {
         spTable.getViewport().setBackground(DesignConstants.SURFACE_COLOR);
 
         // Pagination Logic
-        lblPageInfo.setFont(new Font("SansSerif", Font.PLAIN, 12));
-        lblPageInfo.setForeground(DesignConstants.TEXT_MUTED);
-
-        stylePagBtn(btnFirst);
-        stylePagBtn(btnPrev);
-        stylePagBtn(btnNext);
-        stylePagBtn(btnLast);
-
         btnFirst.addActionListener(e -> { currentPage = 1; refreshTable(); });
         btnPrev.addActionListener(e -> { if (currentPage > 1) { currentPage--; refreshTable(); } });
         btnNext.addActionListener(e -> { if (currentPage < getTotalPages()) { currentPage++; refreshTable(); } });
         btnLast.addActionListener(e -> { currentPage = getTotalPages(); refreshTable(); });
 
         refreshTable();
-    }
-
-    private void stylePagBtn(JButton btn) {
-        btn.setFont(new Font("SansSerif", Font.PLAIN, 14));
-        btn.setForeground(DesignConstants.TEXT_COLOR);
-        btn.setBackground(DesignConstants.SURFACE_COLOR);
-        btn.setBorder(BorderFactory.createCompoundBorder(
-            BorderFactory.createLineBorder(new Color(209, 213, 219)),
-            new EmptyBorder(4, 10, 4, 10)
-        ));
-        btn.setFocusPainted(false);
-        btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        btn.setOpaque(true);
     }
 
     private void loadDataFromDB() {
@@ -355,10 +321,17 @@ public class DataInventoryPerangkatPanel extends javax.swing.JPanel {
 
         headerPanel.setOpaque(false);
 
+        lblTitle.setFont(DesignConstants.FONT_TITLE);
+        lblTitle.setForeground(DesignConstants.TEXT_COLOR);
         lblTitle.setText("Data Inventory Perangkat");
 
+        lblSubtitle.setFont(DesignConstants.FONT_SUBTITLE);
+        lblSubtitle.setForeground(DesignConstants.TEXT_MUTED);
         lblSubtitle.setText("Kelola data inventory perangkat jaringan.");
 
+        btnAdd.setBackground(DesignConstants.PRIMARY_BLUE);
+        btnAdd.setFont(DesignConstants.FONT_BUTTON);
+        btnAdd.setForeground(java.awt.Color.WHITE);
         btnAdd.setText("+ Tambah Perangkat");
 
         javax.swing.GroupLayout headerPanelLayout = new javax.swing.GroupLayout(headerPanel);
@@ -416,14 +389,28 @@ public class DataInventoryPerangkatPanel extends javax.swing.JPanel {
 
         paginationPanel.setOpaque(false);
 
+        lblPageInfo.setFont(DesignConstants.FONT_SMALL);
+        lblPageInfo.setForeground(DesignConstants.TEXT_MUTED);
         lblPageInfo.setText("Page Info");
 
+        btnFirst.setBackground(DesignConstants.SURFACE_COLOR);
+        btnFirst.setFont(DesignConstants.FONT_BODY);
+        btnFirst.setForeground(DesignConstants.TEXT_COLOR);
         btnFirst.setText("\u276A");
 
+        btnPrev.setBackground(DesignConstants.SURFACE_COLOR);
+        btnPrev.setFont(DesignConstants.FONT_BODY);
+        btnPrev.setForeground(DesignConstants.TEXT_COLOR);
         btnPrev.setText("\u25C0");
 
+        btnNext.setBackground(DesignConstants.SURFACE_COLOR);
+        btnNext.setFont(DesignConstants.FONT_BODY);
+        btnNext.setForeground(DesignConstants.TEXT_COLOR);
         btnNext.setText("\u25B6");
 
+        btnLast.setBackground(DesignConstants.SURFACE_COLOR);
+        btnLast.setFont(DesignConstants.FONT_BODY);
+        btnLast.setForeground(DesignConstants.TEXT_COLOR);
         btnLast.setText("\u276B");
 
         javax.swing.GroupLayout paginationPanelLayout = new javax.swing.GroupLayout(paginationPanel);
