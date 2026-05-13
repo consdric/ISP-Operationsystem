@@ -28,12 +28,21 @@ public class MainFrame extends javax.swing.JFrame {
     }
 
     private void myInit() {
-        setSize(1280, 800);
-        setLocationRelativeTo(null);
-
-        sidebar.setOnNavigate(this::navigate);
-        buildNavigation(sidebar);
-        navigate("Data Pelanggan");
+    Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
+    
+    int width = (int) (screenSize.width * 0.85);
+    int height = (int) (screenSize.height * 0.85);
+    
+    int minWidth = 1024;
+    int minHeight = 680;
+    
+    setSize(Math.max(width, minWidth), Math.max(height, minHeight));
+    setMinimumSize(new Dimension(minWidth, minHeight));
+    setLocationRelativeTo(null); // tetap di tengah layar
+    
+    sidebar.setOnNavigate(this::navigate);
+    buildNavigation(sidebar);
+    navigate("Data Pelanggan");
     }
 
     private void buildNavigation(Sidebar sidebar) {
