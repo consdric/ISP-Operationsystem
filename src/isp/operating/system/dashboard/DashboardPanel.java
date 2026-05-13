@@ -20,9 +20,6 @@ import java.util.List;
 
 public class DashboardPanel extends JPanel {
 
-    private DefaultTableModel modelInstalasi;
-    private DefaultTableModel modelGangguan;
-
     public DashboardPanel() {
         initComponents();
         myInit();
@@ -33,8 +30,6 @@ public class DashboardPanel extends JPanel {
         headerPanel.removeAll();
 
         String today = new SimpleDateFormat("EEEE, dd MMMM yyyy", new java.util.Locale("id", "ID")).format(new Date());
-        lblDate.setFont(DesignConstants.FONT_SMALL);
-        lblDate.setForeground(DesignConstants.TEXT_MUTED);
         lblDate.setText(today);
 
         JPanel leftHeader = new JPanel();
@@ -56,6 +51,33 @@ public class DashboardPanel extends JPanel {
         styleStatCard(cardTeknisi, lblIcon2, "\uD83D\uDD27", lblStatTitle2, "Teknisi", lblStatVal2, new Color(59, 130, 246));
         styleStatCard(cardGangguanStat, lblIcon3, "\u26A0\uFE0F", lblStatTitle3, "Gangguan Open", lblStatVal3, new Color(220, 38, 38));
         styleStatCard(cardPendapatan, lblIcon4, "\uD83D\uDCB0", lblStatTitle4, "Pendapatan Bulan Ini", lblStatVal4, new Color(22, 163, 74));
+
+        // Activity Table Styling
+        JTableHeader header = tableActivity.getTableHeader();
+        header.setFont(DesignConstants.FONT_SMALL);
+        header.setBackground(Color.WHITE);
+        header.setForeground(DesignConstants.TEXT_MUTED);
+        header.setPreferredSize(new Dimension(0, 40));
+        ((DefaultTableCellRenderer) header.getDefaultRenderer()).setHorizontalAlignment(SwingConstants.LEFT);
+
+        spActivity.setBorder(BorderFactory.createEmptyBorder());
+        spActivity.getViewport().setBackground(Color.WHITE);
+
+        tableActivity.getColumnModel().getColumn(0).setCellRenderer(new TypeRenderer());
+        tableActivity.getColumnModel().getColumn(1).setCellRenderer(new BoldCell());
+        tableActivity.getColumnModel().getColumn(4).setCellRenderer(new StatusRenderer());
+
+        DefaultTableCellRenderer normalLeft = new DefaultTableCellRenderer() {
+            @Override
+            public Component getTableCellRendererComponent(JTable t, Object v, boolean s, boolean f, int r, int c) {
+                JLabel l = (JLabel) super.getTableCellRendererComponent(t, v, s, f, r, c);
+                l.setBorder(new EmptyBorder(0, 8, 0, 8));
+                l.setBackground(s ? new Color(238, 242, 255) : (r % 2 == 0 ? ROW_EVEN : ROW_ODD));
+                return l;
+            }
+        };
+        tableActivity.getColumnModel().getColumn(2).setCellRenderer(normalLeft);
+        tableActivity.getColumnModel().getColumn(3).setCellRenderer(normalLeft);
 
         if (!java.beans.Beans.isDesignTime()) {
             loadStats();
@@ -287,22 +309,44 @@ public class DashboardPanel extends JPanel {
     }
 
     private void loadRecentActivity() {
-        // Implementation: UNION ALL query for installations and trouble tickets
+        DefaultTableModel model = (DefaultTableModel) tableActivity.getModel();
+        model.setRowCount(0);
+
         String sql = "(SELECT 'Instalasi' as tipe, dp.nama_pelanggan, dpi.nama as keterangan, " +
                      "ins.tanggal_pemasangan as tgl, 'Selesai' as status " +
                      "FROM installasi ins " +
                      "JOIN data_pelanggan dp ON ins.id_pelanggan = dp.id " +
-                     "JOIN data_paket_internet dpi ON ins.id_paket = dpi.id) " +
+                     "JOIN data_paket_internet dpi ON ins.id_paket = dpi.id " +
+                     "WHERE dp.is_delete = 0 OR dp.is_delete IS NULL) " +
                      "UNION ALL " +
                      "(SELECT 'Gangguan' as tipe, dp.nama_pelanggan, g.keterangan, " +
                      "g.tanggal_laporan as tgl, g.status_gangguan as status " +
                      "FROM gangguan g " +
-                     "JOIN data_pelanggan dp ON g.id_pelanggan = dp.id) " +
+                     "JOIN data_pelanggan dp ON g.id_pelanggan = dp.id " +
+                     "WHERE dp.is_delete = 0 OR dp.is_delete IS NULL) " +
                      "ORDER BY tgl DESC LIMIT 10";
+
+        SimpleDateFormat sdfInput = new SimpleDateFormat("yyyy-MM-dd");
+        SimpleDateFormat sdfOutput = new SimpleDateFormat("dd MMM yyyy");
+
         try (Connection conn = Koneksi.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
-            // Task 4 will implement rendering
+            
+            while (rs.next()) {
+                String tgl = rs.getString("tgl");
+                try {
+                    tgl = sdfOutput.format(sdfInput.parse(tgl));
+                } catch (Exception e) {}
+
+                model.addRow(new Object[]{
+                    rs.getString("tipe"),
+                    rs.getString("nama_pelanggan"),
+                    rs.getString("keterangan"),
+                    tgl,
+                    rs.getString("status")
+                });
+            }
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -587,6 +631,52 @@ public class DashboardPanel extends JPanel {
             l.setBorder(new EmptyBorder(0, 8, 0, 8));
             l.setBackground(s ? new Color(238, 242, 255) : (r % 2 == 0 ? ROW_EVEN : ROW_ODD));
             return l;
+        }
+    }
+
+    static class TypeRenderer extends DefaultTableCellRenderer {
+        @Override
+        public Component getTableCellRendererComponent(JTable t, Object v, boolean s, boolean f, int r, int c) {
+            JLabel l = (JLabel) super.getTableCellRendererComponent(t, v, s, f, r, c);
+            String val = String.valueOf(v);
+            if (val.equals("Instalasi")) {
+                l.setText("\uD83C\uDFE0 Instalasi");
+                l.setForeground(new Color(59, 130, 246));
+            } else {
+                l.setText("\uD83D\uDEE0\uFE0F Gangguan");
+                l.setForeground(new Color(220, 38, 38));
+            }
+            l.setFont(new Font("SansSerif", Font.BOLD, 12));
+            l.setBorder(new EmptyBorder(0, 12, 0, 8));
+            l.setBackground(s ? new Color(238, 242, 255) : (r % 2 == 0 ? ROW_EVEN : ROW_ODD));
+            return l;
+        }
+    }
+
+    static class StatusRenderer extends DefaultTableCellRenderer {
+        @Override
+        public Component getTableCellRendererComponent(JTable t, Object v, boolean s, boolean f, int r, int c) {
+            JPanel p = new JPanel(new FlowLayout(FlowLayout.LEFT, 12, 8));
+            JLabel l = new JLabel(String.valueOf(v));
+            l.setFont(DesignConstants.FONT_SMALL);
+            l.setOpaque(true);
+            l.setBorder(new EmptyBorder(2, 10, 2, 10));
+
+            String status = String.valueOf(v);
+            if (status.equalsIgnoreCase("Selesai") || status.equalsIgnoreCase("Closed")) {
+                l.setBackground(new Color(220, 252, 231));
+                l.setForeground(new Color(22, 163, 74));
+            } else if (status.equalsIgnoreCase("On Process")) {
+                l.setBackground(new Color(254, 243, 199));
+                l.setForeground(new Color(217, 119, 6));
+            } else {
+                l.setBackground(new Color(243, 244, 246));
+                l.setForeground(DesignConstants.TEXT_MUTED);
+            }
+
+            p.setBackground(s ? new Color(238, 242, 255) : (r % 2 == 0 ? ROW_EVEN : ROW_ODD));
+            p.add(l);
+            return p;
         }
     }
 }
