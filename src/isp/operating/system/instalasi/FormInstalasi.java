@@ -16,6 +16,8 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.awt.event.KeyAdapter;
+import java.awt.event.KeyEvent;
 
 public class FormInstalasi extends javax.swing.JDialog {
     private final Instalasi existing;
@@ -68,6 +70,10 @@ public class FormInstalasi extends javax.swing.JDialog {
         loadPelangganFromDB();
         loadPaketFromDB();
         loadTeknisiFromDB();
+        
+        enableSearchableComboBox(fPelanggan);
+        enableSearchableComboBox(fPaket);
+        enableSearchableComboBox(fTeknisi);
 
         if (existing != null) {
             for (int i = 0; i < pelangganIds.length; i++) {
@@ -365,6 +371,42 @@ public class FormInstalasi extends javax.swing.JDialog {
     private void btnCancelActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCancelActionPerformed
         dispose();
     }//GEN-LAST:event_btnCancelActionPerformed
+    private void enableSearchableComboBox(JComboBox<String> comboBox) {
+
+        comboBox.setEditable(true);
+
+        List<String> originalItems = new ArrayList<>();
+
+        for (int i = 0; i < comboBox.getItemCount(); i++) {
+            originalItems.add(comboBox.getItemAt(i));
+        }
+
+        JTextField textField =
+            (JTextField) comboBox.getEditor().getEditorComponent();
+
+        textField.addKeyListener(new KeyAdapter() {
+            @Override
+            public void keyReleased(KeyEvent e) {
+
+                String text = textField.getText();
+
+                DefaultComboBoxModel<String> model =
+                    new DefaultComboBoxModel<>();
+
+                for (String item : originalItems) {
+                    if (item.toLowerCase().contains(text.toLowerCase())) {
+                        model.addElement(item);
+                    }
+                }
+
+                comboBox.setModel(model);
+
+                textField.setText(text);
+
+                comboBox.showPopup();
+            }
+        });
+    }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnCancel;

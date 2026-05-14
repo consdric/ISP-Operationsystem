@@ -14,6 +14,10 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
+import java.awt.event.KeyAdapter;
+import java.awt.event.KeyEvent;
+import java.util.HashMap;
+import java.util.Map;
 
 public class FormGangguan extends JDialog {
     private final Gangguan existing;
@@ -22,8 +26,8 @@ public class FormGangguan extends JDialog {
     
     private CalendarDatePicker datePicker;
 
-    private int[] pelangganIds;
-    private int[] teknisiIds;
+    private Map<String, Integer> pelangganMap = new HashMap<>();
+    private Map<String, Integer> teknisiMap = new HashMap<>();
 
     public FormGangguan(Frame owner, Gangguan gangguan, java.util.List<Gangguan> dataList, Runnable onSave) {
         super(owner, gangguan == null ? "Tambah Gangguan" : "Ubah Gangguan", true);
@@ -83,12 +87,24 @@ public class FormGangguan extends JDialog {
         loadPelangganFromDB();
         loadTeknisiFromDB();
 
+        enableSearchableComboBox(fPelanggan);
+        enableSearchableComboBox(fTeknisi);
+
         if (existing != null) {
-            for (int i = 0; i < pelangganIds.length; i++) {
-                if (pelangganIds[i] == existing.getIdPelanggan()) { fPelanggan.setSelectedIndex(i); break; }
+            for (Map.Entry<String, Integer> entry : pelangganMap.entrySet()) {
+
+                if (entry.getValue() == existing.getIdPelanggan()) {
+                    fPelanggan.setSelectedItem(entry.getKey());
+                    break;
+                }
             }
-            for (int i = 0; i < teknisiIds.length; i++) {
-                if (teknisiIds[i] == existing.getIdTeknisi()) { fTeknisi.setSelectedIndex(i); break; }
+
+            for (Map.Entry<String, Integer> entry : teknisiMap.entrySet()) {
+
+                if (entry.getValue() == existing.getIdTeknisi()) {
+                    fTeknisi.setSelectedItem(entry.getKey());
+                    break;
+                }
             }
             fKeterangan.setText(existing.getKeterangan());
             fStatus.setSelectedItem(existing.getStatusGangguan());
@@ -111,14 +127,14 @@ public class FormGangguan extends JDialog {
             ResultSet rs = stmt.executeQuery(
                 "SELECT id, nama_pelanggan FROM data_pelanggan WHERE is_delete IS NULL OR is_delete = 0 ORDER BY nama_pelanggan");
             List<String> names = new ArrayList<>();
-            List<Integer> ids = new ArrayList<>();
             while (rs.next()) {
-                ids.add(rs.getInt("id"));
-                names.add(rs.getString("nama_pelanggan"));
+                String nama = rs.getString("nama_pelanggan");
+
+                names.add(nama);
+
+                pelangganMap.put(nama, rs.getInt("id"));
             }
             rs.close(); stmt.close();
-            pelangganIds = new int[ids.size()];
-            for (int i = 0; i < ids.size(); i++) pelangganIds[i] = ids.get(i);
             fPelanggan.setModel(new DefaultComboBoxModel<>(names.toArray(new String[0])));
         } catch (SQLException e) {
             JOptionPane.showMessageDialog(this, "Gagal memuat pelanggan:\n" + e.getMessage(), "Kesalahan", JOptionPane.ERROR_MESSAGE);
@@ -132,18 +148,57 @@ public class FormGangguan extends JDialog {
             ResultSet rs = stmt.executeQuery(
                 "SELECT id, nama FROM data_teknisi WHERE is_delete IS NULL OR is_delete = 0 ORDER BY nama");
             List<String> names = new ArrayList<>();
-            List<Integer> ids = new ArrayList<>();
             while (rs.next()) {
-                ids.add(rs.getInt("id"));
-                names.add(rs.getString("nama"));
+               String nama = rs.getString("nama");
+
+                names.add(nama);
+
+                teknisiMap.put(nama, rs.getInt("id"));
             }
             rs.close(); stmt.close();
-            teknisiIds = new int[ids.size()];
-            for (int i = 0; i < ids.size(); i++) teknisiIds[i] = ids.get(i);
+            
             fTeknisi.setModel(new DefaultComboBoxModel<>(names.toArray(new String[0])));
         } catch (SQLException e) {
             JOptionPane.showMessageDialog(this, "Gagal memuat teknisi:\n" + e.getMessage(), "Kesalahan", JOptionPane.ERROR_MESSAGE);
         }
+    }
+    private void enableSearchableComboBox(JComboBox<String> comboBox) {
+
+        comboBox.setEditable(true);
+
+        List<String> originalItems = new ArrayList<>();
+
+        for (int i = 0; i < comboBox.getItemCount(); i++) {
+            originalItems.add(comboBox.getItemAt(i));
+        }
+
+        JTextField textField =
+            (JTextField) comboBox.getEditor().getEditorComponent();
+
+        textField.addKeyListener(new KeyAdapter() {
+
+            @Override
+            public void keyReleased(KeyEvent e) {
+
+                String text = textField.getText();
+
+                DefaultComboBoxModel<String> model =
+                    new DefaultComboBoxModel<>();
+
+                for (String item : originalItems) {
+
+                    if (item.toLowerCase().contains(text.toLowerCase())) {
+                        model.addElement(item);
+                    }
+                }
+
+                comboBox.setModel(model);
+
+                textField.setText(text);
+
+                comboBox.showPopup();
+            }
+        });
     }
 
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
@@ -255,16 +310,16 @@ public class FormGangguan extends JDialog {
     }//GEN-LAST:event_btnCancelActionPerformed
 
     private void btnSaveActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSaveActionPerformed
-        int pelangganIdx = fPelanggan.getSelectedIndex();
-        int teknisiIdx = fTeknisi.getSelectedIndex();
+        String pelanggan = (String) fPelanggan.getSelectedItem();
+        String teknisi = (String) fTeknisi.getSelectedItem();
 
-        if (pelangganIdx < 0 || teknisiIdx < 0) {
+        if (pelanggan == null || teknisi == null){
             JOptionPane.showMessageDialog(this, "Pilih pelanggan dan teknisi.", "Peringatan", JOptionPane.WARNING_MESSAGE);
             return;
         }
 
-        int idPelanggan = pelangganIds[pelangganIdx];
-        int idTeknisi = teknisiIds[teknisiIdx];
+        int idPelanggan = pelangganMap.get(pelanggan);
+        int idTeknisi = teknisiMap.get(teknisi);
         String tanggal = datePicker.getText();
         String keterangan = fKeterangan.getText().trim();
         String status = (String) fStatus.getSelectedItem();

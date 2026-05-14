@@ -17,11 +17,15 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
+import java.awt.event.KeyAdapter;
+import java.awt.event.KeyEvent;
 
 public class FormPenjualanPerangkat extends javax.swing.JDialog {
     private final PenjualanPerangkat existing;
     private final List<PenjualanPerangkat> dataList;
     private final Runnable onSave;
+    private java.util.Map<String, Integer> barangIdMap = new java.util.HashMap<>();
+    private java.util.Map<String, Double> barangHargaMap = new java.util.HashMap<>();
 
     private int[] pelangganIds;
     private int[] barangIds;
@@ -37,6 +41,7 @@ public class FormPenjualanPerangkat extends javax.swing.JDialog {
         initComponents();
         myInit();
     }
+    
 
     private void myInit() {
         lblPelanggan.setFont(DesignConstants.FONT_LABEL);
@@ -139,6 +144,9 @@ public class FormPenjualanPerangkat extends javax.swing.JDialog {
 
         loadPelangganFromDB();
         loadBarangFromDB();
+        
+        enableSearchableComboBox(fPelanggan);
+        enableSearchableComboBox(fBarang);
 
         if (existing != null) {
             populateForEdit();
@@ -208,8 +216,14 @@ public class FormPenjualanPerangkat extends javax.swing.JDialog {
                 barangIds[i] = ids.get(i);
                 barangHarga[i] = prices.get(i);
             }
-            for (String d : display) {
-                fBarang.addItem(d);
+            for (int i = 0; i < ids.size(); i++) {
+
+                String text = display.get(i);
+
+                fBarang.addItem(text);
+
+                barangIdMap.put(text, ids.get(i));
+                barangHargaMap.put(text, prices.get(i));
             }
         } catch (SQLException e) {
             JOptionPane.showMessageDialog(this, "Gagal memuat barang:\n" + e.getMessage(),
@@ -235,12 +249,12 @@ public class FormPenjualanPerangkat extends javax.swing.JDialog {
     }
 
     private void tambahBarang() {
-        int idx = fBarang.getSelectedIndex();
-        if (idx < 0) return;
-
-        int idBarang = barangIds[idx];
-        double harga = barangHarga[idx];
         String displayText = (String) fBarang.getSelectedItem();
+
+        if (displayText == null) return;
+
+        int idBarang = barangIdMap.get(displayText);
+        double harga = barangHargaMap.get(displayText);
         String[] parts = displayText.split(" - ");
         String nama = parts[0];
         String merk = parts.length > 1 ? parts[1].replaceAll("[()]", "").trim() : "";
@@ -398,6 +412,45 @@ public class FormPenjualanPerangkat extends javax.swing.JDialog {
 
         ps.close();
     }
+    private void enableSearchableComboBox(JComboBox<String> comboBox) {
+
+        comboBox.setEditable(true);
+
+        List<String> originalItems = new ArrayList<>();
+
+        for (int i = 0; i < comboBox.getItemCount(); i++) {
+            originalItems.add(comboBox.getItemAt(i));
+        }
+
+        JTextField textField =
+            (JTextField) comboBox.getEditor().getEditorComponent();
+
+        textField.addKeyListener(new java.awt.event.KeyAdapter() {
+
+            @Override
+            public void keyReleased(java.awt.event.KeyEvent e) {
+
+                String text = textField.getText();
+
+                DefaultComboBoxModel<String> model =
+                    new DefaultComboBoxModel<>();
+
+                for (String item : originalItems) {
+
+                    if (item.toLowerCase().contains(text.toLowerCase())) {
+                        model.addElement(item);
+                    }
+                }
+
+                comboBox.setModel(model);
+
+                textField.setText(text);
+
+                comboBox.showPopup();
+            }
+        });
+    }
+    
 
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents

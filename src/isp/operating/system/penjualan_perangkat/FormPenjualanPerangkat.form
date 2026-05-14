@@ -49,7 +49,7 @@
         <DimensionLayout dim="0">
           <Group type="103" groupAlignment="0" attributes="0">
               <Component id="lblPelanggan" alignment="0" max="32767" attributes="0"/>
-              <Component id="fPelanggan" alignment="0" pref="312" max="32767" attributes="0"/>
+              <Component id="fPelanggan" alignment="0" max="32767" attributes="0"/>
               <Component id="lblTanggal" alignment="0" max="32767" attributes="0"/>
               <Component id="dpTanggal" alignment="0" max="32767" attributes="0"/>
               <Component id="jSeparator1" alignment="0" max="32767" attributes="0"/>
@@ -171,6 +171,7 @@
           <AuxValues>
             <AuxValue name="autoScrollPane" type="java.lang.Boolean" value="true"/>
           </AuxValues>
+
           <Layout class="org.netbeans.modules.form.compat2.layouts.support.JScrollPaneSupportLayout"/>
           <SubComponents>
             <Component class="javax.swing.JTable" name="itemTable">
