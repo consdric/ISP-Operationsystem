@@ -3,92 +3,91 @@ package isp.operating.system.report_inventory_perangkat;
 import isp.operating.system.DesignConstants;
 import isp.operating.system.Koneksi;
 import isp.operating.system.RoundedPanel;
+import isp.operating.system.report_common.ReportTableStyler;
 import isp.operating.system.util.ReportExporter;
 
-import javax.swing.*;
-import javax.swing.border.EmptyBorder;
-import javax.swing.table.DefaultTableCellRenderer;
+import javax.swing.JPanel;
 import javax.swing.table.DefaultTableModel;
-import javax.swing.table.JTableHeader;
-import java.awt.*;
+import java.awt.Dimension;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 
 public class ReportInventoryPerangkatPanel extends JPanel {
-
     private DefaultTableModel tableModel;
 
     public ReportInventoryPerangkatPanel() {
         initComponents();
-        myInit();
+        initPage();
     }
 
-    private void myInit() {
-        tableModel = (DefaultTableModel) table.getModel();
-        styleTable();
-
-        table.getColumnModel().getColumn(0).setPreferredWidth(50);
-        table.getColumnModel().getColumn(0).setMaxWidth(60);
-        table.getColumnModel().getColumn(0).setCellRenderer(new CenterRenderer());
-        table.getColumnModel().getColumn(1).setCellRenderer(new BoldRenderer());
-        table.getColumnModel().getColumn(2).setCellRenderer(new CenterRenderer());
-        table.getColumnModel().getColumn(3).setCellRenderer(new CenterRenderer());
-        table.getColumnModel().getColumn(4).setCellRenderer(new CenterRenderer());
-        table.getColumnModel().getColumn(5).setCellRenderer(new CenterRenderer());
-        table.getColumnModel().getColumn(6).setCellRenderer(new BoldRenderer());
-
-        spTable.setBorder(null);
-        spTable.getViewport().setBackground(DesignConstants.SURFACE_COLOR);
-
+    private void initPage() {
+        setupButtons();
+        setupTable();
         if (!java.beans.Beans.isDesignTime()) {
             loadData();
         }
     }
 
-    private void styleTable() {
-        table.setRowHeight(52);
-        table.setRowMargin(6);
-        table.setIntercellSpacing(new Dimension(0, 1));
-        table.setShowHorizontalLines(true);
-        table.setShowVerticalLines(false);
-        table.setGridColor(new Color(243, 244, 246));
-        table.setSelectionBackground(new Color(238, 242, 255));
-        table.setSelectionForeground(DesignConstants.TEXT_COLOR);
+    private void setupButtons() {
+        btnExport.setFocusPainted(false);
+        btnExport.setOpaque(true);
+        btnExport.setContentAreaFilled(true);
+        btnExport.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 16, 0, 16));
+        btnExport.setMinimumSize(new Dimension(120, 36));
+        btnExport.setPreferredSize(new Dimension(120, 36));
+    }
 
-        JTableHeader hdr = table.getTableHeader();
-        hdr.setFont(new Font("SansSerif", Font.BOLD, 12));
-        hdr.setBackground(new Color(249, 250, 251));
-        hdr.setForeground(new Color(100, 116, 139));
-        hdr.setPreferredSize(new Dimension(100, 44));
-        hdr.setBorder(BorderFactory.createMatteBorder(0, 0, 2, 0, new Color(229, 231, 235)));
-        ((DefaultTableCellRenderer) hdr.getDefaultRenderer()).setHorizontalAlignment(SwingConstants.LEFT);
+    private void setupTable() {
+        tableModel = (DefaultTableModel) table.getModel();
+        ReportTableStyler.apply(table, spTable);
+
+        table.getColumnModel().getColumn(0).setPreferredWidth(50);
+        table.getColumnModel().getColumn(0).setMaxWidth(60);
+        table.getColumnModel().getColumn(0).setCellRenderer(ReportTableStyler.createCenterRenderer());
+        table.getColumnModel().getColumn(1).setCellRenderer(ReportTableStyler.createBoldRenderer());
+        table.getColumnModel().getColumn(2).setCellRenderer(ReportTableStyler.createCenterRenderer());
+        table.getColumnModel().getColumn(3).setCellRenderer(ReportTableStyler.createCenterRenderer());
+        table.getColumnModel().getColumn(4).setCellRenderer(ReportTableStyler.createCenterRenderer());
+        table.getColumnModel().getColumn(5).setCellRenderer(ReportTableStyler.createCenterRenderer());
+        table.getColumnModel().getColumn(6).setCellRenderer(ReportTableStyler.createBoldRenderer());
     }
 
     private void loadData() {
-        if (tableModel == null) return;
         tableModel.setRowCount(0);
 
-        String sql = "SELECT db.nama, db.jenis, db.merk, db.stock, db.harga, " +
-                     "COALESCE(SUM(dp.jumlah_beli), 0) AS total_terjual " +
-                     "FROM data_barang db " +
-                     "LEFT JOIN detail_penjualan dp ON db.id = dp.id_barang " +
-                     "WHERE db.is_delete IS NULL OR db.is_delete != 1 " +
-                     "GROUP BY db.id, db.nama, db.jenis, db.merk, db.stock, db.harga";
+        String sql =
+            "SELECT db.nama, db.jenis, db.merk, db.stock, db.harga, " +
+            "COALESCE(SUM(dp.jumlah_beli), 0) AS total_terjual " +
+            "FROM data_barang db " +
+            "LEFT JOIN detail_penjualan dp ON db.id = dp.id_barang " +
+            "WHERE db.is_delete IS NULL OR db.is_delete != 1 " +
+            "GROUP BY db.id, db.nama, db.jenis, db.merk, db.stock, db.harga";
 
-        try (Connection conn = Koneksi.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
-            int i = 1;
-            long totalNilaiAsetAll = 0;
-            while (rs.next()) {
-                int stock = rs.getInt("stock");
-                long harga = rs.getLong("harga");
+        try (Connection connection = Koneksi.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql);
+             ResultSet resultSet = statement.executeQuery()) {
+            int rowNumber = 1;
+            long totalNilaiAset = 0;
+
+            while (resultSet.next()) {
+                int stock = resultSet.getInt("stock");
+                long harga = resultSet.getLong("harga");
                 long nilaiAset = (long) stock * harga;
-                totalNilaiAsetAll += nilaiAset;
-                tableModel.addRow(new Object[]{i++, rs.getString("nama"), rs.getString("jenis"), rs.getString("merk"), stock, rs.getInt("total_terjual"), String.format("Rp %,d", nilaiAset)});
+                totalNilaiAset += nilaiAset;
+
+                tableModel.addRow(new Object[]{
+                    rowNumber++,
+                    resultSet.getString("nama"),
+                    resultSet.getString("jenis"),
+                    resultSet.getString("merk"),
+                    stock,
+                    resultSet.getInt("total_terjual"),
+                    String.format("Rp %,d", nilaiAset)
+                });
             }
-            lblTotalNilaiAset.setText("Total Nilai Aset: Rp " + String.format("%,d", totalNilaiAsetAll));
+
+            lblTotalNilaiAset.setText("Total Nilai Aset: Rp " + String.format("%,d", totalNilaiAset));
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -125,6 +124,8 @@ public class ReportInventoryPerangkatPanel extends JPanel {
         btnExport.setFont(isp.operating.system.DesignConstants.FONT_BUTTON);
         btnExport.setForeground(java.awt.Color.WHITE);
         btnExport.setText("Export Data");
+        btnExport.setMinimumSize(new java.awt.Dimension(120, 36));
+        btnExport.setPreferredSize(new java.awt.Dimension(120, 36));
         btnExport.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnExportActionPerformed(evt);
@@ -239,30 +240,4 @@ public class ReportInventoryPerangkatPanel extends JPanel {
     private javax.swing.JScrollPane spTable;
     private javax.swing.JTable table;
     // End of variables declaration//GEN-END:variables
-
-    static class CenterRenderer extends DefaultTableCellRenderer {
-        @Override
-        public Component getTableCellRendererComponent(JTable t, Object v, boolean s, boolean f, int r, int c) {
-            JLabel l = (JLabel) super.getTableCellRendererComponent(t, v, s, f, r, c);
-            l.setHorizontalAlignment(SwingConstants.CENTER);
-            l.setFont(new Font("SansSerif", Font.PLAIN, 12));
-            l.setForeground(DesignConstants.TEXT_MUTED);
-            if (s) l.setBackground(new Color(238, 242, 255));
-            else l.setBackground(r % 2 == 0 ? DesignConstants.SURFACE_COLOR : new Color(249, 250, 251));
-            return l;
-        }
-    }
-
-    static class BoldRenderer extends DefaultTableCellRenderer {
-        @Override
-        public Component getTableCellRendererComponent(JTable t, Object v, boolean s, boolean f, int r, int c) {
-            JLabel l = (JLabel) super.getTableCellRendererComponent(t, v, s, f, r, c);
-            l.setFont(new Font("SansSerif", Font.BOLD, 13));
-            l.setForeground(DesignConstants.TEXT_COLOR);
-            l.setBorder(new EmptyBorder(0, 8, 0, 0));
-            if (s) l.setBackground(new Color(238, 242, 255));
-            else l.setBackground(r % 2 == 0 ? DesignConstants.SURFACE_COLOR : new Color(249, 250, 251));
-            return l;
-        }
-    }
 }

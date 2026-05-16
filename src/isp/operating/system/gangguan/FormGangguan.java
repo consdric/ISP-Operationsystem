@@ -2,77 +2,78 @@ package isp.operating.system.gangguan;
 
 import isp.operating.system.CalendarDatePicker;
 import isp.operating.system.DesignConstants;
-import isp.operating.system.Koneksi;
 
-import javax.swing.*;
+import javax.swing.BorderFactory;
+import javax.swing.DefaultComboBoxModel;
+import javax.swing.JDialog;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JTextField;
 import javax.swing.border.EmptyBorder;
-import java.awt.*;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Cursor;
+import java.awt.Frame;
 import java.sql.SQLException;
-import java.sql.Statement;
-import java.util.ArrayList;
+import java.text.SimpleDateFormat;
+import java.util.Collections;
+import java.util.Date;
 import java.util.List;
-import java.awt.event.KeyAdapter;
-import java.awt.event.KeyEvent;
-import java.util.HashMap;
-import java.util.Map;
 
 public class FormGangguan extends JDialog {
+    private final GangguanRepository gangguanRepository = new GangguanRepository();
     private final Gangguan existing;
-    private final List<Gangguan> dataList;
     private final Runnable onSave;
-    
+
     private CalendarDatePicker datePicker;
+    private List<GangguanRepository.ComboItem> pelangganOptions = Collections.emptyList();
+    private List<GangguanRepository.ComboItem> teknisiOptions = Collections.emptyList();
 
-    private Map<String, Integer> pelangganMap = new HashMap<>();
-    private Map<String, Integer> teknisiMap = new HashMap<>();
-
-    public FormGangguan(Frame owner, Gangguan gangguan, java.util.List<Gangguan> dataList, Runnable onSave) {
+    public FormGangguan(Frame owner, Gangguan gangguan, Runnable onSave) {
         super(owner, gangguan == null ? "Tambah Gangguan" : "Ubah Gangguan", true);
         this.existing = gangguan;
-        this.dataList = dataList;
         this.onSave = onSave;
 
         initComponents();
-        myInit();
+        setupForm();
     }
 
-    private void myInit() {
+    private void setupForm() {
         getContentPane().setBackground(DesignConstants.SURFACE_COLOR);
-        
-        styleLabel(lPelanggan);
-        fPelanggan.setPreferredSize(new Dimension(300, 36));
-        fPelanggan.setFont(DesignConstants.FONT_BODY);
-        fPelanggan.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        setupLabels();
+        setupFields();
+        setupButtons();
+        setupDatePicker();
+        loadOptions();
+        fillForm();
+        pack();
+        setLocationRelativeTo(getOwner());
+        setVisible(true);
+    }
 
-        styleLabel(lTeknisi);
-        fTeknisi.setPreferredSize(new Dimension(300, 36));
-        fTeknisi.setFont(DesignConstants.FONT_BODY);
-        fTeknisi.setCursor(new Cursor(Cursor.HAND_CURSOR));
-
-        styleLabel(lTanggal);
-        
-        java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("dd/MM/yyyy");
-        java.util.Date date = null;
-        if (existing != null && existing.getTanggalLaporan() != null && !existing.getTanggalLaporan().isEmpty()) {
-            try { date = sdf.parse(existing.getTanggalLaporan()); } catch (Exception e) { date = null; }
+    private void setupLabels() {
+        JLabel[] labels = {lPelanggan, lTeknisi, lTanggal, lKeterangan, lStatus};
+        for (JLabel label : labels) {
+            label.setFont(DesignConstants.FONT_LABEL);
+            label.setForeground(DesignConstants.TEXT_MUTED);
         }
-        datePicker = new CalendarDatePicker(date);
-        pTanggal.setOpaque(false);
-        pTanggal.add(datePicker, BorderLayout.CENTER);
+    }
 
-        styleLabel(lKeterangan);
-        fKeterangan.setPreferredSize(new Dimension(300, 36));
-        fKeterangan.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(DesignConstants.INPUT_BORDER), new EmptyBorder(8, 8, 8, 8)));
-
-        styleLabel(lStatus);
-        fStatus.setModel(new DefaultComboBoxModel<>(new String[]{"Open", "On Process", "Resolved", "Closed"}));
-        fStatus.setPreferredSize(new Dimension(300, 36));
+    private void setupFields() {
+        fPelanggan.setFont(DesignConstants.FONT_BODY);
+        fTeknisi.setFont(DesignConstants.FONT_BODY);
         fStatus.setFont(DesignConstants.FONT_BODY);
+        fPelanggan.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        fTeknisi.setCursor(new Cursor(Cursor.HAND_CURSOR));
         fStatus.setCursor(new Cursor(Cursor.HAND_CURSOR));
 
+        fKeterangan.setBorder(BorderFactory.createCompoundBorder(
+            BorderFactory.createLineBorder(DesignConstants.INPUT_BORDER),
+            new EmptyBorder(8, 8, 8, 8)
+        ));
+    }
+
+    private void setupButtons() {
         btnCancel.setFont(DesignConstants.FONT_BUTTON);
         btnCancel.setBorder(new EmptyBorder(8, 16, 8, 16));
         btnCancel.setFocusPainted(false);
@@ -83,124 +84,152 @@ public class FormGangguan extends JDialog {
         btnSave.setBorder(new EmptyBorder(8, 16, 8, 16));
         btnSave.setFocusPainted(false);
         btnSave.setOpaque(true);
+    }
 
-        loadPelangganFromDB();
-        loadTeknisiFromDB();
-
-        enableSearchableComboBox(fPelanggan);
-        enableSearchableComboBox(fTeknisi);
-
-        if (existing != null) {
-            for (Map.Entry<String, Integer> entry : pelangganMap.entrySet()) {
-
-                if (entry.getValue() == existing.getIdPelanggan()) {
-                    fPelanggan.setSelectedItem(entry.getKey());
-                    break;
-                }
+    private void setupDatePicker() {
+        Date selectedDate = null;
+        if (existing != null && existing.getTanggalLaporan() != null && !existing.getTanggalLaporan().isEmpty()) {
+            try {
+                selectedDate = new SimpleDateFormat("dd/MM/yyyy").parse(existing.getTanggalLaporan());
+            } catch (Exception ignored) {
             }
-
-            for (Map.Entry<String, Integer> entry : teknisiMap.entrySet()) {
-
-                if (entry.getValue() == existing.getIdTeknisi()) {
-                    fTeknisi.setSelectedItem(entry.getKey());
-                    break;
-                }
-            }
-            fKeterangan.setText(existing.getKeterangan());
-            fStatus.setSelectedItem(existing.getStatusGangguan());
         }
-
-        pack();
-        setLocationRelativeTo(getOwner());
-        setVisible(true);
+        datePicker = new CalendarDatePicker(selectedDate);
+        pTanggal.setOpaque(false);
+        pTanggal.add(datePicker, BorderLayout.CENTER);
     }
 
-    private void styleLabel(JLabel lbl) {
-        lbl.setFont(DesignConstants.FONT_LABEL);
-        lbl.setForeground(DesignConstants.TEXT_MUTED);
-    }
-
-    private void loadPelangganFromDB() {
+    private void loadOptions() {
         try {
-            Connection conn = Koneksi.getConnection();
-            Statement stmt = conn.createStatement();
-            ResultSet rs = stmt.executeQuery(
-                "SELECT id, nama_pelanggan FROM data_pelanggan WHERE is_delete IS NULL OR is_delete = 0 ORDER BY nama_pelanggan");
-            List<String> names = new ArrayList<>();
-            while (rs.next()) {
-                String nama = rs.getString("nama_pelanggan");
-
-                names.add(nama);
-
-                pelangganMap.put(nama, rs.getInt("id"));
-            }
-            rs.close(); stmt.close();
-            fPelanggan.setModel(new DefaultComboBoxModel<>(names.toArray(new String[0])));
+            pelangganOptions = gangguanRepository.findPelangganOptions();
+            teknisiOptions = gangguanRepository.findTeknisiOptions();
         } catch (SQLException e) {
-            JOptionPane.showMessageDialog(this, "Gagal memuat pelanggan:\n" + e.getMessage(), "Kesalahan", JOptionPane.ERROR_MESSAGE);
+            showDatabaseError("Gagal memuat pilihan data", e);
         }
+
+        fillCombo(fPelanggan, pelangganOptions);
+        fillCombo(fTeknisi, teknisiOptions);
     }
 
-    private void loadTeknisiFromDB() {
-        try {
-            Connection conn = Koneksi.getConnection();
-            Statement stmt = conn.createStatement();
-            ResultSet rs = stmt.executeQuery(
-                "SELECT id, nama FROM data_teknisi WHERE is_delete IS NULL OR is_delete = 0 ORDER BY nama");
-            List<String> names = new ArrayList<>();
-            while (rs.next()) {
-               String nama = rs.getString("nama");
-
-                names.add(nama);
-
-                teknisiMap.put(nama, rs.getInt("id"));
-            }
-            rs.close(); stmt.close();
-            
-            fTeknisi.setModel(new DefaultComboBoxModel<>(names.toArray(new String[0])));
-        } catch (SQLException e) {
-            JOptionPane.showMessageDialog(this, "Gagal memuat teknisi:\n" + e.getMessage(), "Kesalahan", JOptionPane.ERROR_MESSAGE);
+    private void fillCombo(javax.swing.JComboBox<GangguanRepository.ComboItem> comboBox,
+                           List<GangguanRepository.ComboItem> items) {
+        DefaultComboBoxModel<GangguanRepository.ComboItem> model = new DefaultComboBoxModel<>();
+        for (GangguanRepository.ComboItem item : items) {
+            model.addElement(item);
         }
+        comboBox.setModel(model);
     }
-    private void enableSearchableComboBox(JComboBox<String> comboBox) {
 
-        comboBox.setEditable(true);
+    private void fillForm() {
+        if (existing == null) {
+            return;
+        }
 
-        List<String> originalItems = new ArrayList<>();
+        selectComboItem(fPelanggan, existing.getIdPelanggan());
+        selectComboItem(fTeknisi, existing.getIdTeknisi());
+        fKeterangan.setText(existing.getKeterangan());
+        fStatus.setSelectedItem(existing.getStatusGangguan());
+    }
 
+    private void selectComboItem(javax.swing.JComboBox<GangguanRepository.ComboItem> comboBox, int selectedId) {
         for (int i = 0; i < comboBox.getItemCount(); i++) {
-            originalItems.add(comboBox.getItemAt(i));
-        }
-
-        JTextField textField =
-            (JTextField) comboBox.getEditor().getEditorComponent();
-
-        textField.addKeyListener(new KeyAdapter() {
-
-            @Override
-            public void keyReleased(KeyEvent e) {
-
-                String text = textField.getText();
-
-                DefaultComboBoxModel<String> model =
-                    new DefaultComboBoxModel<>();
-
-                for (String item : originalItems) {
-
-                    if (item.toLowerCase().contains(text.toLowerCase())) {
-                        model.addElement(item);
-                    }
-                }
-
-                comboBox.setModel(model);
-
-                textField.setText(text);
-
-                comboBox.showPopup();
+            GangguanRepository.ComboItem item = comboBox.getItemAt(i);
+            if (item != null && item.getId() == selectedId) {
+                comboBox.setSelectedIndex(i);
+                return;
             }
-        });
+        }
     }
 
+    private Gangguan readFormData() {
+        Gangguan gangguan = new Gangguan();
+        if (existing != null) {
+            gangguan.setId(existing.getId());
+        }
+
+        GangguanRepository.ComboItem pelanggan = (GangguanRepository.ComboItem) fPelanggan.getSelectedItem();
+        GangguanRepository.ComboItem teknisi = (GangguanRepository.ComboItem) fTeknisi.getSelectedItem();
+
+        if (pelanggan != null) {
+            gangguan.setIdPelanggan(pelanggan.getId());
+            gangguan.setNamaPelanggan(pelanggan.getLabel());
+        }
+        if (teknisi != null) {
+            gangguan.setIdTeknisi(teknisi.getId());
+            gangguan.setNamaTeknisi(teknisi.getLabel());
+        }
+
+        gangguan.setTanggalLaporan(datePicker.getText().trim());
+        gangguan.setKeterangan(fKeterangan.getText().trim());
+        gangguan.setStatusGangguan((String) fStatus.getSelectedItem());
+        return gangguan;
+    }
+
+    private boolean isInputValid(Gangguan gangguan) {
+        if (gangguan.getIdPelanggan() == 0) {
+            showWarning("Pilih pelanggan terlebih dulu.");
+            fPelanggan.requestFocus();
+            return false;
+        }
+        if (gangguan.getIdTeknisi() == 0) {
+            showWarning("Pilih teknisi terlebih dulu.");
+            fTeknisi.requestFocus();
+            return false;
+        }
+        if (gangguan.getTanggalLaporan().isEmpty()) {
+            showWarning("Tanggal laporan tidak boleh kosong.");
+            datePicker.requestFocus();
+            return false;
+        }
+        if (gangguan.getKeterangan().isEmpty()) {
+            showWarning("Keterangan tidak boleh kosong.");
+            fKeterangan.requestFocus();
+            return false;
+        }
+        return true;
+    }
+
+    private void saveGangguan() {
+        Gangguan gangguan = readFormData();
+        if (!isInputValid(gangguan)) {
+            return;
+        }
+
+        try {
+            saveToDatabase(gangguan);
+        } catch (SQLException e) {
+            showDatabaseError("Gagal menyimpan", e);
+            return;
+        }
+
+        if (onSave != null) {
+            onSave.run();
+        }
+        dispose();
+    }
+
+    private void saveToDatabase(Gangguan gangguan) throws SQLException {
+        if (existing != null) {
+            gangguanRepository.update(gangguan);
+            return;
+        }
+        gangguanRepository.insert(gangguan);
+    }
+
+    private void showWarning(String message) {
+        JOptionPane.showMessageDialog(this, message, "Peringatan", JOptionPane.WARNING_MESSAGE);
+    }
+
+    private void showDatabaseError(String message, SQLException e) {
+        JOptionPane.showMessageDialog(
+            this,
+            message + ":\n" + e.getMessage(),
+            "Kesalahan Database",
+            JOptionPane.ERROR_MESSAGE
+        );
+    }
+
+    @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
@@ -221,11 +250,11 @@ public class FormGangguan extends JDialog {
 
         lPelanggan.setText("Pelanggan");
 
-        fPelanggan.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Budi Santoso", "Siti Aminah", "Ahmad Ridwan", "Dewi Lestari", "Rizky Pratama" }));
+        fPelanggan.setModel(new javax.swing.DefaultComboBoxModel<>(new GangguanRepository.ComboItem[] {}));
 
         lTeknisi.setText("Teknisi");
 
-        fTeknisi.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Andi Prasetya", "Bayu Surya", "Cahyo Wibowo" }));
+        fTeknisi.setModel(new javax.swing.DefaultComboBoxModel<>(new GangguanRepository.ComboItem[] {}));
 
         lTanggal.setText("Tanggal Laporan");
 
@@ -279,30 +308,32 @@ public class FormGangguan extends JDialog {
             .addGroup(layout.createSequentialGroup()
                 .addGap(24, 24, 24)
                 .addComponent(lPelanggan)
-                .addGap(4, 4, 4)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(fPelanggan, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(12, 12, 12)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(lTeknisi)
-                .addGap(4, 4, 4)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(fTeknisi, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(12, 12, 12)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(lTanggal)
-                .addGap(4, 4, 4)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(pTanggal, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(12, 12, 12)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(lKeterangan)
-                .addGap(4, 4, 4)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(fKeterangan, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(12, 12, 12)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(lStatus)
-                .addGap(4, 4, 4)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(fStatus, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(24, 24, 24)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(btnCancel, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btnSave, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(btnCancel)
+                    .addComponent(btnSave))
                 .addGap(24, 24, 24))
         );
+
+        pack();
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnCancelActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCancelActionPerformed
@@ -310,67 +341,21 @@ public class FormGangguan extends JDialog {
     }//GEN-LAST:event_btnCancelActionPerformed
 
     private void btnSaveActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSaveActionPerformed
-        String pelanggan = (String) fPelanggan.getSelectedItem();
-        String teknisi = (String) fTeknisi.getSelectedItem();
-
-        if (pelanggan == null || teknisi == null){
-            JOptionPane.showMessageDialog(this, "Pilih pelanggan dan teknisi.", "Peringatan", JOptionPane.WARNING_MESSAGE);
-            return;
-        }
-
-        int idPelanggan = pelangganMap.get(pelanggan);
-        int idTeknisi = teknisiMap.get(teknisi);
-        String tanggal = datePicker.getText();
-        String keterangan = fKeterangan.getText().trim();
-        String status = (String) fStatus.getSelectedItem();
-
-        try {
-            Connection conn = Koneksi.getConnection();
-            if (existing != null) {
-                PreparedStatement ps = conn.prepareStatement(
-                    "UPDATE gangguan SET id_pelanggan = ?, id_teknisi = ?, " +
-                    "tanggal_laporan = STR_TO_DATE(?, '%d/%m/%Y'), keterangan = ?, status_gangguan = ? WHERE id = ?");
-                ps.setInt(1, idPelanggan);
-                ps.setInt(2, idTeknisi);
-                ps.setString(3, tanggal);
-                ps.setString(4, keterangan);
-                ps.setString(5, status);
-                ps.setInt(6, existing.getId());
-                ps.executeUpdate();
-                ps.close();
-            } else {
-                PreparedStatement ps = conn.prepareStatement(
-                    "INSERT INTO gangguan (id_pelanggan, id_teknisi, tanggal_laporan, keterangan, status_gangguan) " +
-                    "VALUES (?, ?, STR_TO_DATE(?, '%d/%m/%Y'), ?, ?)");
-                ps.setInt(1, idPelanggan);
-                ps.setInt(2, idTeknisi);
-                ps.setString(3, tanggal);
-                ps.setString(4, keterangan);
-                ps.setString(5, status);
-                ps.executeUpdate();
-                ps.close();
-            }
-        } catch (SQLException e) {
-            JOptionPane.showMessageDialog(this, "Gagal menyimpan:\n" + e.getMessage(),
-                "Kesalahan Database", JOptionPane.ERROR_MESSAGE);
-            return;
-        }
-        if (onSave != null) onSave.run();
-        dispose();
+        saveGangguan();
     }//GEN-LAST:event_btnSaveActionPerformed
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnCancel;
     private javax.swing.JButton btnSave;
+    private javax.swing.JComboBox<GangguanRepository.ComboItem> fPelanggan;
     private javax.swing.JTextField fKeterangan;
-    private javax.swing.JComboBox<String> fPelanggan;
     private javax.swing.JComboBox<String> fStatus;
-    private javax.swing.JComboBox<String> fTeknisi;
+    private javax.swing.JComboBox<GangguanRepository.ComboItem> fTeknisi;
     private javax.swing.JLabel lKeterangan;
     private javax.swing.JLabel lPelanggan;
     private javax.swing.JLabel lStatus;
-    private javax.swing.JLabel lTanggal;
     private javax.swing.JLabel lTeknisi;
+    private javax.swing.JLabel lTanggal;
     private javax.swing.JPanel pTanggal;
     // End of variables declaration//GEN-END:variables
 }

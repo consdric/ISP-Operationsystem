@@ -34,7 +34,6 @@
                   </Group>
                   <Component id="txtAlamat" alignment="0" max="32767" attributes="0"/>
                   <Component id="cmbStatus" alignment="0" max="32767" attributes="0"/>
-                  <Component id="txtSN" alignment="0" max="32767" attributes="0"/>
                   <Component id="txtTelepon" alignment="0" max="32767" attributes="0"/>
                   <Component id="txtEmail" alignment="0" max="32767" attributes="0"/>
                   <Component id="txtNama" alignment="0" max="32767" attributes="0"/>
@@ -42,7 +41,6 @@
                       <Group type="103" groupAlignment="0" attributes="0">
                           <Component id="lblTitleAlamat" min="-2" max="-2" attributes="0"/>
                           <Component id="lblTitleStatus" min="-2" max="-2" attributes="0"/>
-                          <Component id="lblTitleSN" min="-2" max="-2" attributes="0"/>
                           <Component id="lblTitleTelepon" min="-2" max="-2" attributes="0"/>
                           <Component id="lblTitleEmail" min="-2" max="-2" attributes="0"/>
                           <Component id="lblTitleNama" min="-2" max="-2" attributes="0"/>
@@ -69,11 +67,6 @@
               <Component id="lblTitleTelepon" min="-2" max="-2" attributes="0"/>
               <EmptySpace max="-2" attributes="0"/>
               <Component id="txtTelepon" min="-2" pref="36" max="-2" attributes="0"/>
-              <EmptySpace min="-2" pref="12" max="-2" attributes="0"/>
-              <Component id="lblTitleSN" min="-2" max="-2" attributes="0"/>
-              <EmptySpace max="-2" attributes="0"/>
-              <Component id="txtSN" min="-2" pref="36" max="-2" attributes="0"/>
-              <EmptySpace min="-2" pref="12" max="-2" attributes="0"/>
               <Component id="lblTitleStatus" min="-2" max="-2" attributes="0"/>
               <EmptySpace max="-2" attributes="0"/>
               <Component id="cmbStatus" min="-2" pref="36" max="-2" attributes="0"/>
@@ -121,16 +114,6 @@
       </Properties>
     </Component>
     <Component class="javax.swing.JTextField" name="txtTelepon">
-    </Component>
-    <Component class="javax.swing.JLabel" name="lblTitleSN">
-      <Properties>
-        <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
-          <Font name="SansSerif" size="12" style="1"/>
-        </Property>
-        <Property name="text" type="java.lang.String" value="SN Modem / Perangkat"/>
-      </Properties>
-    </Component>
-    <Component class="javax.swing.JTextField" name="txtSN">
     </Component>
     <Component class="javax.swing.JLabel" name="lblTitleStatus">
       <Properties>

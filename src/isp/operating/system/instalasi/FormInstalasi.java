@@ -2,60 +2,78 @@ package isp.operating.system.instalasi;
 
 import isp.operating.system.CalendarDatePicker;
 import isp.operating.system.DesignConstants;
-import isp.operating.system.Koneksi;
 
-import javax.swing.*;
+import javax.swing.BorderFactory;
+import javax.swing.DefaultComboBoxModel;
+import javax.swing.JDialog;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JTextField;
 import javax.swing.border.EmptyBorder;
-import java.awt.*;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
+import java.awt.Color;
+import java.awt.Cursor;
+import java.awt.Frame;
 import java.sql.SQLException;
-import java.sql.Statement;
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
-import java.awt.event.KeyAdapter;
-import java.awt.event.KeyEvent;
 
-public class FormInstalasi extends javax.swing.JDialog {
+public class FormInstalasi extends JDialog {
+    private final InstalasiRepository instalasiRepository = new InstalasiRepository();
     private final Instalasi existing;
-    private final List<Instalasi> dataList;
     private final Runnable onSave;
 
-    private int[] pelangganIds;
-    private int[] paketIds;
-    private int[] teknisiIds;
+    private List<InstalasiRepository.ComboItem> pelangganOptions;
+    private List<InstalasiRepository.ComboItem> paketOptions;
+    private List<InstalasiRepository.ComboItem> teknisiOptions;
 
-    public FormInstalasi(Frame owner, Instalasi instalasi, List<Instalasi> dataList, Runnable onSave) {
+    public FormInstalasi(Frame owner, Instalasi instalasi, Runnable onSave) {
         super(owner, instalasi == null ? "Tambah Instalasi" : "Ubah Instalasi", true);
         this.existing = instalasi;
-        this.dataList = dataList;
         this.onSave = onSave;
 
         initComponents();
-        myInit();
+        setupForm();
     }
 
-    private void myInit() {
+    private void setupForm() {
         mainPanel.setBackground(DesignConstants.SURFACE_COLOR);
-        mainPanel.setBorder(new EmptyBorder(0, 0, 0, 0));
+        setupLabels();
+        setupFields();
+        setupButtons();
+        loadOptions();
+        fillForm();
+        setLocationRelativeTo(getOwner());
+        setVisible(true);
+    }
 
-        styleLabel(lblPelanggan);
-        styleLabel(lblPaket);
-        styleLabel(lblTeknisi);
-        styleLabel(lblTanggal);
-        styleLabel(lblBiaya);
-        styleLabel(lblKeterangan);
+    private void setupLabels() {
+        JLabel[] labels = {lblPelanggan, lblPaket, lblTeknisi, lblTanggal, lblBiaya, lblKeterangan};
+        for (JLabel label : labels) {
+            label.setFont(DesignConstants.FONT_LABEL);
+            label.setForeground(DesignConstants.TEXT_MUTED);
+        }
+    }
 
-        styleCombo(fPelanggan);
-        styleCombo(fPaket);
-        styleCombo(fTeknisi);
+    private void setupFields() {
+        fPelanggan.setFont(DesignConstants.FONT_BODY);
+        fPaket.setFont(DesignConstants.FONT_BODY);
+        fTeknisi.setFont(DesignConstants.FONT_BODY);
+        fPelanggan.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        fPaket.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        fTeknisi.setCursor(new Cursor(Cursor.HAND_CURSOR));
 
-        styleField(fBiaya);
-        styleField(fKeterangan);
+        JTextField[] fields = {fBiaya, fKeterangan};
+        for (JTextField field : fields) {
+            field.setFont(DesignConstants.FONT_BODY);
+            field.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(DesignConstants.INPUT_BORDER),
+                new EmptyBorder(8, 8, 8, 8)
+            ));
+        }
+    }
 
+    private void setupButtons() {
         btnCancel.setFont(DesignConstants.FONT_BUTTON);
         btnCancel.setBorder(new EmptyBorder(8, 16, 8, 16));
         btnCancel.setFocusPainted(false);
@@ -66,121 +84,167 @@ public class FormInstalasi extends javax.swing.JDialog {
         btnSave.setBorder(new EmptyBorder(8, 16, 8, 16));
         btnSave.setFocusPainted(false);
         btnSave.setOpaque(true);
+    }
 
-        loadPelangganFromDB();
-        loadPaketFromDB();
-        loadTeknisiFromDB();
-        
-        enableSearchableComboBox(fPelanggan);
-        enableSearchableComboBox(fPaket);
-        enableSearchableComboBox(fTeknisi);
+    private void loadOptions() {
+        try {
+            pelangganOptions = instalasiRepository.findPelangganOptions();
+            paketOptions = instalasiRepository.findPaketOptions();
+            teknisiOptions = instalasiRepository.findTeknisiOptions();
+        } catch (SQLException e) {
+            showDatabaseError("Gagal memuat pilihan data", e);
+            pelangganOptions = java.util.Collections.emptyList();
+            paketOptions = java.util.Collections.emptyList();
+            teknisiOptions = java.util.Collections.emptyList();
+        }
 
+        fillCombo(fPelanggan, pelangganOptions);
+        fillCombo(fPaket, paketOptions);
+        fillCombo(fTeknisi, teknisiOptions);
+    }
+
+    private void fillCombo(javax.swing.JComboBox<InstalasiRepository.ComboItem> comboBox,
+                           List<InstalasiRepository.ComboItem> items) {
+        DefaultComboBoxModel<InstalasiRepository.ComboItem> model = new DefaultComboBoxModel<>();
+        for (InstalasiRepository.ComboItem item : items) {
+            model.addElement(item);
+        }
+        comboBox.setModel(model);
+    }
+
+    private void fillForm() {
+        if (existing == null) {
+            return;
+        }
+
+        selectComboItem(fPelanggan, existing.getIdPelanggan());
+        selectComboItem(fPaket, existing.getIdPaket());
+        selectComboItem(fTeknisi, existing.getIdTeknisi());
+        fBiaya.setText(existing.getBiayaPemasangan());
+        fKeterangan.setText(existing.getKeterangan());
+
+        if (existing.getTanggalPemasangan() != null && !existing.getTanggalPemasangan().isEmpty()) {
+            try {
+                Date date = new SimpleDateFormat("dd/MM/yyyy").parse(existing.getTanggalPemasangan());
+                dpTanggal.setDate(date);
+            } catch (Exception ignored) {
+            }
+        }
+    }
+
+    private void selectComboItem(javax.swing.JComboBox<InstalasiRepository.ComboItem> comboBox, int selectedId) {
+        for (int i = 0; i < comboBox.getItemCount(); i++) {
+            InstalasiRepository.ComboItem item = comboBox.getItemAt(i);
+            if (item != null && item.getId() == selectedId) {
+                comboBox.setSelectedIndex(i);
+                return;
+            }
+        }
+    }
+
+    private Instalasi readFormData() {
+        Instalasi instalasi = new Instalasi();
         if (existing != null) {
-            for (int i = 0; i < pelangganIds.length; i++) {
-                if (pelangganIds[i] == existing.getIdPelanggan()) { fPelanggan.setSelectedIndex(i); break; }
-            }
-            for (int i = 0; i < paketIds.length; i++) {
-                if (paketIds[i] == existing.getIdPaket()) { fPaket.setSelectedIndex(i); break; }
-            }
-            for (int i = 0; i < teknisiIds.length; i++) {
-                if (teknisiIds[i] == existing.getIdTeknisi()) { fTeknisi.setSelectedIndex(i); break; }
-            }
-            fBiaya.setText(existing.getBiayaPemasangan());
-            fKeterangan.setText(existing.getKeterangan());
-            
-            if (existing.getTanggalPemasangan() != null) {
-                try {
-                    Date date = new SimpleDateFormat("dd/MM/yyyy").parse(existing.getTanggalPemasangan());
-                    dpTanggal.setDate(date);
-                } catch (Exception e) {}
-            }
+            instalasi.setId(existing.getId());
         }
 
-        pack();
-        setLocationRelativeTo(getOwner());
-        setVisible(true);
+        InstalasiRepository.ComboItem pelanggan = (InstalasiRepository.ComboItem) fPelanggan.getSelectedItem();
+        InstalasiRepository.ComboItem paket = (InstalasiRepository.ComboItem) fPaket.getSelectedItem();
+        InstalasiRepository.ComboItem teknisi = (InstalasiRepository.ComboItem) fTeknisi.getSelectedItem();
+
+        if (pelanggan != null) {
+            instalasi.setIdPelanggan(pelanggan.getId());
+            instalasi.setNamaPelanggan(pelanggan.getLabel());
+        }
+        if (paket != null) {
+            instalasi.setIdPaket(paket.getId());
+            instalasi.setNamaPaket(paket.getLabel());
+        }
+        if (teknisi != null) {
+            instalasi.setIdTeknisi(teknisi.getId());
+            instalasi.setNamaTeknisi(teknisi.getLabel());
+        }
+
+        instalasi.setTanggalPemasangan(dpTanggal.getText().trim());
+        instalasi.setBiayaPemasangan(fBiaya.getText().trim());
+        instalasi.setKeterangan(fKeterangan.getText().trim());
+        return instalasi;
     }
 
-    private void styleLabel(JLabel l) {
-        l.setFont(DesignConstants.FONT_LABEL);
-        l.setForeground(DesignConstants.TEXT_MUTED);
+    private boolean isInputValid(Instalasi instalasi) {
+        if (instalasi.getIdPelanggan() == 0) {
+            showWarning("Pilih pelanggan terlebih dulu.");
+            fPelanggan.requestFocus();
+            return false;
+        }
+        if (instalasi.getIdPaket() == 0) {
+            showWarning("Pilih paket internet terlebih dulu.");
+            fPaket.requestFocus();
+            return false;
+        }
+        if (instalasi.getIdTeknisi() == 0) {
+            showWarning("Pilih teknisi terlebih dulu.");
+            fTeknisi.requestFocus();
+            return false;
+        }
+        if (instalasi.getTanggalPemasangan().isEmpty()) {
+            showWarning("Tanggal pemasangan tidak boleh kosong.");
+            dpTanggal.requestFocus();
+            return false;
+        }
+        if (cleanBiaya(instalasi.getBiayaPemasangan()).isEmpty()) {
+            showWarning("Biaya pemasangan tidak boleh kosong.");
+            fBiaya.requestFocus();
+            return false;
+        }
+        return true;
     }
 
-    private void styleField(JTextField f) {
-        f.setFont(DesignConstants.FONT_BODY);
-        f.setBorder(BorderFactory.createCompoundBorder(
-            BorderFactory.createLineBorder(DesignConstants.INPUT_BORDER),
-            new EmptyBorder(8, 8, 8, 8)
-        ));
-    }
+    private void saveInstalasi() {
+        Instalasi instalasi = readFormData();
+        if (!isInputValid(instalasi)) {
+            return;
+        }
 
-    private void styleCombo(JComboBox<?> c) {
-        c.setFont(DesignConstants.FONT_BODY);
-    }
-
-    private void loadPelangganFromDB() {
         try {
-            Connection conn = Koneksi.getConnection();
-            Statement stmt = conn.createStatement();
-            ResultSet rs = stmt.executeQuery(
-                "SELECT id, nama_pelanggan FROM data_pelanggan WHERE is_delete IS NULL OR is_delete = 0 ORDER BY nama_pelanggan");
-            List<String> names = new ArrayList<>();
-            List<Integer> ids = new ArrayList<>();
-            while (rs.next()) {
-                ids.add(rs.getInt("id"));
-                names.add(rs.getString("nama_pelanggan"));
-            }
-            rs.close(); stmt.close();
-            pelangganIds = new int[ids.size()];
-            for (int i = 0; i < ids.size(); i++) pelangganIds[i] = ids.get(i);
-            fPelanggan.setModel(new DefaultComboBoxModel<>(names.toArray(new String[0])));
+            saveToDatabase(instalasi);
         } catch (SQLException e) {
-            JOptionPane.showMessageDialog(this, "Gagal memuat pelanggan:\n" + e.getMessage(), "Kesalahan", JOptionPane.ERROR_MESSAGE);
+            showDatabaseError("Gagal menyimpan", e);
+            return;
         }
+
+        if (onSave != null) {
+            onSave.run();
+        }
+        dispose();
     }
 
-    private void loadPaketFromDB() {
-        try {
-            Connection conn = Koneksi.getConnection();
-            Statement stmt = conn.createStatement();
-            ResultSet rs = stmt.executeQuery(
-                "SELECT id, nama, kecepatan_internet FROM data_paket_internet WHERE is_delete IS NULL OR is_delete = 0 ORDER BY id");
-            List<String> display = new ArrayList<>();
-            List<Integer> ids = new ArrayList<>();
-            while (rs.next()) {
-                ids.add(rs.getInt("id"));
-                display.add(rs.getString("nama") + " - " + rs.getString("kecepatan_internet"));
-            }
-            rs.close(); stmt.close();
-            paketIds = new int[ids.size()];
-            for (int i = 0; i < ids.size(); i++) paketIds[i] = ids.get(i);
-            fPaket.setModel(new DefaultComboBoxModel<>(display.toArray(new String[0])));
-        } catch (SQLException e) {
-            JOptionPane.showMessageDialog(this, "Gagal memuat paket:\n" + e.getMessage(), "Kesalahan", JOptionPane.ERROR_MESSAGE);
+    private void saveToDatabase(Instalasi instalasi) throws SQLException {
+        if (existing != null) {
+            instalasiRepository.update(instalasi);
+            return;
         }
+        instalasiRepository.insert(instalasi);
     }
 
-    private void loadTeknisiFromDB() {
-        try {
-            Connection conn = Koneksi.getConnection();
-            Statement stmt = conn.createStatement();
-            ResultSet rs = stmt.executeQuery(
-                "SELECT id, nama FROM data_teknisi WHERE is_delete IS NULL OR is_delete = 0 ORDER BY nama");
-            List<String> names = new ArrayList<>();
-            List<Integer> ids = new ArrayList<>();
-            while (rs.next()) {
-                ids.add(rs.getInt("id"));
-                names.add(rs.getString("nama"));
-            }
-            rs.close(); stmt.close();
-            teknisiIds = new int[ids.size()];
-            for (int i = 0; i < ids.size(); i++) teknisiIds[i] = ids.get(i);
-            fTeknisi.setModel(new DefaultComboBoxModel<>(names.toArray(new String[0])));
-        } catch (SQLException e) {
-            JOptionPane.showMessageDialog(this, "Gagal memuat teknisi:\n" + e.getMessage(), "Kesalahan", JOptionPane.ERROR_MESSAGE);
-        }
+    private void showWarning(String message) {
+        JOptionPane.showMessageDialog(this, message, "Peringatan", JOptionPane.WARNING_MESSAGE);
     }
 
+    private void showDatabaseError(String message, SQLException e) {
+        JOptionPane.showMessageDialog(
+            this,
+            message + ":\n" + e.getMessage(),
+            "Kesalahan Database",
+            JOptionPane.ERROR_MESSAGE
+        );
+    }
+
+    private String cleanBiaya(String biaya) {
+        return biaya == null ? "" : biaya.replaceAll("[^0-9]", "");
+    }
+
+    @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
@@ -206,15 +270,15 @@ public class FormInstalasi extends javax.swing.JDialog {
 
         lblPelanggan.setText("Pelanggan");
 
-        fPelanggan.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Budi Santoso", "Siti Aminah", "Ahmad Ridwan", "Dewi Lestari", "Rizky Pratama" }));
+        fPelanggan.setModel(new javax.swing.DefaultComboBoxModel<>(new InstalasiRepository.ComboItem[] {}));
 
         lblPaket.setText("Paket Internet");
 
-        fPaket.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Home Basic - 10Mbps", "Home Standard - 30Mbps", "Home Ultra - 50Mbps", "Pro Business - 100Mbps" }));
+        fPaket.setModel(new javax.swing.DefaultComboBoxModel<>(new InstalasiRepository.ComboItem[] {}));
 
         lblTeknisi.setText("Teknisi");
 
-        fTeknisi.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Andi Prasetya", "Bayu Surya", "Cahyo Wibowo" }));
+        fTeknisi.setModel(new javax.swing.DefaultComboBoxModel<>(new InstalasiRepository.ComboItem[] {}));
 
         lblTanggal.setText("Tanggal Pemasangan");
 
@@ -314,99 +378,12 @@ public class FormInstalasi extends javax.swing.JDialog {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnSaveActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSaveActionPerformed
-        int pelangganIdx = fPelanggan.getSelectedIndex();
-        int paketIdx = fPaket.getSelectedIndex();
-        int teknisiIdx = fTeknisi.getSelectedIndex();
-
-        if (pelangganIdx < 0 || paketIdx < 0 || teknisiIdx < 0) {
-            JOptionPane.showMessageDialog(this, "Pilih pelanggan, paket, dan teknisi.", "Peringatan", JOptionPane.WARNING_MESSAGE);
-            return;
-        }
-
-        int idPelanggan = pelangganIds[pelangganIdx];
-        int idPaket = paketIds[paketIdx];
-        int idTeknisi = teknisiIds[teknisiIdx];
-        String tanggal = dpTanggal.getText();
-        String biayaRaw = fBiaya.getText().trim();
-        String biayaClean = biayaRaw.replaceAll("[^0-9]", "");
-        String keterangan = fKeterangan.getText().trim();
-
-        try {
-            Connection conn = Koneksi.getConnection();
-            if (existing != null) {
-                PreparedStatement ps = conn.prepareStatement(
-                    "UPDATE installasi SET id_pelanggan = ?, id_paket = ?, id_teknisi = ?, " +
-                    "tanggal_pemasangan = STR_TO_DATE(?, '%d/%m/%Y'), biaya_pemasangan = ?, keterangan = ? WHERE id = ?");
-                ps.setInt(1, idPelanggan);
-                ps.setInt(2, idPaket);
-                ps.setInt(3, idTeknisi);
-                ps.setString(4, tanggal);
-                ps.setString(5, biayaClean);
-                ps.setString(6, keterangan);
-                ps.setInt(7, existing.getId());
-                ps.executeUpdate();
-                ps.close();
-            } else {
-                PreparedStatement ps = conn.prepareStatement(
-                    "INSERT INTO installasi (id_pelanggan, id_paket, id_teknisi, tanggal_pemasangan, biaya_pemasangan, keterangan) " +
-                    "VALUES (?, ?, ?, STR_TO_DATE(?, '%d/%m/%Y'), ?, ?)");
-                ps.setInt(1, idPelanggan);
-                ps.setInt(2, idPaket);
-                ps.setInt(3, idTeknisi);
-                ps.setString(4, tanggal);
-                ps.setString(5, biayaClean);
-                ps.setString(6, keterangan);
-                ps.executeUpdate();
-                ps.close();
-            }
-        } catch (SQLException e) {
-            JOptionPane.showMessageDialog(this, "Gagal menyimpan:\n" + e.getMessage(),
-                "Kesalahan Database", JOptionPane.ERROR_MESSAGE);
-            return;
-        }
-        onSave.run();
-        dispose();
+        saveInstalasi();
     }//GEN-LAST:event_btnSaveActionPerformed
 
     private void btnCancelActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCancelActionPerformed
         dispose();
     }//GEN-LAST:event_btnCancelActionPerformed
-    private void enableSearchableComboBox(JComboBox<String> comboBox) {
-
-        comboBox.setEditable(true);
-
-        List<String> originalItems = new ArrayList<>();
-
-        for (int i = 0; i < comboBox.getItemCount(); i++) {
-            originalItems.add(comboBox.getItemAt(i));
-        }
-
-        JTextField textField =
-            (JTextField) comboBox.getEditor().getEditorComponent();
-
-        textField.addKeyListener(new KeyAdapter() {
-            @Override
-            public void keyReleased(KeyEvent e) {
-
-                String text = textField.getText();
-
-                DefaultComboBoxModel<String> model =
-                    new DefaultComboBoxModel<>();
-
-                for (String item : originalItems) {
-                    if (item.toLowerCase().contains(text.toLowerCase())) {
-                        model.addElement(item);
-                    }
-                }
-
-                comboBox.setModel(model);
-
-                textField.setText(text);
-
-                comboBox.showPopup();
-            }
-        });
-    }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnCancel;
@@ -414,9 +391,9 @@ public class FormInstalasi extends javax.swing.JDialog {
     private isp.operating.system.CalendarDatePicker dpTanggal;
     private javax.swing.JTextField fBiaya;
     private javax.swing.JTextField fKeterangan;
-    private javax.swing.JComboBox<String> fPaket;
-    private javax.swing.JComboBox<String> fPelanggan;
-    private javax.swing.JComboBox<String> fTeknisi;
+    private javax.swing.JComboBox<InstalasiRepository.ComboItem> fPaket;
+    private javax.swing.JComboBox<InstalasiRepository.ComboItem> fPelanggan;
+    private javax.swing.JComboBox<InstalasiRepository.ComboItem> fTeknisi;
     private javax.swing.JLabel lblBiaya;
     private javax.swing.JLabel lblKeterangan;
     private javax.swing.JLabel lblPaket;

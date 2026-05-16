@@ -2,12 +2,21 @@ package isp.operating.system.data_pelanggan;
 
 public class Pelanggan {
     private int id;
-    private String nama, email, noTelepon, alamat, status, snModem, tanggalRegistrasi;
+    private String nama;
+    private String email;
+    private String noTelepon;
+    private String alamat;
+    private String status;
 
     public Pelanggan() {}
-    public Pelanggan(int id, String nama, String email, String noTelepon, String alamat, String status, String snModem, String tglReg) {
-        this.id = id; this.nama = nama; this.email = email; this.noTelepon = noTelepon;
-        this.alamat = alamat; this.status = status; this.snModem = snModem; this.tanggalRegistrasi = tglReg;
+
+    public Pelanggan(int id, String nama, String email, String noTelepon, String alamat, String status) {
+        this.id = id;
+        this.nama = nama;
+        this.email = email;
+        this.noTelepon = noTelepon;
+        this.alamat = alamat;
+        this.status = status;
     }
 
     public int getId() { return id; }
@@ -22,8 +31,4 @@ public class Pelanggan {
     public void setAlamat(String alamat) { this.alamat = alamat; }
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
-    public String getSnModem() { return snModem; }
-    public void setSnModem(String snModem) { this.snModem = snModem; }
-    public String getTanggalRegistrasi() { return tanggalRegistrasi; }
-    public void setTanggalRegistrasi(String tanggalRegistrasi) { this.tanggalRegistrasi = tanggalRegistrasi; }
 }

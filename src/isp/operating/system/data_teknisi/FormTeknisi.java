@@ -1,46 +1,56 @@
 package isp.operating.system.data_teknisi;
 
 import isp.operating.system.DesignConstants;
-import isp.operating.system.Koneksi;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import java.awt.*;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
 import java.sql.SQLException;
-import java.util.List;
 
 public class FormTeknisi extends JDialog {
+    private final TeknisiRepository teknisiRepository = new TeknisiRepository();
     private final Teknisi existing;
-    private final List<Teknisi> dataList;
     private final Runnable onSave;
 
-    public FormTeknisi(Frame owner, Teknisi teknisi, java.util.List<Teknisi> dataList, Runnable onSave) {
+    public FormTeknisi(Frame owner, Teknisi teknisi, Runnable onSave) {
         super(owner, teknisi == null ? "Tambah Teknisi" : "Ubah Teknisi", true);
         this.existing = teknisi;
-        this.dataList = dataList;
         this.onSave = onSave;
 
         initComponents();
-        myInit();
+        setupForm();
     }
 
-    private void myInit() {
+    private void setupForm() {
         getContentPane().setBackground(DesignConstants.SURFACE_COLOR);
-        
-        styleLabel(lNama);
-        styleField(fNama);
+        setupLabels();
+        setupFields();
+        setupButtons();
+        fillForm();
+        setLocationRelativeTo(getOwner());
+        setVisible(true);
+    }
 
-        styleLabel(lTelp);
-        styleField(fTelp);
+    private void setupLabels() {
+        JLabel[] labels = {lNama, lTelp, lAlamat, lEmail};
+        for (JLabel label : labels) {
+            label.setFont(DesignConstants.FONT_LABEL);
+            label.setForeground(DesignConstants.TEXT_MUTED);
+        }
+    }
 
-        styleLabel(lAlamat);
-        styleField(fAlamat);
+    private void setupFields() {
+        JTextField[] fields = {fNama, fTelp, fAlamat, fEmail};
+        for (JTextField field : fields) {
+            field.setPreferredSize(new Dimension(300, 36));
+            field.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(DesignConstants.INPUT_BORDER),
+                new EmptyBorder(8, 8, 8, 8)
+            ));
+        }
+    }
 
-        styleLabel(lEmail);
-        styleField(fEmail);
-
+    private void setupButtons() {
         btnCancel.setFont(DesignConstants.FONT_BUTTON);
         btnCancel.setBorder(new EmptyBorder(8, 16, 8, 16));
         btnCancel.setFocusPainted(false);
@@ -51,30 +61,74 @@ public class FormTeknisi extends JDialog {
         btnSave.setBorder(new EmptyBorder(8, 16, 8, 16));
         btnSave.setFocusPainted(false);
         btnSave.setOpaque(true);
+    }
 
-        if (existing != null) {
-            fNama.setText(existing.getNama());
-            fTelp.setText(existing.getNomorTelepon());
-            fAlamat.setText(existing.getAlamat());
-            fEmail.setText(existing.getEmail());
+    private void fillForm() {
+        if (existing == null) {
+            return;
         }
 
-        pack();
-        setLocationRelativeTo(getOwner());
-        setVisible(true);
+        fNama.setText(existing.getNama());
+        fTelp.setText(existing.getNomorTelepon());
+        fAlamat.setText(existing.getAlamat());
+        fEmail.setText(existing.getEmail());
     }
 
-    private void styleLabel(JLabel lbl) {
-        lbl.setFont(DesignConstants.FONT_LABEL);
-        lbl.setForeground(DesignConstants.TEXT_MUTED);
+    private Teknisi readFormData() {
+        Teknisi teknisi = new Teknisi();
+        if (existing != null) {
+            teknisi.setId(existing.getId());
+        }
+        teknisi.setNama(fNama.getText().trim());
+        teknisi.setNomorTelepon(fTelp.getText().trim());
+        teknisi.setAlamat(fAlamat.getText().trim());
+        teknisi.setEmail(fEmail.getText().trim());
+        return teknisi;
     }
 
-    private void styleField(JTextField fld) {
-        fld.setPreferredSize(new Dimension(300, 36));
-        fld.setBorder(BorderFactory.createCompoundBorder(
-            BorderFactory.createLineBorder(DesignConstants.INPUT_BORDER),
-            new EmptyBorder(8, 8, 8, 8)
-        ));
+    private boolean isInputValid(Teknisi teknisi) {
+        if (!teknisi.getNama().isEmpty()) {
+            return true;
+        }
+        JOptionPane.showMessageDialog(this, "Nama tidak boleh kosong.", "Peringatan", JOptionPane.WARNING_MESSAGE);
+        fNama.requestFocus();
+        return false;
+    }
+
+    private void saveTeknisi() {
+        Teknisi teknisi = readFormData();
+        if (!isInputValid(teknisi)) {
+            return;
+        }
+
+        try {
+            saveToDatabase(teknisi);
+        } catch (SQLException e) {
+            showDatabaseError("Gagal menyimpan", e);
+            return;
+        }
+
+        if (onSave != null) {
+            onSave.run();
+        }
+        dispose();
+    }
+
+    private void saveToDatabase(Teknisi teknisi) throws SQLException {
+        if (existing != null) {
+            teknisiRepository.update(teknisi);
+            return;
+        }
+        teknisiRepository.insert(teknisi);
+    }
+
+    private void showDatabaseError(String message, SQLException e) {
+        JOptionPane.showMessageDialog(
+            this,
+            message + ":\n" + e.getMessage(),
+            "Kesalahan Database",
+            JOptionPane.ERROR_MESSAGE
+        );
     }
 
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
@@ -168,45 +222,7 @@ public class FormTeknisi extends JDialog {
     }//GEN-LAST:event_btnCancelActionPerformed
 
     private void btnSaveActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSaveActionPerformed
-        String nama = fNama.getText().trim();
-        String telp = fTelp.getText().trim();
-        String alamat = fAlamat.getText().trim();
-        String email = fEmail.getText().trim();
-
-        if (nama.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Nama tidak boleh kosong.", "Peringatan", JOptionPane.WARNING_MESSAGE);
-            return;
-        }
-
-        try {
-            Connection conn = Koneksi.getConnection();
-            if (existing != null) {
-                PreparedStatement ps = conn.prepareStatement(
-                    "UPDATE data_teknisi SET nama = ?, nomor_telepon = ?, alamat = ?, email = ? WHERE id = ?");
-                ps.setString(1, nama);
-                ps.setString(2, telp);
-                ps.setString(3, alamat);
-                ps.setString(4, email);
-                ps.setInt(5, existing.getId());
-                ps.executeUpdate();
-                ps.close();
-            } else {
-                PreparedStatement ps = conn.prepareStatement(
-                    "INSERT INTO data_teknisi (nama, nomor_telepon, alamat, email) VALUES (?, ?, ?, ?)");
-                ps.setString(1, nama);
-                ps.setString(2, telp);
-                ps.setString(3, alamat);
-                ps.setString(4, email);
-                ps.executeUpdate();
-                ps.close();
-            }
-        } catch (SQLException e) {
-            JOptionPane.showMessageDialog(this, "Gagal menyimpan:\n" + e.getMessage(),
-                "Kesalahan Database", JOptionPane.ERROR_MESSAGE);
-            return;
-        }
-        if (onSave != null) onSave.run();
-        dispose();
+        saveTeknisi();
     }//GEN-LAST:event_btnSaveActionPerformed
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

@@ -6,6 +6,8 @@ import isp.operating.system.RoundedPanel;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
+import javax.swing.border.MatteBorder;
+import javax.swing.plaf.basic.BasicProgressBarUI;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.JTableHeader;
@@ -19,6 +21,13 @@ import java.util.Date;
 import java.util.List;
 
 public class DashboardPanel extends JPanel {
+    private static final Color ROW_EVEN = new Color(249, 250, 251);
+    private static final Color ROW_ODD = Color.WHITE;
+    private static final Color CARD_SOFT_BLUE = new Color(239, 246, 255);
+    private static final Color CARD_SOFT_RED = new Color(254, 242, 242);
+    private static final Color CARD_SOFT_GREEN = new Color(240, 253, 244);
+    private static final Color CARD_SOFT_PURPLE = new Color(245, 243, 255);
+    private static final int SECTION_GAP = 24;
 
     public DashboardPanel() {
         initComponents();
@@ -47,37 +56,15 @@ public class DashboardPanel extends JPanel {
         headerPanel.add(leftHeader, BorderLayout.CENTER);
         headerPanel.add(rightHeader, BorderLayout.EAST);
 
-        styleStatCard(cardPelanggan, lblIcon1, "\uD83D\uDC65", lblStatTitle1, "Pelanggan Aktif", lblStatVal1, new Color(139, 92, 246));
-        styleStatCard(cardTeknisi, lblIcon2, "\uD83D\uDD27", lblStatTitle2, "Teknisi", lblStatVal2, new Color(59, 130, 246));
-        styleStatCard(cardGangguanStat, lblIcon3, "\u26A0\uFE0F", lblStatTitle3, "Gangguan Open", lblStatVal3, new Color(220, 38, 38));
-        styleStatCard(cardPendapatan, lblIcon4, "\uD83D\uDCB0", lblStatTitle4, "Pendapatan Bulan Ini", lblStatVal4, new Color(22, 163, 74));
+        styleStatCard(cardPelanggan, lblIcon1, "\uD83D\uDC65", lblStatTitle1, "Pelanggan Aktif", lblStatVal1, new Color(139, 92, 246), CARD_SOFT_PURPLE);
+        styleStatCard(cardTeknisi, lblIcon2, "\uD83D\uDD27", lblStatTitle2, "Teknisi", lblStatVal2, new Color(59, 130, 246), CARD_SOFT_BLUE);
+        styleStatCard(cardGangguanStat, lblIcon3, "\u26A0\uFE0F", lblStatTitle3, "Gangguan Open", lblStatVal3, new Color(220, 38, 38), CARD_SOFT_RED);
+        styleStatCard(cardPendapatan, lblIcon4, "\uD83D\uDCB0", lblStatTitle4, "Pendapatan Bulan Ini", lblStatVal4, new Color(22, 163, 74), CARD_SOFT_GREEN);
 
-        // Activity Table Styling
-        JTableHeader header = tableActivity.getTableHeader();
-        header.setFont(DesignConstants.FONT_SMALL);
-        header.setBackground(Color.WHITE);
-        header.setForeground(DesignConstants.TEXT_MUTED);
-        header.setPreferredSize(new Dimension(0, 40));
-        ((DefaultTableCellRenderer) header.getDefaultRenderer()).setHorizontalAlignment(SwingConstants.LEFT);
-
-        spActivity.setBorder(BorderFactory.createEmptyBorder());
-        spActivity.getViewport().setBackground(Color.WHITE);
-
-        tableActivity.getColumnModel().getColumn(0).setCellRenderer(new TypeRenderer());
-        tableActivity.getColumnModel().getColumn(1).setCellRenderer(new BoldCell());
-        tableActivity.getColumnModel().getColumn(4).setCellRenderer(new StatusRenderer());
-
-        DefaultTableCellRenderer normalLeft = new DefaultTableCellRenderer() {
-            @Override
-            public Component getTableCellRendererComponent(JTable t, Object v, boolean s, boolean f, int r, int c) {
-                JLabel l = (JLabel) super.getTableCellRendererComponent(t, v, s, f, r, c);
-                l.setBorder(new EmptyBorder(0, 8, 0, 8));
-                l.setBackground(s ? new Color(238, 242, 255) : (r % 2 == 0 ? ROW_EVEN : ROW_ODD));
-                return l;
-            }
-        };
-        tableActivity.getColumnModel().getColumn(2).setCellRenderer(normalLeft);
-        tableActivity.getColumnModel().getColumn(3).setCellRenderer(normalLeft);
+        configureSectionPanels();
+        configureActivityCard();
+        configureActivityTable();
+        rebuildDashboardLayout();
 
         if (!java.beans.Beans.isDesignTime()) {
             loadStats();
@@ -87,18 +74,66 @@ public class DashboardPanel extends JPanel {
         }
     }
 
-    private void styleStatCard(RoundedPanel card, JLabel icon, String emoji, JLabel title, String text, JLabel val, Color accent) {
+    private void rebuildDashboardLayout() {
+        JPanel contentStack = new JPanel();
+        contentStack.setOpaque(false);
+        contentStack.setBorder(new EmptyBorder(0, 0, 8, 0));
+        contentStack.setLayout(new BoxLayout(contentStack, BoxLayout.Y_AXIS));
+
+        JPanel statsRow = new JPanel(new GridLayout(1, 4, 16, 0));
+        statsRow.setOpaque(false);
+        statsRow.setAlignmentX(Component.LEFT_ALIGNMENT);
+        statsRow.setMaximumSize(new Dimension(Integer.MAX_VALUE, 148));
+        statsRow.add(cardPelanggan);
+        statsRow.add(cardTeknisi);
+        statsRow.add(cardGangguanStat);
+        statsRow.add(cardPendapatan);
+
+        JPanel insightRow = new JPanel(new GridLayout(1, 2, 16, 0));
+        insightRow.setOpaque(false);
+        insightRow.setAlignmentX(Component.LEFT_ALIGNMENT);
+        insightRow.setMaximumSize(new Dimension(Integer.MAX_VALUE, 250));
+        insightRow.add(pnlLowStock);
+        insightRow.add(pnlTechPerformance);
+
+        cardActivity.setAlignmentX(Component.LEFT_ALIGNMENT);
+        cardActivity.setMaximumSize(new Dimension(Integer.MAX_VALUE, Integer.MAX_VALUE));
+
+        contentStack.add(headerPanel);
+        contentStack.add(Box.createVerticalStrut(SECTION_GAP));
+        contentStack.add(statsRow);
+        contentStack.add(Box.createVerticalStrut(SECTION_GAP));
+        contentStack.add(insightRow);
+        contentStack.add(Box.createVerticalStrut(SECTION_GAP));
+        contentStack.add(cardActivity);
+
+        JScrollPane rootScroll = new JScrollPane(contentStack);
+        rootScroll.setBorder(BorderFactory.createEmptyBorder());
+        rootScroll.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+        rootScroll.getVerticalScrollBar().setUnitIncrement(16);
+        rootScroll.getViewport().setBackground(DesignConstants.BACKGROUND_COLOR);
+
+        removeAll();
+        setLayout(new BorderLayout());
+        add(rootScroll, BorderLayout.CENTER);
+        revalidate();
+        repaint();
+    }
+
+    private void styleStatCard(RoundedPanel card, JLabel icon, String emoji, JLabel title, String text, JLabel val, Color accent, Color softBackground) {
         card.setBackground(DesignConstants.SURFACE_COLOR);
-        card.setMaximumSize(new Dimension(260, 130));
+        card.setPreferredSize(new Dimension(220, 148));
+        card.setMinimumSize(new Dimension(180, 148));
 
         icon.setText(emoji);
         icon.setFont(new Font("SansSerif", Font.PLAIN, 24));
         icon.setOpaque(true);
-        icon.setBackground(new Color(accent.getRed(), accent.getGreen(), accent.getBlue(), 20));
+        icon.setBackground(softBackground);
+        icon.setForeground(accent);
         icon.setHorizontalAlignment(SwingConstants.CENTER);
-        icon.setPreferredSize(new Dimension(40, 40));
-        icon.setMaximumSize(new Dimension(40, 40));
-        icon.setMinimumSize(new Dimension(40, 40));
+        icon.setPreferredSize(new Dimension(48, 48));
+        icon.setMaximumSize(new Dimension(48, 48));
+        icon.setMinimumSize(new Dimension(48, 48));
 
         title.setText(text);
         title.setFont(DesignConstants.FONT_SMALL);
@@ -109,29 +144,100 @@ public class DashboardPanel extends JPanel {
         val.setForeground(DesignConstants.TEXT_COLOR);
 
         card.removeAll();
-        card.setLayout(new BoxLayout(card, BoxLayout.Y_AXIS));
+        card.setBorder(new EmptyBorder(18, 18, 18, 18));
+        card.setLayout(new BorderLayout(0, 14));
 
-        JPanel top = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
+        JPanel top = new JPanel(new BorderLayout());
         top.setOpaque(false);
-        top.add(icon);
-        top.setMaximumSize(new Dimension(260, 44));
+        top.add(icon, BorderLayout.WEST);
 
-        JPanel mid = new JPanel();
-        mid.setOpaque(false);
-        mid.setLayout(new BoxLayout(mid, BoxLayout.Y_AXIS));
-        mid.add(Box.createVerticalStrut(8));
-        mid.add(title);
-        mid.add(Box.createVerticalStrut(2));
-        mid.add(val);
+        JPanel middle = new JPanel();
+        middle.setOpaque(false);
+        middle.setLayout(new BoxLayout(middle, BoxLayout.Y_AXIS));
+        middle.add(title);
+        middle.add(Box.createVerticalStrut(6));
+        middle.add(val);
 
-        card.add(Box.createVerticalStrut(16));
-        card.add(top);
-        card.add(mid);
-        card.add(Box.createVerticalStrut(16));
+        JLabel footer = new JLabel("Data diperbarui saat dashboard dibuka");
+        footer.setFont(new Font("SansSerif", Font.PLAIN, 11));
+        footer.setForeground(accent.darker());
+
+        card.add(top, BorderLayout.NORTH);
+        card.add(middle, BorderLayout.CENTER);
+        card.add(footer, BorderLayout.SOUTH);
     }
 
-    private static final Color ROW_EVEN = new Color(249, 250, 251);
-    private static final Color ROW_ODD = Color.WHITE;
+    private void configureSectionPanels() {
+        pnlLowStock.setPreferredSize(new Dimension(0, 250));
+        pnlTechPerformance.setPreferredSize(new Dimension(0, 250));
+    }
+
+    private void configureActivityCard() {
+        cardActivity.removeAll();
+        cardActivity.setBorder(new EmptyBorder(18, 20, 20, 20));
+        cardActivity.setLayout(new BorderLayout(0, 16));
+
+        JPanel titleBox = new JPanel();
+        titleBox.setOpaque(false);
+        titleBox.setLayout(new BoxLayout(titleBox, BoxLayout.Y_AXIS));
+        lblActivityTitle.setText("Aktivitas Terbaru");
+        lblActivityTitle.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        JLabel subtitle = new JLabel("Instalasi dan gangguan terbaru dalam satu tampilan.");
+        subtitle.setFont(DesignConstants.FONT_SMALL);
+        subtitle.setForeground(DesignConstants.TEXT_MUTED);
+        subtitle.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        titleBox.add(lblActivityTitle);
+        titleBox.add(Box.createVerticalStrut(4));
+        titleBox.add(subtitle);
+
+        cardActivity.add(titleBox, BorderLayout.NORTH);
+        cardActivity.add(spActivity, BorderLayout.CENTER);
+    }
+
+    private void configureActivityTable() {
+        JTableHeader header = tableActivity.getTableHeader();
+        header.setFont(DesignConstants.FONT_SMALL);
+        header.setBackground(Color.WHITE);
+        header.setForeground(DesignConstants.TEXT_MUTED);
+        header.setPreferredSize(new Dimension(0, 42));
+        ((DefaultTableCellRenderer) header.getDefaultRenderer()).setHorizontalAlignment(SwingConstants.CENTER);
+
+        spActivity.setBorder(BorderFactory.createEmptyBorder());
+        spActivity.getViewport().setBackground(Color.WHITE);
+
+        tableActivity.setAutoCreateRowSorter(false);
+        tableActivity.setFillsViewportHeight(true);
+        tableActivity.setRowHeight(44);
+        tableActivity.setShowHorizontalLines(false);
+        tableActivity.setShowVerticalLines(false);
+        tableActivity.setFocusable(false);
+        tableActivity.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+
+        tableActivity.getColumnModel().getColumn(0).setPreferredWidth(130);
+        tableActivity.getColumnModel().getColumn(1).setPreferredWidth(200);
+        tableActivity.getColumnModel().getColumn(2).setPreferredWidth(340);
+        tableActivity.getColumnModel().getColumn(3).setPreferredWidth(120);
+        tableActivity.getColumnModel().getColumn(4).setPreferredWidth(130);
+
+        tableActivity.getColumnModel().getColumn(0).setCellRenderer(new TypeRenderer());
+        tableActivity.getColumnModel().getColumn(1).setCellRenderer(new BoldCell());
+        tableActivity.getColumnModel().getColumn(4).setCellRenderer(new StatusRenderer());
+
+        DefaultTableCellRenderer normalLeft = new DefaultTableCellRenderer() {
+            @Override
+            public Component getTableCellRendererComponent(JTable t, Object v, boolean s, boolean f, int r, int c) {
+                JLabel l = (JLabel) super.getTableCellRendererComponent(t, v, s, f, r, c);
+                l.setBorder(new EmptyBorder(0, 8, 0, 8));
+                l.setForeground(DesignConstants.TEXT_COLOR);
+                l.setBackground(s ? DesignConstants.SELECTION_BG : (r % 2 == 0 ? ROW_EVEN : ROW_ODD));
+                return l;
+            }
+        };
+        tableActivity.getColumnModel().getColumn(2).setCellRenderer(normalLeft);
+        tableActivity.getColumnModel().getColumn(3).setCellRenderer(normalLeft);
+    }
 
     private void loadStats() {
         try (Connection conn = Koneksi.getConnection()) {
@@ -175,12 +281,8 @@ public class DashboardPanel extends JPanel {
         pnlLowStock.removeAll();
         pnlLowStock.setLayout(new BoxLayout(pnlLowStock, BoxLayout.Y_AXIS));
         pnlLowStock.setBorder(new EmptyBorder(16, 20, 16, 20));
-
-        JLabel title = new JLabel("⚠️ Stok Menipis");
-        title.setFont(DesignConstants.FONT_LABEL);
-        title.setForeground(DesignConstants.DANGER_COLOR);
-        pnlLowStock.add(title);
-        pnlLowStock.add(Box.createVerticalStrut(12));
+        pnlLowStock.add(createSectionHeader("Stok Menipis", "Perangkat yang perlu segera direstok.", DesignConstants.DANGER_COLOR));
+        pnlLowStock.add(Box.createVerticalStrut(14));
 
         String sql = "SELECT nama, stock FROM data_barang WHERE stock < 5 AND (is_delete IS NULL OR is_delete = 0) ORDER BY stock ASC";
         try (Connection conn = Koneksi.getConnection();
@@ -190,29 +292,35 @@ public class DashboardPanel extends JPanel {
             boolean hasData = false;
             while (rs.next()) {
                 hasData = true;
-                JPanel itemRow = new JPanel(new BorderLayout());
+                int stock = rs.getInt("stock");
+                JPanel itemRow = new JPanel(new BorderLayout(12, 0));
                 itemRow.setOpaque(false);
-                itemRow.setMaximumSize(new Dimension(Integer.MAX_VALUE, 25));
+                itemRow.setBorder(BorderFactory.createCompoundBorder(
+                        new MatteBorder(0, 0, 1, 0, DesignConstants.BORDER_COLOR),
+                        new EmptyBorder(0, 0, 10, 0)
+                ));
+                itemRow.setMaximumSize(new Dimension(Integer.MAX_VALUE, 42));
                 
                 JLabel nameLabel = new JLabel(rs.getString("nama"));
-                nameLabel.setFont(DesignConstants.FONT_SMALL);
+                nameLabel.setFont(DesignConstants.FONT_BODY);
+                nameLabel.setForeground(DesignConstants.TEXT_COLOR);
                 
-                JLabel stockLabel = new JLabel("Sisa " + rs.getInt("stock") + " unit");
-                stockLabel.setFont(DesignConstants.FONT_SMALL);
-                stockLabel.setForeground(DesignConstants.TEXT_MUTED);
+                JLabel stockLabel = new JLabel("Sisa " + stock + " unit");
+                stockLabel.setFont(new Font("SansSerif", Font.BOLD, 11));
+                stockLabel.setOpaque(true);
+                stockLabel.setBorder(new EmptyBorder(4, 10, 4, 10));
+                stockLabel.setBackground(stock < 3 ? new Color(254, 226, 226) : new Color(255, 247, 237));
+                stockLabel.setForeground(stock < 3 ? DesignConstants.DANGER_COLOR : DesignConstants.WARNING_COLOR);
                 
                 itemRow.add(nameLabel, BorderLayout.WEST);
                 itemRow.add(stockLabel, BorderLayout.EAST);
                 
                 pnlLowStock.add(itemRow);
-                pnlLowStock.add(Box.createVerticalStrut(8));
+                pnlLowStock.add(Box.createVerticalStrut(10));
             }
             
             if (!hasData) {
-                JLabel emptyLabel = new JLabel("Semua stok aman");
-                emptyLabel.setFont(DesignConstants.FONT_SMALL);
-                emptyLabel.setForeground(DesignConstants.TEXT_MUTED);
-                pnlLowStock.add(emptyLabel);
+                pnlLowStock.add(createEmptyState("Semua stok aman", "Belum ada perangkat dengan stok kritis."));
             }
         } catch (Exception e) {
             e.printStackTrace();
@@ -225,12 +333,8 @@ public class DashboardPanel extends JPanel {
         pnlTechPerformance.removeAll();
         pnlTechPerformance.setLayout(new BoxLayout(pnlTechPerformance, BoxLayout.Y_AXIS));
         pnlTechPerformance.setBorder(new EmptyBorder(16, 20, 16, 20));
-
-        JLabel title = new JLabel("🏆 Performa Teknisi (Bulan Ini)");
-        title.setFont(DesignConstants.FONT_LABEL);
-        title.setForeground(DesignConstants.TEXT_COLOR);
-        pnlTechPerformance.add(title);
-        pnlTechPerformance.add(Box.createVerticalStrut(12));
+        pnlTechPerformance.add(createSectionHeader("Performa Teknisi", "Produktivitas teknisi pada bulan berjalan.", DesignConstants.PRIMARY_BLUE));
+        pnlTechPerformance.add(Box.createVerticalStrut(14));
 
         String sql = "SELECT dt.nama, " +
                      "(SELECT COUNT(*) FROM installasi ins WHERE ins.id_teknisi = dt.id " +
@@ -263,14 +367,15 @@ public class DashboardPanel extends JPanel {
                 JPanel techRow = new JPanel();
                 techRow.setLayout(new BoxLayout(techRow, BoxLayout.Y_AXIS));
                 techRow.setOpaque(false);
-                techRow.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
+                techRow.setMaximumSize(new Dimension(Integer.MAX_VALUE, 48));
                 
                 JPanel labelRow = new JPanel(new BorderLayout());
                 labelRow.setOpaque(false);
                 JLabel nameLabel = new JLabel(name);
-                nameLabel.setFont(DesignConstants.FONT_SMALL);
-                JLabel totalLabel = new JLabel(total + " Task");
-                totalLabel.setFont(DesignConstants.FONT_SMALL);
+                nameLabel.setFont(DesignConstants.FONT_BODY);
+                nameLabel.setForeground(DesignConstants.TEXT_COLOR);
+                JLabel totalLabel = new JLabel(total + " task");
+                totalLabel.setFont(new Font("SansSerif", Font.BOLD, 11));
                 totalLabel.setForeground(DesignConstants.TEXT_MUTED);
                 labelRow.add(nameLabel, BorderLayout.WEST);
                 labelRow.add(totalLabel, BorderLayout.EAST);
@@ -279,26 +384,27 @@ public class DashboardPanel extends JPanel {
                 bar.setValue(total);
                 bar.setForeground(DesignConstants.PRIMARY_BLUE);
                 bar.setBackground(new Color(DesignConstants.PRIMARY_BLUE.getRed(), DesignConstants.PRIMARY_BLUE.getGreen(), DesignConstants.PRIMARY_BLUE.getBlue(), 30));
-                bar.setPreferredSize(new Dimension(100, 6));
-                bar.setMaximumSize(new Dimension(Integer.MAX_VALUE, 6));
-                bar.setUI(new javax.swing.plaf.basic.BasicProgressBarUI() {
-                    protected Color getSelectionBackground() { return Color.TRANSLUCENT > 0 ? new Color(0,0,0,0) : super.getSelectionBackground(); }
-                    protected Color getSelectionForeground() { return Color.TRANSLUCENT > 0 ? new Color(0,0,0,0) : super.getSelectionForeground(); }
+                bar.setBorderPainted(false);
+                bar.setStringPainted(false);
+                bar.setPreferredSize(new Dimension(100, 8));
+                bar.setMaximumSize(new Dimension(Integer.MAX_VALUE, 8));
+                bar.setUI(new BasicProgressBarUI() {
+                    @Override
+                    protected Color getSelectionBackground() { return new Color(0, 0, 0, 0); }
+                    @Override
+                    protected Color getSelectionForeground() { return new Color(0, 0, 0, 0); }
                 });
                 
                 techRow.add(labelRow);
-                techRow.add(Box.createVerticalStrut(4));
+                techRow.add(Box.createVerticalStrut(6));
                 techRow.add(bar);
                 
                 pnlTechPerformance.add(techRow);
-                pnlTechPerformance.add(Box.createVerticalStrut(10));
+                pnlTechPerformance.add(Box.createVerticalStrut(12));
             }
             
             if (techData.isEmpty()) {
-                JLabel emptyLabel = new JLabel("Belum ada aktivitas teknisi");
-                emptyLabel.setFont(DesignConstants.FONT_SMALL);
-                emptyLabel.setForeground(DesignConstants.TEXT_MUTED);
-                pnlTechPerformance.add(emptyLabel);
+                pnlTechPerformance.add(createEmptyState("Belum ada aktivitas teknisi", "Belum ditemukan instalasi atau penanganan gangguan bulan ini."));
             }
             
         } catch (Exception e) {
@@ -347,9 +453,80 @@ public class DashboardPanel extends JPanel {
                     rs.getString("status")
                 });
             }
+
+            if (model.getRowCount() == 0) {
+                tableActivity.setEnabled(false);
+                tableActivity.setModel(new DefaultTableModel(
+                        new Object[][]{{"Belum ada aktivitas", "-", "-", "-", "-"}},
+                        new String[]{"Tipe", "Pelanggan", "Keterangan", "Tanggal", "Status"}
+                ) {
+                    @Override
+                    public boolean isCellEditable(int row, int column) {
+                        return false;
+                    }
+                });
+                configureActivityTable();
+            } else {
+                tableActivity.setEnabled(true);
+            }
         } catch (Exception e) {
             e.printStackTrace();
         }
+    }
+
+    private JPanel createSectionHeader(String titleText, String subtitleText, Color accent) {
+        JPanel header = new JPanel(new BorderLayout(12, 0));
+        header.setOpaque(false);
+        header.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        JPanel textWrap = new JPanel();
+        textWrap.setOpaque(false);
+        textWrap.setLayout(new BoxLayout(textWrap, BoxLayout.Y_AXIS));
+
+        JLabel title = new JLabel(titleText);
+        title.setFont(DesignConstants.FONT_LABEL);
+        title.setForeground(DesignConstants.TEXT_COLOR);
+
+        JLabel subtitle = new JLabel(subtitleText);
+        subtitle.setFont(DesignConstants.FONT_SMALL);
+        subtitle.setForeground(DesignConstants.TEXT_MUTED);
+
+        JPanel dot = new JPanel();
+        dot.setOpaque(true);
+        dot.setBackground(accent);
+        dot.setPreferredSize(new Dimension(10, 10));
+        dot.setMinimumSize(new Dimension(10, 10));
+        dot.setMaximumSize(new Dimension(10, 10));
+
+        textWrap.add(title);
+        textWrap.add(Box.createVerticalStrut(4));
+        textWrap.add(subtitle);
+
+        header.add(dot, BorderLayout.WEST);
+        header.add(textWrap, BorderLayout.CENTER);
+        return header;
+    }
+
+    private JPanel createEmptyState(String titleText, String subtitleText) {
+        JPanel empty = new JPanel();
+        empty.setOpaque(false);
+        empty.setLayout(new BoxLayout(empty, BoxLayout.Y_AXIS));
+        empty.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        JLabel title = new JLabel(titleText);
+        title.setFont(DesignConstants.FONT_BODY);
+        title.setForeground(DesignConstants.TEXT_COLOR);
+
+        JLabel subtitle = new JLabel(subtitleText);
+        subtitle.setFont(DesignConstants.FONT_SMALL);
+        subtitle.setForeground(DesignConstants.TEXT_MUTED);
+
+        empty.add(Box.createVerticalGlue());
+        empty.add(title);
+        empty.add(Box.createVerticalStrut(6));
+        empty.add(subtitle);
+        empty.add(Box.createVerticalGlue());
+        return empty;
     }
 
     @SuppressWarnings("unchecked")

@@ -1,53 +1,60 @@
 package isp.operating.system.data_inventory_perangkat;
 
 import isp.operating.system.DesignConstants;
-import isp.operating.system.Koneksi;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import java.awt.*;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
 import java.sql.SQLException;
-import java.util.List;
 
 public class FormInventoryPerangkat extends JDialog {
+    private final InventoryPerangkatRepository perangkatRepository = new InventoryPerangkatRepository();
     private final InventoryPerangkat existing;
-    private final List<InventoryPerangkat> dataList;
     private final Runnable onSave;
 
-    public FormInventoryPerangkat(Frame owner, InventoryPerangkat perangkat, List<InventoryPerangkat> dataList, Runnable onSave) {
+    public FormInventoryPerangkat(Frame owner, InventoryPerangkat perangkat, Runnable onSave) {
         super(owner, perangkat == null ? "Tambah Perangkat" : "Ubah Perangkat", true);
         this.existing = perangkat;
-        this.dataList = dataList;
         this.onSave = onSave;
 
         initComponents();
-        myInit();
+        setupForm();
     }
 
-    private void myInit() {
-        // Styling Labels
-        styleLabel(lblNama);
-        styleLabel(lblJenis);
-        styleLabel(lblMerk);
-        styleLabel(lblStok);
-        styleLabel(lblHarga);
-
-        // Styling Fields
-        styleField(fNama);
-        styleField(fMerk);
-        styleField(fStok);
-        styleField(fHarga);
-        
+    private void setupForm() {
+        getContentPane().setBackground(DesignConstants.SURFACE_COLOR);
+        setupLabels();
+        setupFields();
+        setupButtons();
+        fillForm();
         fJenis.setFont(DesignConstants.FONT_BODY);
         fJenis.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        setLocationRelativeTo(getOwner());
+        setVisible(true);
+    }
 
-        // Styling Buttons
+    private void setupLabels() {
+        JLabel[] labels = {lblNama, lblJenis, lblMerk, lblStok, lblHarga};
+        for (JLabel label : labels) {
+            label.setFont(DesignConstants.FONT_LABEL);
+            label.setForeground(DesignConstants.TEXT_MUTED);
+        }
+    }
+
+    private void setupFields() {
+        JTextField[] fields = {fNama, fMerk, fStok, fHarga};
+        for (JTextField field : fields) {
+            field.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(DesignConstants.INPUT_BORDER),
+                new EmptyBorder(8, 8, 8, 8)
+            ));
+        }
+    }
+
+    private void setupButtons() {
         btnCancel.setFont(DesignConstants.FONT_BUTTON);
         btnCancel.setBorder(new EmptyBorder(8, 16, 8, 16));
         btnCancel.setFocusPainted(false);
-        btnCancel.addActionListener(e -> dispose());
 
         btnSave.setFont(DesignConstants.FONT_BUTTON);
         btnSave.setForeground(Color.WHITE);
@@ -55,77 +62,83 @@ public class FormInventoryPerangkat extends JDialog {
         btnSave.setBorder(new EmptyBorder(8, 16, 8, 16));
         btnSave.setFocusPainted(false);
         btnSave.setOpaque(true);
-        btnSave.addActionListener(e -> {
-            String nama = fNama.getText().trim();
-            String jenis = (String) fJenis.getSelectedItem();
-            String merk = fMerk.getText().trim();
-            int stok;
-            try { stok = Integer.parseInt(fStok.getText().trim()); } catch (NumberFormatException ex) { stok = 0; }
-            String hargaRaw = fHarga.getText().trim();
-            String hargaClean = hargaRaw.replaceAll("[^0-9]", "");
+    }
 
-            if (nama.isEmpty()) {
-                JOptionPane.showMessageDialog(this, "Nama perangkat tidak boleh kosong.", "Peringatan", JOptionPane.WARNING_MESSAGE);
-                return;
-            }
+    private void fillForm() {
+        if (existing == null) {
+            return;
+        }
+        fNama.setText(existing.getNama());
+        fJenis.setSelectedItem(existing.getJenis());
+        fMerk.setText(existing.getMerk());
+        fStok.setText(String.valueOf(existing.getStock()));
+        fHarga.setText(existing.getHarga());
+    }
 
-            try {
-                Connection conn = Koneksi.getConnection();
-                if (existing != null) {
-                    PreparedStatement ps = conn.prepareStatement(
-                        "UPDATE data_barang SET nama = ?, jenis = ?, merk = ?, stock = ?, harga = ? WHERE id = ?");
-                    ps.setString(1, nama);
-                    ps.setString(2, jenis);
-                    ps.setString(3, merk);
-                    ps.setInt(4, stok);
-                    ps.setString(5, hargaClean);
-                    ps.setInt(6, existing.getId());
-                    ps.executeUpdate();
-                    ps.close();
-                } else {
-                    PreparedStatement ps = conn.prepareStatement(
-                        "INSERT INTO data_barang (nama, jenis, merk, stock, harga) VALUES (?, ?, ?, ?, ?)");
-                    ps.setString(1, nama);
-                    ps.setString(2, jenis);
-                    ps.setString(3, merk);
-                    ps.setInt(4, stok);
-                    ps.setString(5, hargaClean);
-                    ps.executeUpdate();
-                    ps.close();
-                }
-            } catch (SQLException ex) {
-                JOptionPane.showMessageDialog(this, "Gagal menyimpan:\n" + ex.getMessage(),
-                    "Kesalahan Database", JOptionPane.ERROR_MESSAGE);
-                return;
-            }
-            onSave.run();
-            dispose();
-        });
-
-        // Set Values
+    private InventoryPerangkat readFormData() {
+        InventoryPerangkat perangkat = new InventoryPerangkat();
         if (existing != null) {
-            fNama.setText(existing.getNama());
-            fJenis.setSelectedItem(existing.getJenis());
-            fMerk.setText(existing.getMerk());
-            fStok.setText(String.valueOf(existing.getStock()));
-            fHarga.setText(existing.getHarga());
+            perangkat.setId(existing.getId());
+        }
+        perangkat.setNama(fNama.getText().trim());
+        perangkat.setJenis((String) fJenis.getSelectedItem());
+        perangkat.setMerk(fMerk.getText().trim());
+        perangkat.setStock(readStock());
+        perangkat.setHarga(fHarga.getText().trim());
+        return perangkat;
+    }
+
+    private int readStock() {
+        try {
+            return Integer.parseInt(fStok.getText().trim());
+        } catch (NumberFormatException e) {
+            return 0;
+        }
+    }
+
+    private boolean isInputValid(InventoryPerangkat perangkat) {
+        if (!perangkat.getNama().isEmpty()) {
+            return true;
+        }
+        JOptionPane.showMessageDialog(this, "Nama perangkat tidak boleh kosong.", "Peringatan", JOptionPane.WARNING_MESSAGE);
+        fNama.requestFocus();
+        return false;
+    }
+
+    private void savePerangkat() {
+        InventoryPerangkat perangkat = readFormData();
+        if (!isInputValid(perangkat)) {
+            return;
         }
 
-        pack();
-        setLocationRelativeTo(getOwner());
-        setVisible(true);
+        try {
+            saveToDatabase(perangkat);
+        } catch (SQLException e) {
+            showDatabaseError("Gagal menyimpan", e);
+            return;
+        }
+
+        if (onSave != null) {
+            onSave.run();
+        }
+        dispose();
     }
 
-    private void styleLabel(JLabel l) {
-        l.setFont(DesignConstants.FONT_LABEL);
-        l.setForeground(DesignConstants.TEXT_MUTED);
+    private void saveToDatabase(InventoryPerangkat perangkat) throws SQLException {
+        if (existing != null) {
+            perangkatRepository.update(perangkat);
+            return;
+        }
+        perangkatRepository.insert(perangkat);
     }
 
-    private void styleField(JTextField f) {
-        f.setBorder(BorderFactory.createCompoundBorder(
-            BorderFactory.createLineBorder(DesignConstants.INPUT_BORDER),
-            new EmptyBorder(8, 8, 8, 8)
-        ));
+    private void showDatabaseError(String message, SQLException e) {
+        JOptionPane.showMessageDialog(
+            this,
+            message + ":\n" + e.getMessage(),
+            "Kesalahan Database",
+            JOptionPane.ERROR_MESSAGE
+        );
     }
 
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
@@ -163,8 +176,18 @@ public class FormInventoryPerangkat extends JDialog {
         lblHarga.setText("Harga");
 
         btnSave.setText("Simpan");
+        btnSave.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnSaveActionPerformed(evt);
+            }
+        });
 
         btnCancel.setText("Batal");
+        btnCancel.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnCancelActionPerformed(evt);
+            }
+        });
 
         javax.swing.GroupLayout mainPanelLayout = new javax.swing.GroupLayout(mainPanel);
         mainPanel.setLayout(mainPanelLayout);
@@ -229,6 +252,14 @@ public class FormInventoryPerangkat extends JDialog {
         pack();
     }
     // </editor-fold>//GEN-END:initComponents
+
+    private void btnCancelActionPerformed(java.awt.event.ActionEvent evt) {
+        dispose();
+    }
+
+    private void btnSaveActionPerformed(java.awt.event.ActionEvent evt) {
+        savePerangkat();
+    }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnCancel;

@@ -1,45 +1,63 @@
 package isp.operating.system.paket_internet;
 
 import isp.operating.system.DesignConstants;
-import isp.operating.system.Koneksi;
 
-import javax.swing.*;
+import javax.swing.BorderFactory;
+import javax.swing.JDialog;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JTextField;
 import javax.swing.border.EmptyBorder;
-import java.awt.*;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
+import java.awt.Color;
+import java.awt.Frame;
 import java.sql.SQLException;
-import java.util.List;
 
-public class FormPaketInternet extends javax.swing.JDialog {
-    private final PaketInternet existing;
-    private final List<PaketInternet> dataList;
-    private final Runnable onSave;
+public class FormPaketInternet extends JDialog {
+    private final PaketInternetRepository paketRepository = new PaketInternetRepository();
+    private final PaketInternet paketLama;
+    private final Runnable setelahSimpan;
 
-    public FormPaketInternet(Frame owner, PaketInternet paket, List<PaketInternet> dataList, Runnable onSave) {
+    public FormPaketInternet(Frame owner, PaketInternet paket, Runnable onSave) {
         super(owner, paket == null ? "Tambah Paket Baru" : "Ubah Paket Internet", true);
-        this.existing = paket;
-        this.dataList = dataList;
-        this.onSave = onSave;
+        this.paketLama = paket;
+        this.setelahSimpan = onSave;
 
         initComponents();
-        myInit();
+        setupForm();
     }
 
-    private void myInit() {
+    private void setupForm() {
+        setupDialog();
+        setupLabels();
+        setupFields();
+        setupButtons();
+        fillForm();
+
+        pack();
+        setLocationRelativeTo(getOwner());
+        setVisible(true);
+    }
+
+    private void setupDialog() {
         mainPanel.setBackground(DesignConstants.SURFACE_COLOR);
         mainPanel.setBorder(new EmptyBorder(0, 0, 0, 0));
+    }
 
+    private void setupLabels() {
         styleLabel(lblNama);
         styleLabel(lblKecepatan);
         styleLabel(lblHarga);
         styleLabel(lblDeskripsi);
+    }
 
+    private void setupFields() {
         styleField(fNama);
         styleField(fKecepatan);
         styleField(fHarga);
         styleField(fDeskripsi);
+    }
 
+    private void setupButtons() {
         btnCancel.setFont(DesignConstants.FONT_BUTTON);
         btnCancel.setBorder(new EmptyBorder(8, 16, 8, 16));
         btnCancel.setFocusPainted(false);
@@ -50,32 +68,87 @@ public class FormPaketInternet extends javax.swing.JDialog {
         btnSave.setBorder(new EmptyBorder(8, 16, 8, 16));
         btnSave.setFocusPainted(false);
         btnSave.setOpaque(true);
+    }
 
-        if (existing != null) {
-            fNama.setText(existing.getNama());
-            fKecepatan.setText(existing.getKecepatan());
-            fHarga.setText(existing.getHarga());
-            fDeskripsi.setText(existing.getDeskripsi());
+    private void fillForm() {
+        if (paketLama == null) {
+            return;
         }
 
-        pack();
-        setLocationRelativeTo(getOwner());
-        setVisible(true);
+        fNama.setText(paketLama.getNama());
+        fKecepatan.setText(paketLama.getKecepatan());
+        fHarga.setText(paketLama.getHarga());
+        fDeskripsi.setText(paketLama.getDeskripsi());
     }
 
-    private void styleLabel(JLabel l) {
-        l.setFont(DesignConstants.FONT_LABEL);
-        l.setForeground(DesignConstants.TEXT_MUTED);
+    private void styleLabel(JLabel label) {
+        label.setFont(DesignConstants.FONT_LABEL);
+        label.setForeground(DesignConstants.TEXT_MUTED);
     }
 
-    private void styleField(JTextField f) {
-        f.setFont(DesignConstants.FONT_BODY);
-        f.setBorder(BorderFactory.createCompoundBorder(
+    private void styleField(JTextField field) {
+        field.setFont(DesignConstants.FONT_BODY);
+        field.setBorder(BorderFactory.createCompoundBorder(
             BorderFactory.createLineBorder(DesignConstants.INPUT_BORDER),
             new EmptyBorder(8, 8, 8, 8)
         ));
     }
 
+    private boolean isInputValid() {
+        if (fNama.getText().trim().isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Nama paket tidak boleh kosong.", "Peringatan", JOptionPane.WARNING_MESSAGE);
+            return false;
+        }
+
+        return true;
+    }
+
+    private PaketInternet readForm() {
+        PaketInternet paket = new PaketInternet();
+        if (paketLama != null) {
+            paket.setId(paketLama.getId());
+        }
+
+        paket.setNama(fNama.getText().trim());
+        paket.setKecepatan(fKecepatan.getText().trim());
+        paket.setHarga(fHarga.getText().trim().replaceAll("[^0-9]", ""));
+        paket.setDeskripsi(fDeskripsi.getText().trim());
+        return paket;
+    }
+
+    private void saveToDatabase() {
+        PaketInternet paket = readForm();
+
+        if (!isInputValid()) {
+            return;
+        }
+
+        try {
+            savePaket(paket);
+        } catch (SQLException e) {
+            JOptionPane.showMessageDialog(
+                this,
+                "Gagal menyimpan data paket.\n" + e.getMessage(),
+                "Kesalahan Database",
+                JOptionPane.ERROR_MESSAGE
+            );
+            return;
+        }
+
+        setelahSimpan.run();
+        dispose();
+    }
+
+    private void savePaket(PaketInternet paket) throws SQLException {
+        if (paketLama == null) {
+            paketRepository.insert(paket);
+            return;
+        }
+
+        paketRepository.update(paket);
+    }
+
+    @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
@@ -183,46 +256,7 @@ public class FormPaketInternet extends javax.swing.JDialog {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnSaveActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSaveActionPerformed
-        String nama = fNama.getText().trim();
-        String kecepatan = fKecepatan.getText().trim();
-        String hargaRaw = fHarga.getText().trim();
-        String hargaClean = hargaRaw.replaceAll("[^0-9]", "");
-        String deskripsi = fDeskripsi.getText().trim();
-
-        if (nama.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Nama paket tidak boleh kosong.", "Peringatan", JOptionPane.WARNING_MESSAGE);
-            return;
-        }
-
-        try {
-            Connection conn = Koneksi.getConnection();
-            if (existing != null) {
-                PreparedStatement ps = conn.prepareStatement(
-                    "UPDATE data_paket_internet SET nama = ?, kecepatan_internet = ?, harga = ?, deskripsi = ? WHERE id = ?");
-                ps.setString(1, nama);
-                ps.setString(2, kecepatan);
-                ps.setString(3, hargaClean);
-                ps.setString(4, deskripsi);
-                ps.setInt(5, existing.getId());
-                ps.executeUpdate();
-                ps.close();
-            } else {
-                PreparedStatement ps = conn.prepareStatement(
-                    "INSERT INTO data_paket_internet (nama, kecepatan_internet, harga, deskripsi) VALUES (?, ?, ?, ?)");
-                ps.setString(1, nama);
-                ps.setString(2, kecepatan);
-                ps.setString(3, hargaClean);
-                ps.setString(4, deskripsi);
-                ps.executeUpdate();
-                ps.close();
-            }
-        } catch (SQLException e) {
-            JOptionPane.showMessageDialog(this, "Gagal menyimpan:\n" + e.getMessage(),
-                "Kesalahan Database", JOptionPane.ERROR_MESSAGE);
-            return;
-        }
-        onSave.run();
-        dispose();
+        saveToDatabase();
     }//GEN-LAST:event_btnSaveActionPerformed
 
     private void btnCancelActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCancelActionPerformed

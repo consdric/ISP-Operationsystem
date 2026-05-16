@@ -4,30 +4,34 @@ import isp.operating.system.CalendarDatePicker;
 import isp.operating.system.DesignConstants;
 import isp.operating.system.Koneksi;
 import isp.operating.system.RoundedPanel;
+import isp.operating.system.report_common.ReportTableStyler;
 import isp.operating.system.util.ReportExporter;
 
-import javax.swing.*;
-import javax.swing.border.EmptyBorder;
-import javax.swing.table.DefaultTableCellRenderer;
+import javax.swing.JPanel;
 import javax.swing.table.DefaultTableModel;
-import javax.swing.table.JTableHeader;
-import java.awt.*;
+import java.awt.BorderLayout;
+import java.awt.Dimension;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 
 public class ReportInstalasiPanel extends JPanel {
-
     private CalendarDatePicker dpDari;
     private CalendarDatePicker dpSampai;
     private DefaultTableModel tableModel;
 
     public ReportInstalasiPanel() {
         initComponents();
-        myInit();
+        initPage();
     }
 
-    private void myInit() {
+    private void initPage() {
+        setupDateFilters();
+        setupButtons();
+        setupTable();
+    }
+
+    private void setupDateFilters() {
         dpDari = new CalendarDatePicker(null);
         dpSampai = new CalendarDatePicker(null);
         dpDari.setPreferredSize(new Dimension(180, 36));
@@ -36,67 +40,64 @@ public class ReportInstalasiPanel extends JPanel {
         pnlDari.add(dpDari);
         pnlSampai.setLayout(new BorderLayout());
         pnlSampai.add(dpSampai);
-
-        tableModel = (DefaultTableModel) table.getModel();
-        styleTable();
-
-        table.getColumnModel().getColumn(0).setPreferredWidth(50);
-        table.getColumnModel().getColumn(0).setMaxWidth(60);
-        table.getColumnModel().getColumn(0).setCellRenderer(new CenterRenderer());
-        table.getColumnModel().getColumn(1).setCellRenderer(new BoldRenderer());
-        table.getColumnModel().getColumn(2).setCellRenderer(new CenterRenderer());
-        table.getColumnModel().getColumn(3).setCellRenderer(new MonoRenderer());
-
-        spTable.setBorder(null);
-        spTable.getViewport().setBackground(DesignConstants.SURFACE_COLOR);
     }
 
-    private void styleTable() {
-        table.setRowHeight(52);
-        table.setRowMargin(6);
-        table.setIntercellSpacing(new Dimension(0, 1));
-        table.setShowHorizontalLines(true);
-        table.setShowVerticalLines(false);
-        table.setGridColor(new Color(243, 244, 246));
-        table.setSelectionBackground(new Color(238, 242, 255));
-        table.setSelectionForeground(DesignConstants.TEXT_COLOR);
+    private void setupButtons() {
+        btnExport.setFocusPainted(false);
+        btnExport.setOpaque(true);
+        btnExport.setContentAreaFilled(true);
+        btnExport.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 16, 0, 16));
+        btnExport.setMinimumSize(new Dimension(120, 36));
+        btnExport.setPreferredSize(new Dimension(120, 36));
+    }
 
-        JTableHeader hdr = table.getTableHeader();
-        hdr.setFont(new Font("SansSerif", Font.BOLD, 12));
-        hdr.setBackground(new Color(249, 250, 251));
-        hdr.setForeground(new Color(100, 116, 139));
-        hdr.setPreferredSize(new Dimension(100, 44));
-        hdr.setBorder(BorderFactory.createMatteBorder(0, 0, 2, 0, new Color(229, 231, 235)));
-        ((DefaultTableCellRenderer) hdr.getDefaultRenderer()).setHorizontalAlignment(SwingConstants.LEFT);
+    private void setupTable() {
+        tableModel = (DefaultTableModel) table.getModel();
+        ReportTableStyler.apply(table, spTable);
+        table.getColumnModel().getColumn(0).setPreferredWidth(50);
+        table.getColumnModel().getColumn(0).setMaxWidth(60);
+        table.getColumnModel().getColumn(0).setCellRenderer(ReportTableStyler.createCenterRenderer());
+        table.getColumnModel().getColumn(1).setCellRenderer(ReportTableStyler.createBoldRenderer());
+        table.getColumnModel().getColumn(2).setCellRenderer(ReportTableStyler.createCenterRenderer());
+        table.getColumnModel().getColumn(3).setCellRenderer(ReportTableStyler.createMonoRenderer());
     }
 
     private void loadData(String dari, String sampai) {
-        if (tableModel == null) return;
         tableModel.setRowCount(0);
 
-        String sql = "SELECT pi.nama AS paket, COUNT(ins.id) AS jumlah, COALESCE(SUM(ins.biaya_pemasangan), 0) AS total_pendapatan " +
-                     "FROM data_paket_internet pi " +
-                     "LEFT JOIN installasi ins ON pi.id = ins.id_paket " +
-                     "  AND ins.tanggal_pemasangan BETWEEN STR_TO_DATE(?, '%d/%m/%Y') AND STR_TO_DATE(?, '%d/%m/%Y') " +
-                     "GROUP BY pi.id, pi.nama";
+        String sql =
+            "SELECT pi.nama AS paket, COUNT(ins.id) AS jumlah, COALESCE(SUM(ins.biaya_pemasangan), 0) AS total_pendapatan " +
+            "FROM data_paket_internet pi " +
+            "LEFT JOIN installasi ins ON pi.id = ins.id_paket " +
+            "AND ins.tanggal_pemasangan BETWEEN STR_TO_DATE(?, '%d/%m/%Y') AND STR_TO_DATE(?, '%d/%m/%Y') " +
+            "GROUP BY pi.id, pi.nama";
 
-        try (Connection conn = Koneksi.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setString(1, dari);
-            ps.setString(2, sampai);
-            try (ResultSet rs = ps.executeQuery()) {
-                int i = 1;
-                int sumTotal = 0;
-                long sumPendapatan = 0;
-                while (rs.next()) {
-                    int qty = rs.getInt("jumlah");
-                    long rev = rs.getLong("total_pendapatan");
-                    sumTotal += qty;
-                    sumPendapatan += rev;
-                    tableModel.addRow(new Object[]{i++, rs.getString("paket"), qty, String.format("Rp %,d", rev)});
+        try (Connection connection = Koneksi.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, dari);
+            statement.setString(2, sampai);
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+                int rowNumber = 1;
+                int totalInstalasi = 0;
+                long totalPendapatan = 0;
+
+                while (resultSet.next()) {
+                    int jumlahInstalasi = resultSet.getInt("jumlah");
+                    long pendapatan = resultSet.getLong("total_pendapatan");
+                    totalInstalasi += jumlahInstalasi;
+                    totalPendapatan += pendapatan;
+
+                    tableModel.addRow(new Object[]{
+                        rowNumber++,
+                        resultSet.getString("paket"),
+                        jumlahInstalasi,
+                        String.format("Rp %,d", pendapatan)
+                    });
                 }
-                lblTotalInstalasi.setText("Total Instalasi: " + sumTotal);
-                lblTotalPendapatan.setText("Total Pendapatan: Rp " + String.format("%,d", sumPendapatan));
+
+                lblTotalInstalasi.setText("Total Instalasi: " + totalInstalasi);
+                lblTotalPendapatan.setText("Total Pendapatan: Rp " + String.format("%,d", totalPendapatan));
             }
         } catch (Exception e) {
             e.printStackTrace();
@@ -140,6 +141,8 @@ public class ReportInstalasiPanel extends JPanel {
         btnExport.setFont(isp.operating.system.DesignConstants.FONT_BUTTON);
         btnExport.setForeground(java.awt.Color.WHITE);
         btnExport.setText("Export Data");
+        btnExport.setMinimumSize(new java.awt.Dimension(120, 36));
+        btnExport.setPreferredSize(new java.awt.Dimension(120, 36));
         btnExport.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnExportActionPerformed(evt);
@@ -183,6 +186,9 @@ public class ReportInstalasiPanel extends JPanel {
         lblSampai.setText("Sampai Tanggal");
 
         btnTampilkan.setText("Tampilkan");
+        btnTampilkan.setMaximumSize(new java.awt.Dimension(100, 36));
+        btnTampilkan.setMinimumSize(new java.awt.Dimension(100, 36));
+        btnTampilkan.setPreferredSize(new java.awt.Dimension(100, 36));
         btnTampilkan.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnTampilkanActionPerformed(evt);
@@ -308,42 +314,4 @@ public class ReportInstalasiPanel extends JPanel {
     private javax.swing.JScrollPane spTable;
     private javax.swing.JTable table;
     // End of variables declaration//GEN-END:variables
-
-    static class CenterRenderer extends DefaultTableCellRenderer {
-        @Override
-        public Component getTableCellRendererComponent(JTable t, Object v, boolean s, boolean f, int r, int c) {
-            JLabel l = (JLabel) super.getTableCellRendererComponent(t, v, s, f, r, c);
-            l.setHorizontalAlignment(SwingConstants.CENTER);
-            l.setFont(new Font("SansSerif", Font.PLAIN, 12));
-            l.setForeground(DesignConstants.TEXT_MUTED);
-            if (s) l.setBackground(new Color(238, 242, 255));
-            else l.setBackground(r % 2 == 0 ? DesignConstants.SURFACE_COLOR : new Color(249, 250, 251));
-            return l;
-        }
-    }
-
-    static class BoldRenderer extends DefaultTableCellRenderer {
-        @Override
-        public Component getTableCellRendererComponent(JTable t, Object v, boolean s, boolean f, int r, int c) {
-            JLabel l = (JLabel) super.getTableCellRendererComponent(t, v, s, f, r, c);
-            l.setFont(new Font("SansSerif", Font.BOLD, 13));
-            l.setForeground(DesignConstants.TEXT_COLOR);
-            l.setBorder(new EmptyBorder(0, 8, 0, 0));
-            if (s) l.setBackground(new Color(238, 242, 255));
-            else l.setBackground(r % 2 == 0 ? DesignConstants.SURFACE_COLOR : new Color(249, 250, 251));
-            return l;
-        }
-    }
-
-    static class MonoRenderer extends DefaultTableCellRenderer {
-        @Override
-        public Component getTableCellRendererComponent(JTable t, Object v, boolean s, boolean f, int r, int c) {
-            JLabel l = (JLabel) super.getTableCellRendererComponent(t, v, s, f, r, c);
-            l.setFont(new Font("Monospaced", Font.PLAIN, 12));
-            l.setForeground(new Color(55, 65, 81));
-            if (s) l.setBackground(new Color(238, 242, 255));
-            else l.setBackground(r % 2 == 0 ? DesignConstants.SURFACE_COLOR : new Color(249, 250, 251));
-            return l;
-        }
-    }
 }

@@ -6,17 +6,15 @@ public class PaketInternet {
     private String kecepatan;
     private String harga;
     private String deskripsi;
-    private String badge;
 
     public PaketInternet() {}
 
-    public PaketInternet(int id, String nama, String kecepatan, String harga, String deskripsi, String badge) {
+    public PaketInternet(int id, String nama, String kecepatan, String harga, String deskripsi) {
         this.id = id;
         this.nama = nama;
         this.kecepatan = kecepatan;
         this.harga = harga;
         this.deskripsi = deskripsi;
-        this.badge = badge;
     }
 
     public int getId() { return id; }
@@ -34,6 +32,16 @@ public class PaketInternet {
     public String getDeskripsi() { return deskripsi; }
     public void setDeskripsi(String deskripsi) { this.deskripsi = deskripsi; }
 
-    public String getBadge() { return badge; }
-    public void setBadge(String badge) { this.badge = badge; }
+    public String getBadgeText() {
+        return getKecepatan() + " Mbps";
+    }
+
+    public String getHargaDisplay() {
+        try {
+            double nilai = Double.parseDouble(harga);
+            return "Rp" + String.format("%,.0f", nilai).replace(",", ".");
+        } catch (NumberFormatException e) {
+            return harga;
+        }
+    }
 }

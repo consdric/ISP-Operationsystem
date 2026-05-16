@@ -6,9 +6,8 @@ public class Main {
     public static void main(String[] args) {
 
         SwingUtilities.invokeLater(() -> {
-
             try {
-                UIManager.setLookAndFeel("com.formdev.flatlaf.FlatLightLaf");
+                UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
 
                 UIManager.put("defaultFont",
                         new java.awt.Font("SansSerif", java.awt.Font.PLAIN, 14));
@@ -23,7 +22,6 @@ public class Main {
                 e.printStackTrace();
             }
 
-            // BUKA LOGIN DULU
             new LoginFrame().setVisible(true);
         });
     }
