@@ -2,6 +2,11 @@
 <project-private xmlns="http://www.netbeans.org/ns/project-private/1">
     <editor-bookmarks xmlns="http://www.netbeans.org/ns/editor-bookmarks/2" lastBookmarkId="0"/>
     <open-files xmlns="http://www.netbeans.org/ns/projectui-open-files/2">
-        <group/>
+        <group>
+            <file>file:/Users/ilham/NetBeansProjects/isp-operating-system/src/isp/operating/system/Main.java</file>
+            <file>file:/Users/ilham/NetBeansProjects/isp-operating-system/src/isp/operating/system/Koneksi.java</file>
+            <file>file:/Users/ilham/NetBeansProjects/isp-operating-system/src/isp/operating/system/report_data_pelanggan/ReportPelanggan.java</file>
+            <file>file:/Users/ilham/NetBeansProjects/isp-operating-system/src/isp/operating/system/RoundedPanel.java</file>
+        </group>
     </open-files>
 </project-private>
