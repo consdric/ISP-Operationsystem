@@ -1,19 +1,17 @@
 package isp.operating.system.report_data_pelanggan;
 
 import isp.operating.system.DesignConstants;
-import isp.operating.system.Koneksi;
 import isp.operating.system.report_common.ReportTableStyler;
 import isp.operating.system.util.ReportExporter;
 
 import javax.swing.JPanel;
 import javax.swing.table.DefaultTableModel;
 import java.awt.Dimension;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
+import java.util.List;
 
 public class ReportDataPelangganPanel extends JPanel {
     private DefaultTableModel tableModel;
+    private final ReportPelangganRepository repository = new ReportPelangganRepository();
 
     public ReportDataPelangganPanel() {
         initComponents();
@@ -58,37 +56,18 @@ public class ReportDataPelangganPanel extends JPanel {
     private void loadData(String statusFilter) {
         tableModel.setRowCount(0);
 
-        String sql =
-            "SELECT dp.nama_pelanggan, dp.status_pelanggan, pi.nama AS paket_internet, " +
-            "DATE_FORMAT(ins.tanggal_pemasangan, '%d/%m/%Y') AS tgl_pasang " +
-            "FROM data_pelanggan dp " +
-            "LEFT JOIN installasi ins ON dp.id = ins.id_pelanggan " +
-            "LEFT JOIN data_paket_internet pi ON ins.id_paket = pi.id ";
-
-        boolean useFilter = !"Semua".equals(statusFilter);
-        if (useFilter) {
-            sql += "WHERE dp.status_pelanggan = ?";
-        }
-
-        try (Connection connection = Koneksi.getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql)) {
-            if (useFilter) {
-                statement.setString(1, statusFilter);
+        try {
+            List<ReportPelanggan> rows = repository.find(statusFilter);
+            for (ReportPelanggan row : rows) {
+                tableModel.addRow(new Object[]{
+                    row.getNo(),
+                    row.getNamaPelanggan(),
+                    row.getStatus(),
+                    row.getPaketInternet(),
+                    row.getTglPemasangan()
+                });
             }
-
-            try (ResultSet resultSet = statement.executeQuery()) {
-                int rowNumber = 1;
-                while (resultSet.next()) {
-                    tableModel.addRow(new Object[]{
-                        rowNumber++,
-                        resultSet.getString("nama_pelanggan"),
-                        resultSet.getString("status_pelanggan"),
-                        resultSet.getString("paket_internet"),
-                        resultSet.getString("tgl_pasang")
-                    });
-                }
-                lblSummaryTotal.setText("Total Pelanggan: " + (rowNumber - 1));
-            }
+            lblSummaryTotal.setText("Total Pelanggan: " + rows.size());
         } catch (Exception e) {
             e.printStackTrace();
         }

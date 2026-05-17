@@ -1,7 +1,6 @@
 package isp.operating.system.report_inventory_perangkat;
 
 import isp.operating.system.DesignConstants;
-import isp.operating.system.Koneksi;
 import isp.operating.system.RoundedPanel;
 import isp.operating.system.report_common.ReportTableStyler;
 import isp.operating.system.util.ReportExporter;
@@ -9,12 +8,11 @@ import isp.operating.system.util.ReportExporter;
 import javax.swing.JPanel;
 import javax.swing.table.DefaultTableModel;
 import java.awt.Dimension;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
+import java.util.List;
 
 public class ReportInventoryPerangkatPanel extends JPanel {
     private DefaultTableModel tableModel;
+    private final ReportInventoryRepository repository = new ReportInventoryRepository();
 
     public ReportInventoryPerangkatPanel() {
         initComponents();
@@ -56,34 +54,21 @@ public class ReportInventoryPerangkatPanel extends JPanel {
     private void loadData() {
         tableModel.setRowCount(0);
 
-        String sql =
-            "SELECT db.nama, db.jenis, db.merk, db.stock, db.harga, " +
-            "COALESCE(SUM(dp.jumlah_beli), 0) AS total_terjual " +
-            "FROM data_barang db " +
-            "LEFT JOIN detail_penjualan dp ON db.id = dp.id_barang " +
-            "WHERE db.is_delete IS NULL OR db.is_delete != 1 " +
-            "GROUP BY db.id, db.nama, db.jenis, db.merk, db.stock, db.harga";
-
-        try (Connection connection = Koneksi.getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql);
-             ResultSet resultSet = statement.executeQuery()) {
-            int rowNumber = 1;
+        try {
+            List<ReportInventory> rows = repository.findAll();
             long totalNilaiAset = 0;
 
-            while (resultSet.next()) {
-                int stock = resultSet.getInt("stock");
-                long harga = resultSet.getLong("harga");
-                long nilaiAset = (long) stock * harga;
-                totalNilaiAset += nilaiAset;
+            for (ReportInventory row : rows) {
+                totalNilaiAset += row.getEstimasiNilaiAset();
 
                 tableModel.addRow(new Object[]{
-                    rowNumber++,
-                    resultSet.getString("nama"),
-                    resultSet.getString("jenis"),
-                    resultSet.getString("merk"),
-                    stock,
-                    resultSet.getInt("total_terjual"),
-                    String.format("Rp %,d", nilaiAset)
+                    row.getNo(),
+                    row.getNamaBarang(),
+                    row.getJenis(),
+                    row.getMerk(),
+                    row.getSisaStok(),
+                    row.getTotalTerjual(),
+                    String.format("Rp %,d", row.getEstimasiNilaiAset())
                 });
             }
 

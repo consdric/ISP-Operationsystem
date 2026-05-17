@@ -2,7 +2,6 @@ package isp.operating.system.report_instalasi;
 
 import isp.operating.system.CalendarDatePicker;
 import isp.operating.system.DesignConstants;
-import isp.operating.system.Koneksi;
 import isp.operating.system.RoundedPanel;
 import isp.operating.system.report_common.ReportTableStyler;
 import isp.operating.system.util.ReportExporter;
@@ -11,14 +10,13 @@ import javax.swing.JPanel;
 import javax.swing.table.DefaultTableModel;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
+import java.util.List;
 
 public class ReportInstalasiPanel extends JPanel {
     private CalendarDatePicker dpDari;
     private CalendarDatePicker dpSampai;
     private DefaultTableModel tableModel;
+    private final ReportInstalasiRepository repository = new ReportInstalasiRepository();
 
     public ReportInstalasiPanel() {
         initComponents();
@@ -65,40 +63,26 @@ public class ReportInstalasiPanel extends JPanel {
     private void loadData(String dari, String sampai) {
         tableModel.setRowCount(0);
 
-        String sql =
-            "SELECT pi.nama AS paket, COUNT(ins.id) AS jumlah, COALESCE(SUM(ins.biaya_pemasangan), 0) AS total_pendapatan " +
-            "FROM data_paket_internet pi " +
-            "LEFT JOIN installasi ins ON pi.id = ins.id_paket " +
-            "AND ins.tanggal_pemasangan BETWEEN STR_TO_DATE(?, '%d/%m/%Y') AND STR_TO_DATE(?, '%d/%m/%Y') " +
-            "GROUP BY pi.id, pi.nama";
+        try {
+            List<ReportInstalasi> rows = repository.findInRange(dari, sampai);
 
-        try (Connection connection = Koneksi.getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql)) {
-            statement.setString(1, dari);
-            statement.setString(2, sampai);
+            int totalInstalasi = 0;
+            long totalPendapatan = 0;
 
-            try (ResultSet resultSet = statement.executeQuery()) {
-                int rowNumber = 1;
-                int totalInstalasi = 0;
-                long totalPendapatan = 0;
+            for (ReportInstalasi row : rows) {
+                totalInstalasi += row.getJumlahInstalasi();
+                totalPendapatan += row.getTotalPendapatan();
 
-                while (resultSet.next()) {
-                    int jumlahInstalasi = resultSet.getInt("jumlah");
-                    long pendapatan = resultSet.getLong("total_pendapatan");
-                    totalInstalasi += jumlahInstalasi;
-                    totalPendapatan += pendapatan;
-
-                    tableModel.addRow(new Object[]{
-                        rowNumber++,
-                        resultSet.getString("paket"),
-                        jumlahInstalasi,
-                        String.format("Rp %,d", pendapatan)
-                    });
-                }
-
-                lblTotalInstalasi.setText("Total Instalasi: " + totalInstalasi);
-                lblTotalPendapatan.setText("Total Pendapatan: Rp " + String.format("%,d", totalPendapatan));
+                tableModel.addRow(new Object[]{
+                    row.getNo(),
+                    row.getNamaPaket(),
+                    row.getJumlahInstalasi(),
+                    String.format("Rp %,d", row.getTotalPendapatan())
+                });
             }
+
+            lblTotalInstalasi.setText("Total Instalasi: " + totalInstalasi);
+            lblTotalPendapatan.setText("Total Pendapatan: Rp " + String.format("%,d", totalPendapatan));
         } catch (Exception e) {
             e.printStackTrace();
         }

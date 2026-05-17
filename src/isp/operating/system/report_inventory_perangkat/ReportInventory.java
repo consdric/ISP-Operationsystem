@@ -7,11 +7,11 @@ public class ReportInventory {
     private String merk;
     private int sisaStok;
     private int totalTerjual;
-    private String estimasiNilaiAset;
+    private long estimasiNilaiAset;
 
     public ReportInventory() {}
 
-    public ReportInventory(int no, String namaBarang, String jenis, String merk, int sisaStok, int totalTerjual, String estimasiNilaiAset) {
+    public ReportInventory(int no, String namaBarang, String jenis, String merk, int sisaStok, int totalTerjual, long estimasiNilaiAset) {
         this.no = no;
         this.namaBarang = namaBarang;
         this.jenis = jenis;
@@ -33,6 +33,6 @@ public class ReportInventory {
     public void setSisaStok(int sisaStok) { this.sisaStok = sisaStok; }
     public int getTotalTerjual() { return totalTerjual; }
     public void setTotalTerjual(int totalTerjual) { this.totalTerjual = totalTerjual; }
-    public String getEstimasiNilaiAset() { return estimasiNilaiAset; }
-    public void setEstimasiNilaiAset(String estimasiNilaiAset) { this.estimasiNilaiAset = estimasiNilaiAset; }
+    public long getEstimasiNilaiAset() { return estimasiNilaiAset; }
+    public void setEstimasiNilaiAset(long estimasiNilaiAset) { this.estimasiNilaiAset = estimasiNilaiAset; }
 }

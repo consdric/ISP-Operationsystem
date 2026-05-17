@@ -3,24 +3,13 @@ package isp.operating.system.penjualan_perangkat;
 import isp.operating.system.DesignConstants;
 
 import javax.swing.BorderFactory;
-import javax.swing.JButton;
 import javax.swing.JDialog;
-import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
-import javax.swing.JScrollPane;
-import javax.swing.JTable;
 import javax.swing.SwingUtilities;
 import javax.swing.table.DefaultTableModel;
-import javax.swing.table.JTableHeader;
-import java.awt.BorderLayout;
 import java.awt.Color;
-import java.awt.Cursor;
-import java.awt.Dimension;
-import java.awt.FlowLayout;
-import java.awt.Font;
 import java.awt.Frame;
-import java.awt.GridLayout;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
@@ -182,109 +171,15 @@ public class PenjualanPerangkatPanel extends JPanel {
 
     private void showDetailDialog(PenjualanPerangkat penjualan) {
         JDialog dialog = new JDialog((Frame) SwingUtilities.getWindowAncestor(this), "Detail Transaksi #" + penjualan.getId(), true);
-        dialog.setLayout(new BorderLayout(0, 0));
         dialog.setSize(680, 420);
         dialog.setLocationRelativeTo(this);
 
-        JPanel topPanel = new JPanel(new BorderLayout());
-        topPanel.setBackground(DesignConstants.SURFACE_COLOR);
-        topPanel.setBorder(BorderFactory.createEmptyBorder(20, 24, 12, 24));
-
-        JLabel title = new JLabel("Detail Transaksi #" + penjualan.getId());
-        title.setFont(DesignConstants.FONT_TITLE);
-        title.setForeground(DesignConstants.TEXT_COLOR);
-        topPanel.add(title, BorderLayout.NORTH);
-
-        JPanel infoPanel = new JPanel(new GridLayout(1, 3, 24, 0));
-        infoPanel.setBackground(DesignConstants.SURFACE_COLOR);
-        infoPanel.add(createInfoLabel("Pelanggan", penjualan.getNamaPelanggan()));
-        infoPanel.add(createInfoLabel("Tanggal", penjualan.getTanggalTransaksi()));
-        infoPanel.add(createInfoLabel("Total", penjualan.getTotalBayar()));
-        topPanel.add(infoPanel, BorderLayout.CENTER);
-        dialog.add(topPanel, BorderLayout.NORTH);
-
-        JTable detailTable = createDetailTable(penjualan);
-        JScrollPane scrollPane = new JScrollPane(detailTable);
-        scrollPane.setBorder(null);
-        scrollPane.getViewport().setBackground(DesignConstants.SURFACE_COLOR);
-        dialog.add(scrollPane, BorderLayout.CENTER);
-
-        JPanel bottomPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
-        bottomPanel.setBackground(DesignConstants.SURFACE_COLOR);
-        bottomPanel.setBorder(BorderFactory.createEmptyBorder(12, 24, 16, 24));
-        JButton btnClose = new JButton("Tutup");
-        btnClose.setFont(DesignConstants.FONT_BUTTON);
-        btnClose.setForeground(DesignConstants.TEXT_COLOR);
-        btnClose.setBackground(new Color(243, 244, 246));
-        btnClose.setBorder(BorderFactory.createEmptyBorder(8, 20, 8, 20));
-        btnClose.setFocusPainted(false);
-        btnClose.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        btnClose.setOpaque(true);
-        btnClose.addActionListener(event -> dialog.dispose());
-        bottomPanel.add(btnClose);
-        dialog.add(bottomPanel, BorderLayout.SOUTH);
+        PenjualanPerangkatDetailPanel detailPanel = new PenjualanPerangkatDetailPanel();
+        detailPanel.showDetail(penjualan);
+        detailPanel.setCloseAction(dialog::dispose);
+        dialog.setContentPane(detailPanel);
 
         dialog.setVisible(true);
-    }
-
-    private JPanel createInfoLabel(String label, String value) {
-        JPanel panel = new JPanel(new BorderLayout(0, 2));
-        panel.setBackground(DesignConstants.SURFACE_COLOR);
-
-        JLabel lblName = new JLabel(label);
-        lblName.setFont(new Font("SansSerif", Font.PLAIN, 11));
-        lblName.setForeground(DesignConstants.TEXT_MUTED);
-
-        JLabel lblValue = new JLabel(value);
-        lblValue.setFont(new Font("SansSerif", Font.BOLD, 13));
-        lblValue.setForeground(DesignConstants.TEXT_COLOR);
-
-        panel.add(lblName, BorderLayout.NORTH);
-        panel.add(lblValue, BorderLayout.CENTER);
-        return panel;
-    }
-
-    private JTable createDetailTable(PenjualanPerangkat penjualan) {
-        DefaultTableModel detailModel = new DefaultTableModel() {
-            @Override
-            public boolean isCellEditable(int row, int column) {
-                return false;
-            }
-        };
-        detailModel.setColumnIdentifiers(new String[]{"No", "Nama Barang", "Jumlah", "Harga Satuan", "Subtotal"});
-
-        int no = 1;
-        for (DetailPenjualan detail : penjualan.getDetails()) {
-            detailModel.addRow(new Object[]{
-                no++,
-                detail.getNamaBarang(),
-                detail.getJumlah(),
-                detail.getHargaSatuan(),
-                detail.getSubtotal()
-            });
-        }
-
-        JTable detailTable = new JTable(detailModel);
-        detailTable.setRowHeight(40);
-        detailTable.setIntercellSpacing(new Dimension(0, 1));
-        detailTable.setShowHorizontalLines(true);
-        detailTable.setShowVerticalLines(false);
-        detailTable.setGridColor(new Color(243, 244, 246));
-        detailTable.setFont(new Font("SansSerif", Font.PLAIN, 13));
-        detailTable.setForeground(DesignConstants.TEXT_COLOR);
-        detailTable.setBackground(DesignConstants.SURFACE_COLOR);
-        detailTable.setSelectionBackground(new Color(238, 242, 255));
-
-        JTableHeader header = detailTable.getTableHeader();
-        header.setFont(new Font("SansSerif", Font.BOLD, 12));
-        header.setBackground(new Color(249, 250, 251));
-        header.setForeground(new Color(100, 116, 139));
-        header.setPreferredSize(new Dimension(100, 38));
-        ((javax.swing.table.DefaultTableCellRenderer) header.getDefaultRenderer()).setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-
-        detailTable.getColumnModel().getColumn(0).setPreferredWidth(40);
-        detailTable.getColumnModel().getColumn(0).setMaxWidth(50);
-        return detailTable;
     }
 
     private void detailRow(int row) {

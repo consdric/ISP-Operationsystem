@@ -2,7 +2,6 @@ package isp.operating.system.paket_internet;
 
 import isp.operating.system.DesignConstants;
 
-import javax.swing.BorderFactory;
 import java.awt.Color;
 import java.util.function.Consumer;
 
@@ -13,16 +12,6 @@ public class PaketInternetCardPanel extends javax.swing.JPanel {
 
     public PaketInternetCardPanel() {
         initComponents();
-        setupCard();
-    }
-
-    private void setupCard() {
-        btnEdit.setFocusPainted(false);
-        btnEdit.setBorder(BorderFactory.createEmptyBorder(4, 12, 4, 12));
-        btnEdit.setOpaque(true);
-        btnDelete.setFocusPainted(false);
-        btnDelete.setBorder(BorderFactory.createEmptyBorder(4, 12, 4, 12));
-        btnDelete.setOpaque(true);
     }
 
     public void showPaketData(PaketInternet paket, Color accentColor) {
@@ -30,11 +19,23 @@ public class PaketInternetCardPanel extends javax.swing.JPanel {
         stripePanel.setBackground(accentColor);
         lblBadge.setForeground(accentColor);
         lblKecepatan.setForeground(accentColor);
-        lblBadge.setText(paket.getBadgeText());
+        String speedText = formatSpeed(paket.getKecepatan());
+        lblBadge.setText(speedText);
         lblNama.setText(paket.getNama());
-        lblKecepatan.setText(paket.getKecepatan() + " Mbps");
+        lblKecepatan.setText(speedText);
         lblDeskripsi.setText("<html>" + paket.getDeskripsi() + "</html>");
         lblHarga.setText(paket.getHargaDisplay() + "/bulan");
+    }
+
+    private String formatSpeed(String speed) {
+        if (speed == null || speed.trim().isEmpty()) {
+            return "-";
+        }
+        String cleanSpeed = speed.trim();
+        if (cleanSpeed.toLowerCase().contains("mbps")) {
+            return cleanSpeed;
+        }
+        return cleanSpeed + " Mbps";
     }
 
     public void setOnEdit(Consumer<PaketInternet> onEdit) {
@@ -61,6 +62,7 @@ public class PaketInternetCardPanel extends javax.swing.JPanel {
         btnDelete = new javax.swing.JButton();
 
         setOpaque(false);
+        setPreferredSize(new java.awt.Dimension(300, 260));
 
         cardPanel.setBackground(DesignConstants.SURFACE_COLOR);
 
@@ -78,7 +80,7 @@ public class PaketInternetCardPanel extends javax.swing.JPanel {
         );
 
         contentPanel.setBackground(DesignConstants.SURFACE_COLOR);
-        contentPanel.setBorder(new javax.swing.border.EmptyBorder(20, 20, 20, 20));
+        contentPanel.setBorder(new javax.swing.border.EmptyBorder(18, 18, 18, 18));
 
         lblBadge.setFont(DesignConstants.FONT_SMALL);
         lblBadge.setForeground(DesignConstants.PRIMARY_BLUE);
@@ -105,6 +107,9 @@ public class PaketInternetCardPanel extends javax.swing.JPanel {
         btnEdit.setFont(DesignConstants.FONT_SMALL);
         btnEdit.setForeground(new java.awt.Color(37, 99, 235));
         btnEdit.setText("Ubah");
+        btnEdit.setBorder(javax.swing.BorderFactory.createEmptyBorder(6, 14, 6, 14));
+        btnEdit.setFocusPainted(false);
+        btnEdit.setOpaque(true);
         btnEdit.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnEditActionPerformed(evt);
@@ -115,6 +120,9 @@ public class PaketInternetCardPanel extends javax.swing.JPanel {
         btnDelete.setFont(DesignConstants.FONT_SMALL);
         btnDelete.setForeground(DesignConstants.DANGER_COLOR);
         btnDelete.setText("Hapus");
+        btnDelete.setBorder(javax.swing.BorderFactory.createEmptyBorder(6, 14, 6, 14));
+        btnDelete.setFocusPainted(false);
+        btnDelete.setOpaque(true);
         btnDelete.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnDeleteActionPerformed(evt);
@@ -125,33 +133,34 @@ public class PaketInternetCardPanel extends javax.swing.JPanel {
         contentPanel.setLayout(contentPanelLayout);
         contentPanelLayout.setHorizontalGroup(
             contentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(lblBadge)
-            .addComponent(lblNama)
+            .addGroup(contentPanelLayout.createSequentialGroup()
+                .addComponent(lblNama)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 8, Short.MAX_VALUE)
+                .addComponent(lblBadge))
             .addComponent(lblKecepatan)
             .addComponent(lblDeskripsi, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
             .addComponent(lblHarga)
             .addGroup(contentPanelLayout.createSequentialGroup()
-                .addComponent(btnEdit)
-                .addGap(8, 8, 8)
-                .addComponent(btnDelete)
-                .addGap(0, 0, Short.MAX_VALUE))
+                .addComponent(btnEdit, javax.swing.GroupLayout.PREFERRED_SIZE, 88, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(10, 10, 10)
+                .addComponent(btnDelete, javax.swing.GroupLayout.PREFERRED_SIZE, 88, javax.swing.GroupLayout.PREFERRED_SIZE))
         );
         contentPanelLayout.setVerticalGroup(
             contentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(contentPanelLayout.createSequentialGroup()
-                .addComponent(lblBadge)
-                .addGap(8, 8, 8)
-                .addComponent(lblNama)
-                .addGap(12, 12, 12)
-                .addComponent(lblKecepatan)
-                .addGap(8, 8, 8)
-                .addComponent(lblDeskripsi, javax.swing.GroupLayout.PREFERRED_SIZE, 44, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 24, Short.MAX_VALUE)
-                .addComponent(lblHarga)
-                .addGap(12, 12, 12)
                 .addGroup(contentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(btnEdit, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btnDelete, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                    .addComponent(lblNama)
+                    .addComponent(lblBadge))
+                .addGap(10, 10, 10)
+                .addComponent(lblKecepatan)
+                .addGap(10, 10, 10)
+                .addComponent(lblDeskripsi, javax.swing.GroupLayout.PREFERRED_SIZE, 56, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 16, Short.MAX_VALUE)
+                .addComponent(lblHarga)
+                .addGap(14, 14, 14)
+                .addGroup(contentPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(btnEdit, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnDelete, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)))
         );
 
         javax.swing.GroupLayout cardPanelLayout = new javax.swing.GroupLayout(cardPanel);

@@ -28,14 +28,13 @@
       <Group type="103" groupAlignment="0" attributes="0">
           <Component id="headerPanel" alignment="0" max="32767" attributes="0"/>
           <Group type="102" alignment="0" attributes="0">
-              <Component id="cardPelanggan" min="-2" max="-2" attributes="0"/>
+              <Component id="cardPelanggan" pref="220" max="32767" attributes="0"/>
               <EmptySpace min="-2" pref="16" max="-2" attributes="0"/>
-              <Component id="cardTeknisi" min="-2" max="-2" attributes="0"/>
+              <Component id="cardTeknisi" pref="220" max="32767" attributes="0"/>
               <EmptySpace min="-2" pref="16" max="-2" attributes="0"/>
-              <Component id="cardGangguanStat" min="-2" max="-2" attributes="0"/>
+              <Component id="cardGangguanStat" pref="220" max="32767" attributes="0"/>
               <EmptySpace min="-2" pref="16" max="-2" attributes="0"/>
-              <Component id="cardPendapatan" min="-2" max="-2" attributes="0"/>
-              <EmptySpace max="32767" attributes="0"/>
+              <Component id="cardPendapatan" pref="220" max="32767" attributes="0"/>
           </Group>
           <Group type="102" alignment="0" attributes="0">
               <Component id="pnlLowStock" max="32767" attributes="0"/>
@@ -49,19 +48,19 @@
       <Group type="103" groupAlignment="0" attributes="0">
           <Group type="102" alignment="0" attributes="0">
               <Component id="headerPanel" min="-2" max="-2" attributes="0"/>
-              <EmptySpace min="-2" pref="24" max="-2" attributes="0"/>
+              <EmptySpace min="-2" pref="20" max="-2" attributes="0"/>
               <Group type="103" groupAlignment="0" max="-2" attributes="0">
-                  <Component id="cardPendapatan" max="32767" attributes="0"/>
-                  <Component id="cardGangguanStat" max="32767" attributes="0"/>
-                  <Component id="cardTeknisi" max="32767" attributes="0"/>
-                  <Component id="cardPelanggan" alignment="0" min="-2" max="-2" attributes="0"/>
+                  <Component id="cardPendapatan" min="-2" pref="132" max="-2" attributes="0"/>
+                  <Component id="cardGangguanStat" min="-2" pref="132" max="-2" attributes="0"/>
+                  <Component id="cardTeknisi" min="-2" pref="132" max="-2" attributes="0"/>
+                  <Component id="cardPelanggan" alignment="0" min="-2" pref="132" max="-2" attributes="0"/>
               </Group>
-              <EmptySpace min="-2" pref="24" max="-2" attributes="0"/>
-              <Group type="103" groupAlignment="0" attributes="0">
-                  <Component id="pnlLowStock" max="32767" attributes="0"/>
-                  <Component id="pnlTechPerformance" max="32767" attributes="0"/>
+              <EmptySpace min="-2" pref="20" max="-2" attributes="0"/>
+              <Group type="103" groupAlignment="0" max="-2" attributes="0">
+                  <Component id="pnlLowStock" pref="230" max="32767" attributes="0"/>
+                  <Component id="pnlTechPerformance" pref="230" max="32767" attributes="0"/>
               </Group>
-              <EmptySpace min="-2" pref="24" max="-2" attributes="0"/>
+              <EmptySpace min="-2" pref="20" max="-2" attributes="0"/>
               <Component id="cardActivity" max="32767" attributes="0"/>
           </Group>
       </Group>
@@ -132,6 +131,7 @@
             <Property name="foreground" type="java.awt.Color" editor="org.netbeans.modules.form.RADConnectionPropertyEditor">
               <Connection code="isp.operating.system.DesignConstants.TEXT_MUTED" type="code"/>
             </Property>
+            <Property name="horizontalAlignment" type="int" value="4"/>
             <Property name="text" type="java.lang.String" value="Sabtu, 09 Mei 2026"/>
           </Properties>
         </Component>
@@ -139,140 +139,16 @@
     </Container>
     <Container class="isp.operating.system.RoundedPanel" name="cardPelanggan">
       <Properties>
-        <Property name="preferredSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor">
-          <Dimension value="[260, 130]"/>
-        </Property>
-      </Properties>
-      <AuxValues>
-        <AuxValue name="JavaCodeGenerator_CreateCodeCustom" type="java.lang.String" value="new isp.operating.system.RoundedPanel(12, isp.operating.system.DesignConstants.SURFACE_COLOR)"/>
-      </AuxValues>
-      <Layout>
-        <DimensionLayout dim="0">
-          <Group type="103" groupAlignment="0" attributes="0">
-              <EmptySpace min="0" pref="0" max="32767" attributes="0"/>
-          </Group>
-        </DimensionLayout>
-        <DimensionLayout dim="1">
-          <Group type="103" groupAlignment="0" attributes="0">
-              <EmptySpace min="0" pref="0" max="32767" attributes="0"/>
-          </Group>
-        </DimensionLayout>
-      </Layout>
-    </Container>
-    <Container class="isp.operating.system.RoundedPanel" name="cardTeknisi">
-      <Properties>
-        <Property name="preferredSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor">
-          <Dimension value="[260, 130]"/>
-        </Property>
-      </Properties>
-      <AuxValues>
-        <AuxValue name="JavaCodeGenerator_CreateCodeCustom" type="java.lang.String" value="new isp.operating.system.RoundedPanel(12, isp.operating.system.DesignConstants.SURFACE_COLOR)"/>
-      </AuxValues>
-      <Layout>
-        <DimensionLayout dim="0">
-          <Group type="103" groupAlignment="0" attributes="0">
-              <EmptySpace min="0" pref="0" max="32767" attributes="0"/>
-          </Group>
-        </DimensionLayout>
-        <DimensionLayout dim="1">
-          <Group type="103" groupAlignment="0" attributes="0">
-              <EmptySpace min="0" pref="0" max="32767" attributes="0"/>
-          </Group>
-        </DimensionLayout>
-      </Layout>
-    </Container>
-    <Container class="isp.operating.system.RoundedPanel" name="cardGangguanStat">
-      <Properties>
-        <Property name="preferredSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor">
-          <Dimension value="[260, 130]"/>
-        </Property>
-      </Properties>
-      <AuxValues>
-        <AuxValue name="JavaCodeGenerator_CreateCodeCustom" type="java.lang.String" value="new isp.operating.system.RoundedPanel(12, isp.operating.system.DesignConstants.SURFACE_COLOR)"/>
-      </AuxValues>
-      <Layout>
-        <DimensionLayout dim="0">
-          <Group type="103" groupAlignment="0" attributes="0">
-              <EmptySpace min="0" pref="0" max="32767" attributes="0"/>
-          </Group>
-        </DimensionLayout>
-        <DimensionLayout dim="1">
-          <Group type="103" groupAlignment="0" attributes="0">
-              <EmptySpace min="0" pref="0" max="32767" attributes="0"/>
-          </Group>
-        </DimensionLayout>
-      </Layout>
-    </Container>
-    <Container class="isp.operating.system.RoundedPanel" name="cardPendapatan">
-      <Properties>
-        <Property name="preferredSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor">
-          <Dimension value="[260, 130]"/>
-        </Property>
-      </Properties>
-      <AuxValues>
-        <AuxValue name="JavaCodeGenerator_CreateCodeCustom" type="java.lang.String" value="new isp.operating.system.RoundedPanel(12, isp.operating.system.DesignConstants.SURFACE_COLOR)"/>
-      </AuxValues>
-      <Layout>
-        <DimensionLayout dim="0">
-          <Group type="103" groupAlignment="0" attributes="0">
-              <EmptySpace min="0" pref="0" max="32767" attributes="0"/>
-          </Group>
-        </DimensionLayout>
-        <DimensionLayout dim="1">
-          <Group type="103" groupAlignment="0" attributes="0">
-              <EmptySpace min="0" pref="0" max="32767" attributes="0"/>
-          </Group>
-        </DimensionLayout>
-      </Layout>
-    </Container>
-    <Container class="isp.operating.system.RoundedPanel" name="pnlLowStock">
-      <Properties>
         <Property name="background" type="java.awt.Color" editor="org.netbeans.modules.form.RADConnectionPropertyEditor">
           <Connection code="isp.operating.system.DesignConstants.SURFACE_COLOR" type="code"/>
         </Property>
-      </Properties>
-      <AuxValues>
-        <AuxValue name="JavaCodeGenerator_CreateCodeCustom" type="java.lang.String" value="new isp.operating.system.RoundedPanel(12, isp.operating.system.DesignConstants.SURFACE_COLOR)"/>
-      </AuxValues>
-      <Layout>
-        <DimensionLayout dim="0">
-          <Group type="103" groupAlignment="0" attributes="0">
-              <EmptySpace min="0" pref="0" max="32767" attributes="0"/>
-          </Group>
-        </DimensionLayout>
-        <DimensionLayout dim="1">
-          <Group type="103" groupAlignment="0" attributes="0">
-              <EmptySpace min="0" pref="200" max="32767" attributes="0"/>
-          </Group>
-        </DimensionLayout>
-      </Layout>
-    </Container>
-    <Container class="isp.operating.system.RoundedPanel" name="pnlTechPerformance">
-      <Properties>
-        <Property name="background" type="java.awt.Color" editor="org.netbeans.modules.form.RADConnectionPropertyEditor">
-          <Connection code="isp.operating.system.DesignConstants.SURFACE_COLOR" type="code"/>
+        <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
+          <Border info="org.netbeans.modules.form.compat2.border.EmptyBorderInfo">
+            <EmptyBorder bottom="16" left="18" right="18" top="16"/>
+          </Border>
         </Property>
-      </Properties>
-      <AuxValues>
-        <AuxValue name="JavaCodeGenerator_CreateCodeCustom" type="java.lang.String" value="new isp.operating.system.RoundedPanel(12, isp.operating.system.DesignConstants.SURFACE_COLOR)"/>
-      </AuxValues>
-      <Layout>
-        <DimensionLayout dim="0">
-          <Group type="103" groupAlignment="0" attributes="0">
-              <EmptySpace min="0" pref="0" max="32767" attributes="0"/>
-          </Group>
-        </DimensionLayout>
-        <DimensionLayout dim="1">
-          <Group type="103" groupAlignment="0" attributes="0">
-              <EmptySpace min="0" pref="200" max="32767" attributes="0"/>
-          </Group>
-        </DimensionLayout>
-      </Layout>
-    </Container>
-    <Container class="isp.operating.system.RoundedPanel" name="cardActivity">
-      <Properties>
-        <Property name="background" type="java.awt.Color" editor="org.netbeans.modules.form.RADConnectionPropertyEditor">
-          <Connection code="isp.operating.system.DesignConstants.SURFACE_COLOR" type="code"/>
+        <Property name="preferredSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor">
+          <Dimension value="[220, 132]"/>
         </Property>
       </Properties>
       <AuxValues>
@@ -282,23 +158,252 @@
         <DimensionLayout dim="0">
           <Group type="103" groupAlignment="0" attributes="0">
               <Group type="102" alignment="0" attributes="0">
-                  <EmptySpace min="-2" pref="20" max="-2" attributes="0"/>
                   <Group type="103" groupAlignment="0" attributes="0">
-                      <Component id="lblActivityTitle" min="-2" max="-2" attributes="0"/>
-                      <Component id="spActivity" alignment="0" max="32767" attributes="0"/>
+                      <Component id="lblPelangganIcon" min="-2" pref="48" max="-2" attributes="0"/>
+                      <Component id="lblPelangganTitle" min="-2" max="-2" attributes="0"/>
+                      <Component id="lblPelangganValue" min="-2" max="-2" attributes="0"/>
+                      <Component id="lblPelangganFooter" min="-2" max="-2" attributes="0"/>
                   </Group>
-                  <EmptySpace min="-2" pref="20" max="-2" attributes="0"/>
+                  <EmptySpace min="0" pref="0" max="32767" attributes="0"/>
               </Group>
           </Group>
         </DimensionLayout>
         <DimensionLayout dim="1">
           <Group type="103" groupAlignment="0" attributes="0">
               <Group type="102" alignment="0" attributes="0">
-                  <EmptySpace min="-2" pref="16" max="-2" attributes="0"/>
+                  <Component id="lblPelangganIcon" min="-2" pref="48" max="-2" attributes="0"/>
+                  <EmptySpace min="-2" pref="14" max="-2" attributes="0"/>
+                  <Component id="lblPelangganTitle" min="-2" max="-2" attributes="0"/>
+                  <EmptySpace min="-2" pref="6" max="-2" attributes="0"/>
+                  <Component id="lblPelangganValue" min="-2" max="-2" attributes="0"/>
+                  <EmptySpace pref="8" max="32767" attributes="0"/>
+                  <Component id="lblPelangganFooter" min="-2" max="-2" attributes="0"/>
+              </Group>
+          </Group>
+        </DimensionLayout>
+      </Layout>
+      <SubComponents>
+        <Component class="javax.swing.JLabel" name="lblPelangganIcon">
+          <Properties>
+            <Property name="background" type="java.awt.Color" editor="org.netbeans.modules.form.RADConnectionPropertyEditor"><Connection code="new java.awt.Color(245, 243, 255)" type="code"/></Property>
+            <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor"><Font name="SansSerif" size="24" style="0"/></Property>
+            <Property name="foreground" type="java.awt.Color" editor="org.netbeans.modules.form.RADConnectionPropertyEditor"><Connection code="new java.awt.Color(139, 92, 246)" type="code"/></Property>
+            <Property name="horizontalAlignment" type="int" value="0"/>
+            <Property name="text" type="java.lang.String" value="👥"/>
+            <Property name="opaque" type="boolean" value="true"/>
+            <Property name="preferredSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor"><Dimension value="[48, 48]"/></Property>
+          </Properties>
+        </Component>
+        <Component class="javax.swing.JLabel" name="lblPelangganTitle">
+          <Properties>
+            <Property name="font" type="java.awt.Font" editor="org.netbeans.modules.form.RADConnectionPropertyEditor"><Connection code="isp.operating.system.DesignConstants.FONT_SMALL" type="code"/></Property>
+            <Property name="foreground" type="java.awt.Color" editor="org.netbeans.modules.form.RADConnectionPropertyEditor"><Connection code="isp.operating.system.DesignConstants.TEXT_MUTED" type="code"/></Property>
+            <Property name="text" type="java.lang.String" value="Pelanggan Aktif"/>
+          </Properties>
+        </Component>
+        <Component class="javax.swing.JLabel" name="lblPelangganValue">
+          <Properties>
+            <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor"><Font name="SansSerif" size="22" style="1"/></Property>
+            <Property name="foreground" type="java.awt.Color" editor="org.netbeans.modules.form.RADConnectionPropertyEditor"><Connection code="isp.operating.system.DesignConstants.TEXT_COLOR" type="code"/></Property>
+            <Property name="text" type="java.lang.String" value="..."/>
+          </Properties>
+        </Component>
+        <Component class="javax.swing.JLabel" name="lblPelangganFooter">
+          <Properties>
+            <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor"><Font name="SansSerif" size="11" style="0"/></Property>
+            <Property name="foreground" type="java.awt.Color" editor="org.netbeans.modules.form.RADConnectionPropertyEditor"><Connection code="new java.awt.Color(97, 64, 172)" type="code"/></Property>
+            <Property name="text" type="java.lang.String" value="Data diperbarui saat dashboard dibuka"/>
+          </Properties>
+        </Component>
+      </SubComponents>
+    </Container>
+    <Container class="isp.operating.system.RoundedPanel" name="cardTeknisi">
+      <Properties>
+        <Property name="background" type="java.awt.Color" editor="org.netbeans.modules.form.RADConnectionPropertyEditor"><Connection code="isp.operating.system.DesignConstants.SURFACE_COLOR" type="code"/></Property>
+        <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor"><Border info="org.netbeans.modules.form.compat2.border.EmptyBorderInfo"><EmptyBorder bottom="16" left="18" right="18" top="16"/></Border></Property>
+        <Property name="preferredSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor"><Dimension value="[220, 132]"/></Property>
+      </Properties>
+      <AuxValues><AuxValue name="JavaCodeGenerator_CreateCodeCustom" type="java.lang.String" value="new isp.operating.system.RoundedPanel(12, isp.operating.system.DesignConstants.SURFACE_COLOR)"/></AuxValues>
+      <Layout>
+        <DimensionLayout dim="0"><Group type="103" groupAlignment="0" attributes="0"><Group type="102" alignment="0" attributes="0"><Group type="103" groupAlignment="0" attributes="0"><Component id="lblTeknisiIcon" min="-2" pref="48" max="-2" attributes="0"/><Component id="lblTeknisiTitle" min="-2" max="-2" attributes="0"/><Component id="lblTeknisiValue" min="-2" max="-2" attributes="0"/><Component id="lblTeknisiFooter" min="-2" max="-2" attributes="0"/></Group><EmptySpace min="0" pref="0" max="32767" attributes="0"/></Group></Group></DimensionLayout>
+        <DimensionLayout dim="1"><Group type="103" groupAlignment="0" attributes="0"><Group type="102" alignment="0" attributes="0"><Component id="lblTeknisiIcon" min="-2" pref="48" max="-2" attributes="0"/><EmptySpace min="-2" pref="14" max="-2" attributes="0"/><Component id="lblTeknisiTitle" min="-2" max="-2" attributes="0"/><EmptySpace min="-2" pref="6" max="-2" attributes="0"/><Component id="lblTeknisiValue" min="-2" max="-2" attributes="0"/><EmptySpace pref="8" max="32767" attributes="0"/><Component id="lblTeknisiFooter" min="-2" max="-2" attributes="0"/></Group></Group></DimensionLayout>
+      </Layout>
+      <SubComponents>
+        <Component class="javax.swing.JLabel" name="lblTeknisiIcon"><Properties><Property name="background" type="java.awt.Color" editor="org.netbeans.modules.form.RADConnectionPropertyEditor"><Connection code="new java.awt.Color(239, 246, 255)" type="code"/></Property><Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor"><Font name="SansSerif" size="24" style="0"/></Property><Property name="foreground" type="java.awt.Color" editor="org.netbeans.modules.form.RADConnectionPropertyEditor"><Connection code="new java.awt.Color(59, 130, 246)" type="code"/></Property><Property name="horizontalAlignment" type="int" value="0"/><Property name="text" type="java.lang.String" value="🔧"/><Property name="opaque" type="boolean" value="true"/><Property name="preferredSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor"><Dimension value="[48, 48]"/></Property></Properties></Component>
+        <Component class="javax.swing.JLabel" name="lblTeknisiTitle"><Properties><Property name="font" type="java.awt.Font" editor="org.netbeans.modules.form.RADConnectionPropertyEditor"><Connection code="isp.operating.system.DesignConstants.FONT_SMALL" type="code"/></Property><Property name="foreground" type="java.awt.Color" editor="org.netbeans.modules.form.RADConnectionPropertyEditor"><Connection code="isp.operating.system.DesignConstants.TEXT_MUTED" type="code"/></Property><Property name="text" type="java.lang.String" value="Teknisi"/></Properties></Component>
+        <Component class="javax.swing.JLabel" name="lblTeknisiValue"><Properties><Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor"><Font name="SansSerif" size="22" style="1"/></Property><Property name="foreground" type="java.awt.Color" editor="org.netbeans.modules.form.RADConnectionPropertyEditor"><Connection code="isp.operating.system.DesignConstants.TEXT_COLOR" type="code"/></Property><Property name="text" type="java.lang.String" value="..."/></Properties></Component>
+        <Component class="javax.swing.JLabel" name="lblTeknisiFooter"><Properties><Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor"><Font name="SansSerif" size="11" style="0"/></Property><Property name="foreground" type="java.awt.Color" editor="org.netbeans.modules.form.RADConnectionPropertyEditor"><Connection code="new java.awt.Color(41, 91, 172)" type="code"/></Property><Property name="text" type="java.lang.String" value="Data diperbarui saat dashboard dibuka"/></Properties></Component>
+      </SubComponents>
+    </Container>
+    <Container class="isp.operating.system.RoundedPanel" name="cardGangguanStat">
+      <Properties><Property name="background" type="java.awt.Color" editor="org.netbeans.modules.form.RADConnectionPropertyEditor"><Connection code="isp.operating.system.DesignConstants.SURFACE_COLOR" type="code"/></Property><Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor"><Border info="org.netbeans.modules.form.compat2.border.EmptyBorderInfo"><EmptyBorder bottom="16" left="18" right="18" top="16"/></Border></Property><Property name="preferredSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor"><Dimension value="[220, 132]"/></Property></Properties>
+      <AuxValues><AuxValue name="JavaCodeGenerator_CreateCodeCustom" type="java.lang.String" value="new isp.operating.system.RoundedPanel(12, isp.operating.system.DesignConstants.SURFACE_COLOR)"/></AuxValues>
+      <Layout><DimensionLayout dim="0"><Group type="103" groupAlignment="0" attributes="0"><Group type="102" alignment="0" attributes="0"><Group type="103" groupAlignment="0" attributes="0"><Component id="lblGangguanIcon" min="-2" pref="48" max="-2" attributes="0"/><Component id="lblGangguanTitle" min="-2" max="-2" attributes="0"/><Component id="lblGangguanValue" min="-2" max="-2" attributes="0"/><Component id="lblGangguanFooter" min="-2" max="-2" attributes="0"/></Group><EmptySpace min="0" pref="0" max="32767" attributes="0"/></Group></Group></DimensionLayout><DimensionLayout dim="1"><Group type="103" groupAlignment="0" attributes="0"><Group type="102" alignment="0" attributes="0"><Component id="lblGangguanIcon" min="-2" pref="48" max="-2" attributes="0"/><EmptySpace min="-2" pref="14" max="-2" attributes="0"/><Component id="lblGangguanTitle" min="-2" max="-2" attributes="0"/><EmptySpace min="-2" pref="6" max="-2" attributes="0"/><Component id="lblGangguanValue" min="-2" max="-2" attributes="0"/><EmptySpace pref="8" max="32767" attributes="0"/><Component id="lblGangguanFooter" min="-2" max="-2" attributes="0"/></Group></Group></DimensionLayout></Layout>
+      <SubComponents>
+        <Component class="javax.swing.JLabel" name="lblGangguanIcon"><Properties><Property name="background" type="java.awt.Color" editor="org.netbeans.modules.form.RADConnectionPropertyEditor"><Connection code="new java.awt.Color(254, 242, 242)" type="code"/></Property><Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor"><Font name="SansSerif" size="24" style="0"/></Property><Property name="foreground" type="java.awt.Color" editor="org.netbeans.modules.form.RADConnectionPropertyEditor"><Connection code="new java.awt.Color(220, 38, 38)" type="code"/></Property><Property name="horizontalAlignment" type="int" value="0"/><Property name="text" type="java.lang.String" value="⚠️"/><Property name="opaque" type="boolean" value="true"/><Property name="preferredSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor"><Dimension value="[48, 48]"/></Property></Properties></Component>
+        <Component class="javax.swing.JLabel" name="lblGangguanTitle"><Properties><Property name="font" type="java.awt.Font" editor="org.netbeans.modules.form.RADConnectionPropertyEditor"><Connection code="isp.operating.system.DesignConstants.FONT_SMALL" type="code"/></Property><Property name="foreground" type="java.awt.Color" editor="org.netbeans.modules.form.RADConnectionPropertyEditor"><Connection code="isp.operating.system.DesignConstants.TEXT_MUTED" type="code"/></Property><Property name="text" type="java.lang.String" value="Gangguan Open"/></Properties></Component>
+        <Component class="javax.swing.JLabel" name="lblGangguanValue"><Properties><Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor"><Font name="SansSerif" size="22" style="1"/></Property><Property name="foreground" type="java.awt.Color" editor="org.netbeans.modules.form.RADConnectionPropertyEditor"><Connection code="isp.operating.system.DesignConstants.TEXT_COLOR" type="code"/></Property><Property name="text" type="java.lang.String" value="..."/></Properties></Component>
+        <Component class="javax.swing.JLabel" name="lblGangguanFooter"><Properties><Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor"><Font name="SansSerif" size="11" style="0"/></Property><Property name="foreground" type="java.awt.Color" editor="org.netbeans.modules.form.RADConnectionPropertyEditor"><Connection code="new java.awt.Color(154, 26, 26)" type="code"/></Property><Property name="text" type="java.lang.String" value="Data diperbarui saat dashboard dibuka"/></Properties></Component>
+      </SubComponents>
+    </Container>
+    <Container class="isp.operating.system.RoundedPanel" name="cardPendapatan">
+      <Properties><Property name="background" type="java.awt.Color" editor="org.netbeans.modules.form.RADConnectionPropertyEditor"><Connection code="isp.operating.system.DesignConstants.SURFACE_COLOR" type="code"/></Property><Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor"><Border info="org.netbeans.modules.form.compat2.border.EmptyBorderInfo"><EmptyBorder bottom="16" left="18" right="18" top="16"/></Border></Property><Property name="preferredSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor"><Dimension value="[220, 132]"/></Property></Properties>
+      <AuxValues><AuxValue name="JavaCodeGenerator_CreateCodeCustom" type="java.lang.String" value="new isp.operating.system.RoundedPanel(12, isp.operating.system.DesignConstants.SURFACE_COLOR)"/></AuxValues>
+      <Layout><DimensionLayout dim="0"><Group type="103" groupAlignment="0" attributes="0"><Group type="102" alignment="0" attributes="0"><Group type="103" groupAlignment="0" attributes="0"><Component id="lblPendapatanIcon" min="-2" pref="48" max="-2" attributes="0"/><Component id="lblPendapatanTitle" min="-2" max="-2" attributes="0"/><Component id="lblPendapatanValue" min="-2" max="-2" attributes="0"/><Component id="lblPendapatanFooter" min="-2" max="-2" attributes="0"/></Group><EmptySpace min="0" pref="0" max="32767" attributes="0"/></Group></Group></DimensionLayout><DimensionLayout dim="1"><Group type="103" groupAlignment="0" attributes="0"><Group type="102" alignment="0" attributes="0"><Component id="lblPendapatanIcon" min="-2" pref="48" max="-2" attributes="0"/><EmptySpace min="-2" pref="14" max="-2" attributes="0"/><Component id="lblPendapatanTitle" min="-2" max="-2" attributes="0"/><EmptySpace min="-2" pref="6" max="-2" attributes="0"/><Component id="lblPendapatanValue" min="-2" max="-2" attributes="0"/><EmptySpace pref="8" max="32767" attributes="0"/><Component id="lblPendapatanFooter" min="-2" max="-2" attributes="0"/></Group></Group></DimensionLayout></Layout>
+      <SubComponents>
+        <Component class="javax.swing.JLabel" name="lblPendapatanIcon"><Properties><Property name="background" type="java.awt.Color" editor="org.netbeans.modules.form.RADConnectionPropertyEditor"><Connection code="new java.awt.Color(240, 253, 244)" type="code"/></Property><Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor"><Font name="SansSerif" size="24" style="0"/></Property><Property name="foreground" type="java.awt.Color" editor="org.netbeans.modules.form.RADConnectionPropertyEditor"><Connection code="new java.awt.Color(22, 163, 74)" type="code"/></Property><Property name="horizontalAlignment" type="int" value="0"/><Property name="text" type="java.lang.String" value="💰"/><Property name="opaque" type="boolean" value="true"/><Property name="preferredSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor"><Dimension value="[48, 48]"/></Property></Properties></Component>
+        <Component class="javax.swing.JLabel" name="lblPendapatanTitle"><Properties><Property name="font" type="java.awt.Font" editor="org.netbeans.modules.form.RADConnectionPropertyEditor"><Connection code="isp.operating.system.DesignConstants.FONT_SMALL" type="code"/></Property><Property name="foreground" type="java.awt.Color" editor="org.netbeans.modules.form.RADConnectionPropertyEditor"><Connection code="isp.operating.system.DesignConstants.TEXT_MUTED" type="code"/></Property><Property name="text" type="java.lang.String" value="Pendapatan Bulan Ini"/></Properties></Component>
+        <Component class="javax.swing.JLabel" name="lblPendapatanValue"><Properties><Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor"><Font name="SansSerif" size="22" style="1"/></Property><Property name="foreground" type="java.awt.Color" editor="org.netbeans.modules.form.RADConnectionPropertyEditor"><Connection code="isp.operating.system.DesignConstants.TEXT_COLOR" type="code"/></Property><Property name="text" type="java.lang.String" value="..."/></Properties></Component>
+        <Component class="javax.swing.JLabel" name="lblPendapatanFooter"><Properties><Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor"><Font name="SansSerif" size="11" style="0"/></Property><Property name="foreground" type="java.awt.Color" editor="org.netbeans.modules.form.RADConnectionPropertyEditor"><Connection code="new java.awt.Color(15, 114, 51)" type="code"/></Property><Property name="text" type="java.lang.String" value="Data diperbarui saat dashboard dibuka"/></Properties></Component>
+      </SubComponents>
+    </Container>
+    <Container class="isp.operating.system.RoundedPanel" name="pnlLowStock">
+      <Properties>
+        <Property name="background" type="java.awt.Color" editor="org.netbeans.modules.form.RADConnectionPropertyEditor">
+          <Connection code="isp.operating.system.DesignConstants.SURFACE_COLOR" type="code"/>
+        </Property>
+        <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
+          <Border info="org.netbeans.modules.form.compat2.border.EmptyBorderInfo">
+            <EmptyBorder bottom="16" left="20" right="20" top="16"/>
+          </Border>
+        </Property>
+      </Properties>
+      <AuxValues>
+        <AuxValue name="JavaCodeGenerator_CreateCodeCustom" type="java.lang.String" value="new isp.operating.system.RoundedPanel(12, isp.operating.system.DesignConstants.SURFACE_COLOR)"/>
+      </AuxValues>
+      <Layout>
+        <DimensionLayout dim="0">
+          <Group type="103" groupAlignment="0" attributes="0">
+              <Component id="pnlLowStockHeader" max="32767" attributes="0"/>
+              <Component id="pnlLowStockItems" max="32767" attributes="0"/>
+              <Component id="pnlLowStockEmptyPanel" max="32767" attributes="0"/>
+          </Group>
+        </DimensionLayout>
+        <DimensionLayout dim="1">
+          <Group type="103" groupAlignment="0" attributes="0">
+              <Group type="102" alignment="0" attributes="0">
+                  <Component id="pnlLowStockHeader" min="-2" max="-2" attributes="0"/>
+                  <EmptySpace min="-2" pref="14" max="-2" attributes="0"/>
+                  <Component id="pnlLowStockItems" pref="98" max="32767" attributes="0"/>
+                  <EmptySpace max="-2" attributes="0"/>
+                  <Component id="pnlLowStockEmptyPanel" min="-2" max="-2" attributes="0"/>
+              </Group>
+          </Group>
+        </DimensionLayout>
+      </Layout>
+      <SubComponents>
+        <Container class="javax.swing.JPanel" name="pnlLowStockHeader">
+          <Properties><Property name="opaque" type="boolean" value="false"/></Properties>
+          <Layout>
+            <DimensionLayout dim="0"><Group type="103" groupAlignment="0" attributes="0"><Group type="102" attributes="0"><Component id="pnlLowStockDot" min="-2" pref="10" max="-2" attributes="0"/><EmptySpace min="-2" pref="12" max="-2" attributes="0"/><Component id="pnlLowStockHeaderText" max="32767" attributes="0"/></Group></Group></DimensionLayout>
+            <DimensionLayout dim="1"><Group type="103" groupAlignment="0" attributes="0"><Component id="pnlLowStockHeaderText" max="32767" attributes="0"/><Group type="102" attributes="0"><EmptySpace min="-2" pref="4" max="-2" attributes="0"/><Component id="pnlLowStockDot" min="-2" pref="10" max="-2" attributes="0"/><EmptySpace min="0" pref="0" max="32767" attributes="0"/></Group></Group></DimensionLayout>
+          </Layout>
+          <SubComponents>
+            <Container class="javax.swing.JPanel" name="pnlLowStockDot">
+              <Properties><Property name="background" type="java.awt.Color" editor="org.netbeans.modules.form.RADConnectionPropertyEditor"><Connection code="isp.operating.system.DesignConstants.DANGER_COLOR" type="code"/></Property><Property name="preferredSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor"><Dimension value="[10, 10]"/></Property></Properties>
+              <Layout><DimensionLayout dim="0"><Group type="103" groupAlignment="0" attributes="0"><EmptySpace min="0" pref="10" max="32767" attributes="0"/></Group></DimensionLayout><DimensionLayout dim="1"><Group type="103" groupAlignment="0" attributes="0"><EmptySpace min="0" pref="10" max="32767" attributes="0"/></Group></DimensionLayout></Layout>
+            </Container>
+            <Container class="javax.swing.JPanel" name="pnlLowStockHeaderText">
+              <Properties><Property name="opaque" type="boolean" value="false"/></Properties>
+              <Layout><DimensionLayout dim="0"><Group type="103" groupAlignment="0" attributes="0"><Component id="lblLowStockTitle" min="-2" max="-2" attributes="0"/><Component id="lblLowStockSubtitle" min="-2" max="-2" attributes="0"/></Group></DimensionLayout><DimensionLayout dim="1"><Group type="103" groupAlignment="0" attributes="0"><Group type="102" attributes="0"><Component id="lblLowStockTitle" min="-2" max="-2" attributes="0"/><EmptySpace min="-2" pref="4" max="-2" attributes="0"/><Component id="lblLowStockSubtitle" min="-2" max="-2" attributes="0"/></Group></Group></DimensionLayout></Layout>
+              <SubComponents>
+                <Component class="javax.swing.JLabel" name="lblLowStockTitle"><Properties><Property name="font" type="java.awt.Font" editor="org.netbeans.modules.form.RADConnectionPropertyEditor"><Connection code="isp.operating.system.DesignConstants.FONT_LABEL" type="code"/></Property><Property name="foreground" type="java.awt.Color" editor="org.netbeans.modules.form.RADConnectionPropertyEditor"><Connection code="isp.operating.system.DesignConstants.TEXT_COLOR" type="code"/></Property><Property name="text" type="java.lang.String" value="Stok Menipis"/></Properties></Component>
+                <Component class="javax.swing.JLabel" name="lblLowStockSubtitle"><Properties><Property name="font" type="java.awt.Font" editor="org.netbeans.modules.form.RADConnectionPropertyEditor"><Connection code="isp.operating.system.DesignConstants.FONT_SMALL" type="code"/></Property><Property name="foreground" type="java.awt.Color" editor="org.netbeans.modules.form.RADConnectionPropertyEditor"><Connection code="isp.operating.system.DesignConstants.TEXT_MUTED" type="code"/></Property><Property name="text" type="java.lang.String" value="Perangkat yang perlu segera direstok."/></Properties></Component>
+              </SubComponents>
+            </Container>
+          </SubComponents>
+        </Container>
+        <Container class="javax.swing.JPanel" name="pnlLowStockItems">
+          <Properties><Property name="opaque" type="boolean" value="false"/></Properties>
+          <Layout><DimensionLayout dim="0"><Group type="103" groupAlignment="0" attributes="0"><EmptySpace min="0" pref="0" max="32767" attributes="0"/></Group></DimensionLayout><DimensionLayout dim="1"><Group type="103" groupAlignment="0" attributes="0"><EmptySpace min="0" pref="0" max="32767" attributes="0"/></Group></DimensionLayout></Layout>
+        </Container>
+        <Container class="javax.swing.JPanel" name="pnlLowStockEmptyPanel">
+          <Properties><Property name="opaque" type="boolean" value="false"/></Properties>
+          <Layout><DimensionLayout dim="0"><Group type="103" groupAlignment="0" attributes="0"><Component id="lblLowStockEmptyTitle" min="-2" max="-2" attributes="0"/><Component id="lblLowStockEmptySubtitle" min="-2" max="-2" attributes="0"/></Group></DimensionLayout><DimensionLayout dim="1"><Group type="103" groupAlignment="0" attributes="0"><Group type="102" attributes="0"><Component id="lblLowStockEmptyTitle" min="-2" max="-2" attributes="0"/><EmptySpace min="-2" pref="6" max="-2" attributes="0"/><Component id="lblLowStockEmptySubtitle" min="-2" max="-2" attributes="0"/></Group></Group></DimensionLayout></Layout>
+          <SubComponents>
+            <Component class="javax.swing.JLabel" name="lblLowStockEmptyTitle"><Properties><Property name="font" type="java.awt.Font" editor="org.netbeans.modules.form.RADConnectionPropertyEditor"><Connection code="isp.operating.system.DesignConstants.FONT_BODY" type="code"/></Property><Property name="foreground" type="java.awt.Color" editor="org.netbeans.modules.form.RADConnectionPropertyEditor"><Connection code="isp.operating.system.DesignConstants.TEXT_COLOR" type="code"/></Property><Property name="text" type="java.lang.String" value="Semua stok aman"/></Properties></Component>
+            <Component class="javax.swing.JLabel" name="lblLowStockEmptySubtitle"><Properties><Property name="font" type="java.awt.Font" editor="org.netbeans.modules.form.RADConnectionPropertyEditor"><Connection code="isp.operating.system.DesignConstants.FONT_SMALL" type="code"/></Property><Property name="foreground" type="java.awt.Color" editor="org.netbeans.modules.form.RADConnectionPropertyEditor"><Connection code="isp.operating.system.DesignConstants.TEXT_MUTED" type="code"/></Property><Property name="text" type="java.lang.String" value="Belum ada perangkat dengan stok kritis."/></Properties></Component>
+          </SubComponents>
+        </Container>
+      </SubComponents>
+    </Container>
+    <Container class="isp.operating.system.RoundedPanel" name="pnlTechPerformance">
+      <Properties>
+        <Property name="background" type="java.awt.Color" editor="org.netbeans.modules.form.RADConnectionPropertyEditor">
+          <Connection code="isp.operating.system.DesignConstants.SURFACE_COLOR" type="code"/>
+        </Property>
+        <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
+          <Border info="org.netbeans.modules.form.compat2.border.EmptyBorderInfo">
+            <EmptyBorder bottom="16" left="20" right="20" top="16"/>
+          </Border>
+        </Property>
+      </Properties>
+      <AuxValues>
+        <AuxValue name="JavaCodeGenerator_CreateCodeCustom" type="java.lang.String" value="new isp.operating.system.RoundedPanel(12, isp.operating.system.DesignConstants.SURFACE_COLOR)"/>
+      </AuxValues>
+      <Layout>
+        <DimensionLayout dim="0">
+          <Group type="103" groupAlignment="0" attributes="0">
+              <Component id="pnlTechHeader" max="32767" attributes="0"/>
+              <Component id="pnlTechPerformanceItems" max="32767" attributes="0"/>
+              <Component id="pnlTechEmptyPanel" max="32767" attributes="0"/>
+          </Group>
+        </DimensionLayout>
+        <DimensionLayout dim="1">
+          <Group type="103" groupAlignment="0" attributes="0">
+              <Group type="102" alignment="0" attributes="0">
+                  <Component id="pnlTechHeader" min="-2" max="-2" attributes="0"/>
+                  <EmptySpace min="-2" pref="14" max="-2" attributes="0"/>
+                  <Component id="pnlTechPerformanceItems" pref="98" max="32767" attributes="0"/>
+                  <EmptySpace max="-2" attributes="0"/>
+                  <Component id="pnlTechEmptyPanel" min="-2" max="-2" attributes="0"/>
+              </Group>
+          </Group>
+        </DimensionLayout>
+      </Layout>
+      <SubComponents>
+        <Container class="javax.swing.JPanel" name="pnlTechHeader">
+          <Properties><Property name="opaque" type="boolean" value="false"/></Properties>
+          <Layout><DimensionLayout dim="0"><Group type="103" groupAlignment="0" attributes="0"><Group type="102" attributes="0"><Component id="pnlTechDot" min="-2" pref="10" max="-2" attributes="0"/><EmptySpace min="-2" pref="12" max="-2" attributes="0"/><Component id="pnlTechHeaderText" max="32767" attributes="0"/></Group></Group></DimensionLayout><DimensionLayout dim="1"><Group type="103" groupAlignment="0" attributes="0"><Component id="pnlTechHeaderText" max="32767" attributes="0"/><Group type="102" attributes="0"><EmptySpace min="-2" pref="4" max="-2" attributes="0"/><Component id="pnlTechDot" min="-2" pref="10" max="-2" attributes="0"/><EmptySpace min="0" pref="0" max="32767" attributes="0"/></Group></Group></DimensionLayout></Layout>
+          <SubComponents>
+            <Container class="javax.swing.JPanel" name="pnlTechDot"><Properties><Property name="background" type="java.awt.Color" editor="org.netbeans.modules.form.RADConnectionPropertyEditor"><Connection code="isp.operating.system.DesignConstants.PRIMARY_BLUE" type="code"/></Property><Property name="preferredSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor"><Dimension value="[10, 10]"/></Property></Properties><Layout><DimensionLayout dim="0"><Group type="103" groupAlignment="0" attributes="0"><EmptySpace min="0" pref="10" max="32767" attributes="0"/></Group></DimensionLayout><DimensionLayout dim="1"><Group type="103" groupAlignment="0" attributes="0"><EmptySpace min="0" pref="10" max="32767" attributes="0"/></Group></DimensionLayout></Layout></Container>
+            <Container class="javax.swing.JPanel" name="pnlTechHeaderText"><Properties><Property name="opaque" type="boolean" value="false"/></Properties><Layout><DimensionLayout dim="0"><Group type="103" groupAlignment="0" attributes="0"><Component id="lblTechTitle" min="-2" max="-2" attributes="0"/><Component id="lblTechSubtitle" min="-2" max="-2" attributes="0"/></Group></DimensionLayout><DimensionLayout dim="1"><Group type="103" groupAlignment="0" attributes="0"><Group type="102" attributes="0"><Component id="lblTechTitle" min="-2" max="-2" attributes="0"/><EmptySpace min="-2" pref="4" max="-2" attributes="0"/><Component id="lblTechSubtitle" min="-2" max="-2" attributes="0"/></Group></Group></DimensionLayout></Layout><SubComponents><Component class="javax.swing.JLabel" name="lblTechTitle"><Properties><Property name="font" type="java.awt.Font" editor="org.netbeans.modules.form.RADConnectionPropertyEditor"><Connection code="isp.operating.system.DesignConstants.FONT_LABEL" type="code"/></Property><Property name="foreground" type="java.awt.Color" editor="org.netbeans.modules.form.RADConnectionPropertyEditor"><Connection code="isp.operating.system.DesignConstants.TEXT_COLOR" type="code"/></Property><Property name="text" type="java.lang.String" value="Performa Teknisi"/></Properties></Component><Component class="javax.swing.JLabel" name="lblTechSubtitle"><Properties><Property name="font" type="java.awt.Font" editor="org.netbeans.modules.form.RADConnectionPropertyEditor"><Connection code="isp.operating.system.DesignConstants.FONT_SMALL" type="code"/></Property><Property name="foreground" type="java.awt.Color" editor="org.netbeans.modules.form.RADConnectionPropertyEditor"><Connection code="isp.operating.system.DesignConstants.TEXT_MUTED" type="code"/></Property><Property name="text" type="java.lang.String" value="Produktivitas teknisi pada bulan berjalan."/></Properties></Component></SubComponents></Container>
+          </SubComponents>
+        </Container>
+        <Container class="javax.swing.JPanel" name="pnlTechPerformanceItems"><Properties><Property name="opaque" type="boolean" value="false"/></Properties><Layout><DimensionLayout dim="0"><Group type="103" groupAlignment="0" attributes="0"><EmptySpace min="0" pref="0" max="32767" attributes="0"/></Group></DimensionLayout><DimensionLayout dim="1"><Group type="103" groupAlignment="0" attributes="0"><EmptySpace min="0" pref="0" max="32767" attributes="0"/></Group></DimensionLayout></Layout></Container>
+        <Container class="javax.swing.JPanel" name="pnlTechEmptyPanel"><Properties><Property name="opaque" type="boolean" value="false"/></Properties><Layout><DimensionLayout dim="0"><Group type="103" groupAlignment="0" attributes="0"><Component id="lblTechEmptyTitle" min="-2" max="-2" attributes="0"/><Component id="lblTechEmptySubtitle" min="-2" max="-2" attributes="0"/></Group></DimensionLayout><DimensionLayout dim="1"><Group type="103" groupAlignment="0" attributes="0"><Group type="102" attributes="0"><Component id="lblTechEmptyTitle" min="-2" max="-2" attributes="0"/><EmptySpace min="-2" pref="6" max="-2" attributes="0"/><Component id="lblTechEmptySubtitle" min="-2" max="-2" attributes="0"/></Group></Group></DimensionLayout></Layout><SubComponents><Component class="javax.swing.JLabel" name="lblTechEmptyTitle"><Properties><Property name="font" type="java.awt.Font" editor="org.netbeans.modules.form.RADConnectionPropertyEditor"><Connection code="isp.operating.system.DesignConstants.FONT_BODY" type="code"/></Property><Property name="foreground" type="java.awt.Color" editor="org.netbeans.modules.form.RADConnectionPropertyEditor"><Connection code="isp.operating.system.DesignConstants.TEXT_COLOR" type="code"/></Property><Property name="text" type="java.lang.String" value="Belum ada aktivitas teknisi"/></Properties></Component><Component class="javax.swing.JLabel" name="lblTechEmptySubtitle"><Properties><Property name="font" type="java.awt.Font" editor="org.netbeans.modules.form.RADConnectionPropertyEditor"><Connection code="isp.operating.system.DesignConstants.FONT_SMALL" type="code"/></Property><Property name="foreground" type="java.awt.Color" editor="org.netbeans.modules.form.RADConnectionPropertyEditor"><Connection code="isp.operating.system.DesignConstants.TEXT_MUTED" type="code"/></Property><Property name="text" type="java.lang.String" value="Belum ditemukan instalasi atau penanganan gangguan bulan ini."/></Properties></Component></SubComponents></Container>
+      </SubComponents>
+    </Container>
+    <Container class="isp.operating.system.RoundedPanel" name="cardActivity">
+      <Properties>
+        <Property name="background" type="java.awt.Color" editor="org.netbeans.modules.form.RADConnectionPropertyEditor">
+          <Connection code="isp.operating.system.DesignConstants.SURFACE_COLOR" type="code"/>
+        </Property>
+        <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
+          <Border info="org.netbeans.modules.form.compat2.border.EmptyBorderInfo">
+            <EmptyBorder bottom="18" left="20" right="20" top="18"/>
+          </Border>
+        </Property>
+      </Properties>
+      <AuxValues>
+        <AuxValue name="JavaCodeGenerator_CreateCodeCustom" type="java.lang.String" value="new isp.operating.system.RoundedPanel(12, isp.operating.system.DesignConstants.SURFACE_COLOR)"/>
+      </AuxValues>
+      <Layout>
+        <DimensionLayout dim="0">
+          <Group type="103" groupAlignment="0" attributes="0">
+              <Component id="lblActivityTitle" min="-2" max="-2" attributes="0"/>
+              <Component id="lblActivitySubtitle" min="-2" max="-2" attributes="0"/>
+              <Component id="spActivity" alignment="0" max="32767" attributes="0"/>
+          </Group>
+        </DimensionLayout>
+        <DimensionLayout dim="1">
+          <Group type="103" groupAlignment="0" attributes="0">
+              <Group type="102" alignment="0" attributes="0">
                   <Component id="lblActivityTitle" min="-2" max="-2" attributes="0"/>
+                  <EmptySpace min="-2" pref="4" max="-2" attributes="0"/>
+                  <Component id="lblActivitySubtitle" min="-2" max="-2" attributes="0"/>
                   <EmptySpace min="-2" pref="12" max="-2" attributes="0"/>
-                  <Component id="spActivity" pref="200" max="32767" attributes="0"/>
-                  <EmptySpace min="-2" pref="16" max="-2" attributes="0"/>
+                  <Component id="spActivity" pref="220" max="32767" attributes="0"/>
               </Group>
           </Group>
         </DimensionLayout>
@@ -313,6 +418,17 @@
               <Connection code="isp.operating.system.DesignConstants.TEXT_COLOR" type="code"/>
             </Property>
             <Property name="text" type="java.lang.String" value="Aktivitas Terbaru"/>
+          </Properties>
+        </Component>
+        <Component class="javax.swing.JLabel" name="lblActivitySubtitle">
+          <Properties>
+            <Property name="font" type="java.awt.Font" editor="org.netbeans.modules.form.RADConnectionPropertyEditor">
+              <Connection code="isp.operating.system.DesignConstants.FONT_SMALL" type="code"/>
+            </Property>
+            <Property name="foreground" type="java.awt.Color" editor="org.netbeans.modules.form.RADConnectionPropertyEditor">
+              <Connection code="isp.operating.system.DesignConstants.TEXT_MUTED" type="code"/>
+            </Property>
+            <Property name="text" type="java.lang.String" value="Instalasi dan gangguan terbaru dalam satu tampilan."/>
           </Properties>
         </Component>
         <Container class="javax.swing.JScrollPane" name="spActivity">

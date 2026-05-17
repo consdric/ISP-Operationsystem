@@ -1,11 +1,9 @@
 package isp.operating.system.paket_internet;
 
 import isp.operating.system.DesignConstants;
-import javax.swing.BorderFactory;
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
 import java.awt.Color;
-import java.awt.Dimension;
 import java.awt.Frame;
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -30,9 +28,6 @@ public class PaketInternetPanel extends javax.swing.JPanel {
         btnAdd.setFocusPainted(false);
         btnAdd.setOpaque(true);
         btnAdd.setContentAreaFilled(true);
-        btnAdd.setBorder(BorderFactory.createEmptyBorder(0, 16, 0, 16));
-        btnAdd.setMinimumSize(new Dimension(140, 40));
-        btnAdd.setPreferredSize(new Dimension(140, 40));
     }
 
     private void setupCardContainer() {
@@ -68,7 +63,6 @@ public class PaketInternetPanel extends javax.swing.JPanel {
     private PaketInternetCardPanel createPaketCard(PaketInternet paket, int index) {
         Color accentColor = DesignConstants.TIER_COLORS[index % DesignConstants.TIER_COLORS.length];
         PaketInternetCardPanel cardPanel = new PaketInternetCardPanel();
-        cardPanel.setPreferredSize(new Dimension(0, 300));
         cardPanel.showPaketData(paket, accentColor);
         cardPanel.setOnEdit(this::openForm);
         cardPanel.setOnDelete(this::deletePaket);
@@ -141,6 +135,9 @@ public class PaketInternetPanel extends javax.swing.JPanel {
         btnAdd.setFont(DesignConstants.FONT_BUTTON);
         btnAdd.setForeground(java.awt.Color.WHITE);
         btnAdd.setText("Tambah Paket");
+        btnAdd.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 16, 0, 16));
+        btnAdd.setMinimumSize(new java.awt.Dimension(140, 40));
+        btnAdd.setPreferredSize(new java.awt.Dimension(140, 40));
         btnAdd.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnAddActionPerformed(evt);
@@ -174,7 +171,8 @@ public class PaketInternetPanel extends javax.swing.JPanel {
         jScrollPane1.setHorizontalScrollBarPolicy(javax.swing.ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
 
         paketCardContainer.setOpaque(false);
-        paketCardContainer.setLayout(new java.awt.GridLayout(0, 3, 16, 16));
+        paketCardContainer.setBorder(javax.swing.BorderFactory.createEmptyBorder(4, 4, 4, 4));
+        paketCardContainer.setLayout(new java.awt.GridLayout(0, 3, 20, 20));
         jScrollPane1.setViewportView(paketCardContainer);
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
@@ -188,7 +186,7 @@ public class PaketInternetPanel extends javax.swing.JPanel {
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
                 .addComponent(headerPanel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGap(20, 20, 20)
                 .addComponent(jScrollPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 238, Short.MAX_VALUE))
         );
     }// </editor-fold>//GEN-END:initComponents

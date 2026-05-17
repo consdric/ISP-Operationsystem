@@ -18,26 +18,9 @@ public class LoginFrame extends javax.swing.JFrame {
      * Creates new form LoginFrame
      */
     public LoginFrame() {
-    initComponents();
-
-    // UI Styling
-    getContentPane().setBackground(java.awt.Color.WHITE);
-
-    txtUsername.setMargin(new java.awt.Insets(5, 5, 5, 5));
-    txtPassword.setMargin(new java.awt.Insets(5, 5, 5, 5));  
-    txtUsername.setFont(new java.awt.Font("Segoe UI", 0, 14));
-    txtPassword.setFont(new java.awt.Font("Segoe UI", 0, 14));
-
-    txtUsername.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(150, 150, 150), 1));
-    txtPassword.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(150, 150, 150), 1));
-
-    btnLogin.setBackground(new java.awt.Color(0, 123, 255));
-    btnLogin.setForeground(java.awt.Color.WHITE);
-    btnLogin.setFocusPainted(false);
-    btnLogin.setFont(new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 14));
-
-    setVisible(true);
-}
+        initComponents();
+        getContentPane().setBackground(java.awt.Color.WHITE);
+    }
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -74,7 +57,9 @@ public class LoginFrame extends javax.swing.JFrame {
 
         jLabel3.setIcon(new javax.swing.ImageIcon(getClass().getResource("/isp/operating/system/image/Login.png"))); // NOI18N
 
-        txtUsername.setBorder(javax.swing.BorderFactory.createBevelBorder(javax.swing.border.BevelBorder.RAISED));
+        txtUsername.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(150, 150, 150)));
+        txtUsername.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        txtUsername.setMargin(new java.awt.Insets(5, 5, 5, 5));
         txtUsername.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 txtUsernameActionPerformed(evt);
@@ -86,16 +71,20 @@ public class LoginFrame extends javax.swing.JFrame {
         jLabel1.setForeground(new java.awt.Color(102, 102, 102));
         jLabel1.setText("Hey, welcome back to your special place");
 
-        btnLogin.setBackground(new java.awt.Color(110, 52, 237));
+        btnLogin.setBackground(new java.awt.Color(0, 123, 255));
         btnLogin.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnLogin.setForeground(new java.awt.Color(255, 255, 255));
         btnLogin.setText("LOGIN");
+        btnLogin.setFocusPainted(false);
         btnLogin.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnLoginActionPerformed(evt);
             }
         });
 
+        txtPassword.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(150, 150, 150)));
+        txtPassword.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        txtPassword.setMargin(new java.awt.Insets(5, 5, 5, 5));
         txtPassword.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 txtPasswordActionPerformed(evt);
@@ -180,47 +169,28 @@ public class LoginFrame extends javax.swing.JFrame {
             return;
         }
 
-        try {
+        String sql = "SELECT * FROM users WHERE username=? AND password=?";
 
-            Connection conn = Koneksi.getConnection();
-
-            String sql = "SELECT * FROM users WHERE username=? AND password=?";
-
-            PreparedStatement pst = conn.prepareStatement(sql);
+        try (Connection conn = Koneksi.getConnection();
+             PreparedStatement pst = conn.prepareStatement(sql)) {
 
             pst.setString(1, username);
             pst.setString(2, password);
 
-            ResultSet rs = pst.executeQuery();
-
-            // CEK LOGIN
-            if (rs.next()) {
-
-                JOptionPane.showMessageDialog(this,
-                        "Login berhasil!");
-
-                // buka dashboard/main menu
-                new MainFrame().setVisible(true);
-
-                // tutup login
-                dispose();
-
-            } else {
-
-                JOptionPane.showMessageDialog(this,
-                        "Username atau password salah!");
-
-                txtPassword.setText("");
-                txtPassword.requestFocus();
+            try (ResultSet rs = pst.executeQuery()) {
+                if (rs.next()) {
+                    JOptionPane.showMessageDialog(this, "Login berhasil!");
+                    new MainFrame().setVisible(true);
+                    dispose();
+                } else {
+                    JOptionPane.showMessageDialog(this, "Username atau password salah!");
+                    txtPassword.setText("");
+                    txtPassword.requestFocus();
+                }
             }
 
-            rs.close();
-            pst.close();
-
         } catch (Exception e) {
-
-            JOptionPane.showMessageDialog(this,
-                    "Terjadi error : " + e.getMessage());
+            JOptionPane.showMessageDialog(this, "Terjadi error : " + e.getMessage());
         }
     }//GEN-LAST:event_btnLoginActionPerformed
 

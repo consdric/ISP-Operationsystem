@@ -2,7 +2,6 @@ package isp.operating.system.report_gangguan;
 
 import isp.operating.system.CalendarDatePicker;
 import isp.operating.system.DesignConstants;
-import isp.operating.system.Koneksi;
 import isp.operating.system.RoundedPanel;
 import isp.operating.system.report_common.ReportTableStyler;
 import isp.operating.system.util.ReportExporter;
@@ -11,14 +10,13 @@ import javax.swing.JPanel;
 import javax.swing.table.DefaultTableModel;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
+import java.util.List;
 
 public class ReportGangguanPanel extends JPanel {
     private CalendarDatePicker dpDari;
     private CalendarDatePicker dpSampai;
     private DefaultTableModel tableModel;
+    private final ReportGangguanRepository repository = new ReportGangguanRepository();
 
     public ReportGangguanPanel() {
         initComponents();
@@ -67,48 +65,30 @@ public class ReportGangguanPanel extends JPanel {
     private void loadData(String dari, String sampai) {
         tableModel.setRowCount(0);
 
-        String sql =
-            "SELECT dt.nama AS teknisi, COUNT(g.id) AS total_laporan, " +
-            "SUM(CASE WHEN g.status_gangguan = 'Selesai' THEN 1 ELSE 0 END) AS selesai, " +
-            "SUM(CASE WHEN g.status_gangguan != 'Selesai' THEN 1 ELSE 0 END) AS pending " +
-            "FROM data_teknisi dt " +
-            "LEFT JOIN gangguan g ON dt.id = g.id_teknisi " +
-            "WHERE g.tanggal_laporan BETWEEN STR_TO_DATE(?, '%d/%m/%Y') AND STR_TO_DATE(?, '%d/%m/%Y') " +
-            "GROUP BY dt.id, dt.nama";
+        try {
+            List<ReportGangguan> rows = repository.findInRange(dari, sampai);
 
-        try (Connection connection = Koneksi.getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql)) {
-            statement.setString(1, dari);
-            statement.setString(2, sampai);
+            int totalLaporan = 0;
+            int totalSelesai = 0;
+            int totalPending = 0;
 
-            try (ResultSet resultSet = statement.executeQuery()) {
-                int rowNumber = 1;
-                int totalLaporan = 0;
-                int totalSelesai = 0;
-                int totalPending = 0;
+            for (ReportGangguan row : rows) {
+                totalLaporan += row.getTotalLaporan();
+                totalSelesai += row.getSelesai();
+                totalPending += row.getPending();
 
-                while (resultSet.next()) {
-                    int jumlahLaporan = resultSet.getInt("total_laporan");
-                    int jumlahSelesai = resultSet.getInt("selesai");
-                    int jumlahPending = resultSet.getInt("pending");
-
-                    totalLaporan += jumlahLaporan;
-                    totalSelesai += jumlahSelesai;
-                    totalPending += jumlahPending;
-
-                    tableModel.addRow(new Object[]{
-                        rowNumber++,
-                        resultSet.getString("teknisi"),
-                        jumlahLaporan,
-                        jumlahSelesai,
-                        jumlahPending
-                    });
-                }
-
-                lblSummaryTotalLaporan.setText("Total Laporan: " + totalLaporan);
-                lblSummarySelesai.setText("Selesai: " + totalSelesai);
-                lblSummaryPending.setText("Pending: " + totalPending);
+                tableModel.addRow(new Object[]{
+                    row.getNo(),
+                    row.getNamaTeknisi(),
+                    row.getTotalLaporan(),
+                    row.getSelesai(),
+                    row.getPending()
+                });
             }
+
+            lblSummaryTotalLaporan.setText("Total Laporan: " + totalLaporan);
+            lblSummarySelesai.setText("Selesai: " + totalSelesai);
+            lblSummaryPending.setText("Pending: " + totalPending);
         } catch (Exception e) {
             e.printStackTrace();
         }
