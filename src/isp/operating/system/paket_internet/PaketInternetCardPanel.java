@@ -1,19 +1,17 @@
 package isp.operating.system.paket_internet;
 
 import isp.operating.system.DesignConstants;
-import isp.operating.system.RoundedPanel;
 
 import javax.swing.BorderFactory;
 import java.awt.Color;
 import java.util.function.Consumer;
 
-public class PaketInternetCardPanel extends RoundedPanel {
+public class PaketInternetCardPanel extends javax.swing.JPanel {
     private PaketInternet paket;
     private Consumer<PaketInternet> onEdit;
     private Consumer<PaketInternet> onDelete;
 
     public PaketInternetCardPanel() {
-        super(12, DesignConstants.SURFACE_COLOR);
         initComponents();
         setupCard();
     }
@@ -51,6 +49,7 @@ public class PaketInternetCardPanel extends RoundedPanel {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
+        cardPanel = new isp.operating.system.RoundedPanel(12, DesignConstants.SURFACE_COLOR);
         stripePanel = new javax.swing.JPanel();
         contentPanel = new javax.swing.JPanel();
         lblBadge = new javax.swing.JLabel();
@@ -61,7 +60,9 @@ public class PaketInternetCardPanel extends RoundedPanel {
         btnEdit = new javax.swing.JButton();
         btnDelete = new javax.swing.JButton();
 
-        setBackground(DesignConstants.SURFACE_COLOR);
+        setOpaque(false);
+
+        cardPanel.setBackground(DesignConstants.SURFACE_COLOR);
 
         stripePanel.setBackground(DesignConstants.PRIMARY_BLUE);
 
@@ -153,18 +154,29 @@ public class PaketInternetCardPanel extends RoundedPanel {
                     .addComponent(btnDelete, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE)))
         );
 
+        javax.swing.GroupLayout cardPanelLayout = new javax.swing.GroupLayout(cardPanel);
+        cardPanel.setLayout(cardPanelLayout);
+        cardPanelLayout.setHorizontalGroup(
+            cardPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(stripePanel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addComponent(contentPanel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+        );
+        cardPanelLayout.setVerticalGroup(
+            cardPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(cardPanelLayout.createSequentialGroup()
+                .addComponent(stripePanel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(contentPanel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+        );
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
         this.setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(stripePanel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-            .addComponent(contentPanel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addComponent(cardPanel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addComponent(stripePanel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addComponent(contentPanel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+            .addComponent(cardPanel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
         );
     }// </editor-fold>//GEN-END:initComponents
 
@@ -183,6 +195,7 @@ public class PaketInternetCardPanel extends RoundedPanel {
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnDelete;
     private javax.swing.JButton btnEdit;
+    private isp.operating.system.RoundedPanel cardPanel;
     private javax.swing.JPanel contentPanel;
     private javax.swing.JLabel lblBadge;
     private javax.swing.JLabel lblDeskripsi;
