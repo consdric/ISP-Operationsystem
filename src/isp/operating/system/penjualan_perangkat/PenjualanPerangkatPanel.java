@@ -144,10 +144,6 @@ public class PenjualanPerangkatPanel extends JPanel implements RefreshablePanel 
         }
     }
 
-    private void showDatabaseError(String message, SQLException e) {
-        DialogHelper.showDatabaseError(this, message, e);
-    }
-
     private PenjualanPerangkat getPenjualanByRow(int row) {
         int dataIndex = (currentPage - 1) * ROWS_PER_PAGE + row;
         if (dataIndex < 0 || dataIndex >= penjualanList.size()) {

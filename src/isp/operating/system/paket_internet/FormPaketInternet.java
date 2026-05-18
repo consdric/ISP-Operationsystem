@@ -58,7 +58,7 @@ public class FormPaketInternet extends JDialog {
         return true;
     }
 
-    private PaketInternet readForm() {
+    private PaketInternet readFormData() {
         PaketInternet paket = new PaketInternet();
         if (paketLama != null) {
             paket.setId(paketLama.getId());
@@ -72,7 +72,7 @@ public class FormPaketInternet extends JDialog {
     }
 
     private void saveToDatabase() {
-        PaketInternet paket = readForm();
+        PaketInternet paket = readFormData();
 
         if (!isInputValid()) {
             return;
@@ -115,8 +115,6 @@ public class FormPaketInternet extends JDialog {
         btnCancel = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
-
-        mainPanel.setBackground(new java.awt.Color(255, 255, 255));
 
         lblNama.setText("Nama Paket");
 

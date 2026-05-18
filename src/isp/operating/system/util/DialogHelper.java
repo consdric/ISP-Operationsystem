@@ -1,6 +1,5 @@
 package isp.operating.system.util;
 
-import javax.swing.JComponent;
 import javax.swing.JOptionPane;
 import java.awt.Component;
 import java.sql.SQLException;
@@ -52,7 +51,4 @@ public final class DialogHelper {
     /**
      * Short warning message.
      */
-    public static void showWarning(Component parent, String message) {
-        JOptionPane.showMessageDialog(parent, message, "Peringatan", JOptionPane.WARNING_MESSAGE);
-    }
 }

@@ -145,10 +145,6 @@ public class GangguanPanel extends JPanel implements RefreshablePanel {
         return DialogHelper.confirmDelete(this, "laporan gangguan dari", gangguan.getNamaPelanggan());
     }
 
-    private void showDatabaseError(String message, SQLException e) {
-        DialogHelper.showDatabaseError(this, message, e);
-    }
-
     private Gangguan getGangguanByRow(int row) {
         int dataIndex = (currentPage - 1) * ROWS_PER_PAGE + row;
         if (dataIndex < 0 || dataIndex >= gangguanList.size()) {

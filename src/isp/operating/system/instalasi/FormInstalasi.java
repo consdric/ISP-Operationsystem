@@ -1,16 +1,12 @@
 package isp.operating.system.instalasi;
 
 import isp.operating.system.CalendarDatePicker;
-import isp.operating.system.DesignConstants;
 import isp.operating.system.util.DialogHelper;
 import isp.operating.system.util.ModalStyleSupport;
 
 import javax.swing.DefaultComboBoxModel;
 import javax.swing.JDialog;
-import javax.swing.JLabel;
 import javax.swing.JOptionPane;
-import javax.swing.JTextField;
-import java.awt.Cursor;
 import java.awt.Frame;
 import java.sql.SQLException;
 import java.text.SimpleDateFormat;

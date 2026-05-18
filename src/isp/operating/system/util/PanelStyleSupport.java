@@ -1,7 +1,6 @@
 package isp.operating.system.util;
 
 import isp.operating.system.DesignConstants;
-import isp.operating.system.RoundedPanel;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
@@ -75,15 +74,6 @@ public final class PanelStyleSupport {
 
     // ---------- card / rounded panel ----------
 
-    /**
-     * Standard styling for the white rounded card that wraps the table.
-     * Call on the {@code RoundedPanel} after it's been constructed.
-     */
-    public static void styleCardPanel(RoundedPanel card) {
-        card.setBackground(DesignConstants.SURFACE_COLOR);
-        card.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
-    }
-
     // ---------- pagination ----------
 
     /** Page-info label: small muted text. */
@@ -97,18 +87,5 @@ public final class PanelStyleSupport {
         button.setBackground(DesignConstants.SURFACE_COLOR);
         button.setFont(DesignConstants.FONT_BODY);
         button.setForeground(DesignConstants.TEXT_COLOR);
-    }
-
-    /** Styling for the "Export Data" button used in report panels. */
-    public static void styleExportButton(JButton button) {
-        button.setBackground(DesignConstants.SUCCESS_COLOR);
-        button.setFont(DesignConstants.FONT_BUTTON);
-        button.setForeground(Color.WHITE);
-        button.setMinimumSize(new Dimension(120, 36));
-        button.setPreferredSize(new Dimension(120, 36));
-        button.setFocusPainted(false);
-        button.setOpaque(true);
-        button.setContentAreaFilled(true);
-        button.setBorder(BorderFactory.createEmptyBorder(0, 16, 0, 16));
     }
 }

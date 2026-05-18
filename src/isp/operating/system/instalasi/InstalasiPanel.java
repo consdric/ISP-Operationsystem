@@ -145,10 +145,6 @@ public class InstalasiPanel extends JPanel implements RefreshablePanel {
         return DialogHelper.confirmDelete(this, "instalasi untuk", instalasi.getNamaPelanggan());
     }
 
-    private void showDatabaseError(String message, SQLException e) {
-        DialogHelper.showDatabaseError(this, message, e);
-    }
-
     private Instalasi getInstalasiByRow(int row) {
         int dataIndex = (currentPage - 1) * ROWS_PER_PAGE + row;
         if (dataIndex < 0 || dataIndex >= instalasiList.size()) {

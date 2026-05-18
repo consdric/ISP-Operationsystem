@@ -93,7 +93,6 @@ public class LoginFrame extends javax.swing.JFrame {
         rootPanel.setBorder(javax.swing.BorderFactory.createEmptyBorder(20, 24, 20, 24));
 
         brandPanel.setBackground(new java.awt.Color(248, 250, 252));
-        brandPanel.setBorder(null);
 
         lblBrandImage.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         lblBrandImage.setIcon(new javax.swing.ImageIcon(getClass().getResource("/isp/operating/system/login/LoginFull.png"))); // NOI18N
@@ -110,7 +109,7 @@ public class LoginFrame extends javax.swing.JFrame {
         );
 
         formPanel.setBackground(new java.awt.Color(255, 255, 255));
-        formPanel.setBorder(javax.swing.BorderFactory.createCompoundBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(226, 232, 240)), javax.swing.BorderFactory.createEmptyBorder(28, 28, 28, 28)));
+        formPanel.setBorder(javax.swing.BorderFactory.createCompoundBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)), javax.swing.BorderFactory.createEmptyBorder(28, 28, 28, 28)));
 
         lblTitle.setFont(new java.awt.Font("Segoe UI", 1, 26)); // NOI18N
         lblTitle.setForeground(new java.awt.Color(15, 23, 42));
@@ -125,7 +124,7 @@ public class LoginFrame extends javax.swing.JFrame {
         lblUsername.setText("Username");
 
         txtUsername.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
-        txtUsername.setBorder(javax.swing.BorderFactory.createCompoundBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(203, 213, 225)), javax.swing.BorderFactory.createEmptyBorder(8, 12, 8, 12)));
+        txtUsername.setBorder(javax.swing.BorderFactory.createCompoundBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)), javax.swing.BorderFactory.createEmptyBorder(8, 12, 8, 12)));
         txtUsername.setMinimumSize(new java.awt.Dimension(280, 42));
         txtUsername.setPreferredSize(new java.awt.Dimension(280, 42));
         txtUsername.addActionListener(new java.awt.event.ActionListener() {
@@ -139,7 +138,7 @@ public class LoginFrame extends javax.swing.JFrame {
         lblPassword.setText("Password");
 
         txtPassword.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
-        txtPassword.setBorder(javax.swing.BorderFactory.createCompoundBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(203, 213, 225)), javax.swing.BorderFactory.createEmptyBorder(8, 12, 8, 12)));
+        txtPassword.setBorder(javax.swing.BorderFactory.createCompoundBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)), javax.swing.BorderFactory.createEmptyBorder(8, 12, 8, 12)));
         txtPassword.setMinimumSize(new java.awt.Dimension(280, 42));
         txtPassword.setPreferredSize(new java.awt.Dimension(280, 42));
         txtPassword.addActionListener(new java.awt.event.ActionListener() {
@@ -148,7 +147,7 @@ public class LoginFrame extends javax.swing.JFrame {
             }
         });
 
-        btnLogin.setBackground(new java.awt.Color(0, 75, 140));
+        btnLogin.setBackground(new java.awt.Color(30, 64, 175));
         btnLogin.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         btnLogin.setForeground(new java.awt.Color(255, 255, 255));
         btnLogin.setText("Masuk");
@@ -206,7 +205,7 @@ public class LoginFrame extends javax.swing.JFrame {
             rootPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(rootPanelLayout.createSequentialGroup()
                 .addComponent(brandPanel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addGap(32, 32, 32)
+                .addGap(20, 20, 20)
                 .addComponent(formPanel, javax.swing.GroupLayout.PREFERRED_SIZE, 340, javax.swing.GroupLayout.PREFERRED_SIZE))
         );
         rootPanelLayout.setVerticalGroup(

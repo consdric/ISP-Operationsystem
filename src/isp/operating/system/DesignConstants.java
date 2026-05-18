@@ -9,7 +9,6 @@ public final class DesignConstants {
     public static final Color TEXT_COLOR = new Color(26, 27, 34);
     public static final Color TEXT_MUTED = new Color(107, 114, 128);
     public static final Color SIDEBAR_TEXT_COLOR = Color.WHITE;
-    public static final Color HOVER_COLOR = new Color(40, 80, 200);
     public static final Color ACTIVE_COLOR = new Color(50, 90, 210);
     public static final Color DANGER_COLOR = new Color(220, 38, 38);
     public static final Color SUCCESS_COLOR = new Color(22, 163, 74);

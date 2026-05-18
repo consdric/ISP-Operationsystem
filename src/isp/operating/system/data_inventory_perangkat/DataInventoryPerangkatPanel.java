@@ -145,10 +145,6 @@ public class DataInventoryPerangkatPanel extends JPanel implements RefreshablePa
         return DialogHelper.confirmDelete(this, "perangkat", perangkat.getNama());
     }
 
-    private void showDatabaseError(String message, SQLException e) {
-        DialogHelper.showDatabaseError(this, message, e);
-    }
-
     private InventoryPerangkat getPerangkatByRow(int row) {
         int dataIndex = (currentPage - 1) * ROWS_PER_PAGE + row;
         if (dataIndex < 0 || dataIndex >= perangkatList.size()) {

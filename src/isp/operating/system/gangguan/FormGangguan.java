@@ -1,17 +1,11 @@
 package isp.operating.system.gangguan;
 
-import isp.operating.system.CalendarDatePicker;
-import isp.operating.system.DesignConstants;
 import isp.operating.system.util.DialogHelper;
 import isp.operating.system.util.ModalStyleSupport;
 
 import javax.swing.DefaultComboBoxModel;
 import javax.swing.JDialog;
-import javax.swing.JLabel;
 import javax.swing.JOptionPane;
-import javax.swing.JTextField;
-import java.awt.BorderLayout;
-import java.awt.Cursor;
 import java.awt.Frame;
 import java.sql.SQLException;
 import java.text.SimpleDateFormat;
@@ -24,7 +18,6 @@ public class FormGangguan extends JDialog {
     private final Gangguan existing;
     private final Runnable onSave;
 
-    private CalendarDatePicker datePicker;
     private List<GangguanRepository.ComboItem> pelangganOptions = Collections.emptyList();
     private List<GangguanRepository.ComboItem> teknisiOptions = Collections.emptyList();
 
@@ -45,7 +38,6 @@ public class FormGangguan extends JDialog {
         ModalStyleSupport.styleComboBoxes(fPelanggan, fTeknisi, fStatus);
         ModalStyleSupport.styleTextField(fKeterangan);
         setupButtons();
-        setupDatePicker();
         loadOptions();
         fillForm();
 
@@ -54,19 +46,6 @@ public class FormGangguan extends JDialog {
 
     private void setupButtons() {
         ModalStyleSupport.styleButtonRow(btnCancel, btnSave);
-    }
-
-    private void setupDatePicker() {
-        Date selectedDate = null;
-        if (existing != null && existing.getTanggalLaporan() != null && !existing.getTanggalLaporan().isEmpty()) {
-            try {
-                selectedDate = new SimpleDateFormat("dd/MM/yyyy").parse(existing.getTanggalLaporan());
-            } catch (Exception ignored) {
-            }
-        }
-        datePicker = new CalendarDatePicker(selectedDate);
-        pTanggal.setOpaque(false);
-        pTanggal.add(datePicker, BorderLayout.CENTER);
     }
 
     private void loadOptions() {
@@ -99,6 +78,14 @@ public class FormGangguan extends JDialog {
         selectComboItem(fTeknisi, existing.getIdTeknisi());
         fKeterangan.setText(existing.getKeterangan());
         fStatus.setSelectedItem(existing.getStatusGangguan());
+
+        if (existing.getTanggalLaporan() != null && !existing.getTanggalLaporan().isEmpty()) {
+            try {
+                Date date = new SimpleDateFormat("dd/MM/yyyy").parse(existing.getTanggalLaporan());
+                dpTanggal.setDate(date);
+            } catch (Exception ignored) {
+            }
+        }
     }
 
     private void selectComboItem(javax.swing.JComboBox<GangguanRepository.ComboItem> comboBox, int selectedId) {
@@ -129,7 +116,7 @@ public class FormGangguan extends JDialog {
             gangguan.setNamaTeknisi(teknisi.getLabel());
         }
 
-        gangguan.setTanggalLaporan(datePicker.getText().trim());
+        gangguan.setTanggalLaporan(dpTanggal.getText().trim());
         gangguan.setKeterangan(fKeterangan.getText().trim());
         gangguan.setStatusGangguan((String) fStatus.getSelectedItem());
         return gangguan;
@@ -148,7 +135,7 @@ public class FormGangguan extends JDialog {
         }
         if (gangguan.getTanggalLaporan().isEmpty()) {
             showWarning("Tanggal laporan tidak boleh kosong.");
-            datePicker.requestFocus();
+            dpTanggal.requestFocus();
             return false;
         }
         if (gangguan.getKeterangan().isEmpty()) {
@@ -204,7 +191,7 @@ public class FormGangguan extends JDialog {
         lTeknisi = new javax.swing.JLabel();
         fTeknisi = new javax.swing.JComboBox<>();
         lTanggal = new javax.swing.JLabel();
-        pTanggal = new javax.swing.JPanel();
+        dpTanggal = new isp.operating.system.CalendarDatePicker();
         lKeterangan = new javax.swing.JLabel();
         fKeterangan = new javax.swing.JTextField();
         lStatus = new javax.swing.JLabel();
@@ -219,8 +206,6 @@ public class FormGangguan extends JDialog {
         lTeknisi.setText("Teknisi");
 
         lTanggal.setText("Tanggal Laporan");
-
-        pTanggal.setLayout(new java.awt.BorderLayout());
 
         lKeterangan.setText("Keterangan");
 
@@ -251,7 +236,7 @@ public class FormGangguan extends JDialog {
             .addComponent(lTeknisi, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
             .addComponent(fTeknisi, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
             .addComponent(lTanggal, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-            .addComponent(pTanggal, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addComponent(dpTanggal, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
             .addComponent(lKeterangan, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
             .addComponent(fKeterangan)
             .addComponent(lStatus, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
@@ -275,7 +260,7 @@ public class FormGangguan extends JDialog {
                 .addGap(12, 12, 12)
                 .addComponent(lTanggal)
                 .addGap(4, 4, 4)
-                .addComponent(pTanggal, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(dpTanggal, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(12, 12, 12)
                 .addComponent(lKeterangan)
                 .addGap(4, 4, 4)
@@ -315,6 +300,7 @@ public class FormGangguan extends JDialog {
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnCancel;
     private javax.swing.JButton btnSave;
+    private isp.operating.system.CalendarDatePicker dpTanggal;
     private javax.swing.JComboBox<GangguanRepository.ComboItem> fPelanggan;
     private javax.swing.JTextField fKeterangan;
     private javax.swing.JComboBox<String> fStatus;
@@ -325,6 +311,5 @@ public class FormGangguan extends JDialog {
     private javax.swing.JLabel lTanggal;
     private javax.swing.JLabel lTeknisi;
     private javax.swing.JPanel mainPanel;
-    private javax.swing.JPanel pTanggal;
     // End of variables declaration//GEN-END:variables
 }

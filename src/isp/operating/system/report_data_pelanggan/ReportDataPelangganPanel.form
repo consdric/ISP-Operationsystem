@@ -219,7 +219,6 @@
                       <EmptySpace min="-2" pref="8" max="-2" attributes="0"/>
                       <Component id="lblSummaryTotal" min="-2" max="-2" attributes="0"/>
                       <EmptySpace max="32767" attributes="0"/>
-                      <EmptySpace max="32767" attributes="0"/>
                       <Component id="lblPageInfo" min="-2" max="-2" attributes="0"/>
                       <EmptySpace max="32767" attributes="0"/>
                       <Component id="btnPrev" min="-2" max="-2" attributes="0"/>

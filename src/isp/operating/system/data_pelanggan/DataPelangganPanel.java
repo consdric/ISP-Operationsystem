@@ -159,10 +159,6 @@ public class DataPelangganPanel extends JPanel implements RefreshablePanel {
         return DialogHelper.confirmDelete(this, "pelanggan", pelanggan.getNama());
     }
 
-    private void showDatabaseError(String message, SQLException e) {
-        DialogHelper.showDatabaseError(this, message, e);
-    }
-
     private Pelanggan getPelangganByRow(int row) {
         int dataIndex = (currentPage - 1) * ROWS_PER_PAGE + row;
         if (dataIndex < 0 || dataIndex >= pelangganList.size()) {

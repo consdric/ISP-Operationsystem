@@ -144,10 +144,6 @@ public class DataTeknisiPanel extends JPanel implements RefreshablePanel {
         return DialogHelper.confirmDelete(this, "teknisi", teknisi.getNama());
     }
 
-    private void showDatabaseError(String message, SQLException e) {
-        DialogHelper.showDatabaseError(this, message, e);
-    }
-
     private Teknisi getTeknisiByRow(int row) {
         int dataIndex = (currentPage - 1) * ROWS_PER_PAGE + row;
         if (dataIndex < 0 || dataIndex >= teknisiList.size()) {

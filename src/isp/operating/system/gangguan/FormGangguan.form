@@ -43,7 +43,7 @@
               <Component id="lTeknisi" alignment="0" max="32767" attributes="0"/>
               <Component id="fTeknisi" alignment="0" max="32767" attributes="0"/>
               <Component id="lTanggal" alignment="0" max="32767" attributes="0"/>
-              <Component id="pTanggal" alignment="0" max="32767" attributes="0"/>
+              <Component id="dpTanggal" alignment="0" max="32767" attributes="0"/>
               <Component id="lKeterangan" alignment="0" max="32767" attributes="0"/>
               <Component id="fKeterangan" alignment="0" max="32767" attributes="0"/>
               <Component id="lStatus" alignment="0" max="32767" attributes="0"/>
@@ -69,7 +69,7 @@
                   <EmptySpace min="-2" pref="12" max="-2" attributes="0"/>
                   <Component id="lTanggal" min="-2" max="-2" attributes="0"/>
                   <EmptySpace min="-2" pref="4" max="-2" attributes="0"/>
-                  <Component id="pTanggal" min="-2" pref="36" max="-2" attributes="0"/>
+                  <Component id="dpTanggal" min="-2" pref="36" max="-2" attributes="0"/>
                   <EmptySpace min="-2" pref="12" max="-2" attributes="0"/>
                   <Component id="lKeterangan" min="-2" max="-2" attributes="0"/>
                   <EmptySpace min="-2" pref="4" max="-2" attributes="0"/>
@@ -107,9 +107,8 @@
             <Property name="text" type="java.lang.String" value="Tanggal Laporan"/>
           </Properties>
         </Component>
-        <Container class="javax.swing.JPanel" name="pTanggal">
-          <Layout class="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout"/>
-        </Container>
+        <Component class="isp.operating.system.CalendarDatePicker" name="dpTanggal">
+        </Component>
         <Component class="javax.swing.JLabel" name="lKeterangan">
           <Properties>
             <Property name="text" type="java.lang.String" value="Keterangan"/>
