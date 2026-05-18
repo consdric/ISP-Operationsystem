@@ -13,7 +13,4 @@ public class Koneksi {
         return DriverManager.getConnection(URL, USER, PASS);
     }
 
-    public static void closeConnection() {
-        // No longer needed for shared connection
-    }
 }

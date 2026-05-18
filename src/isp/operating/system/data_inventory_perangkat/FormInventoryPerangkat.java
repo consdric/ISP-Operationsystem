@@ -1,9 +1,10 @@
 package isp.operating.system.data_inventory_perangkat;
 
 import isp.operating.system.DesignConstants;
+import isp.operating.system.util.DialogHelper;
+import isp.operating.system.util.ModalStyleSupport;
 
 import javax.swing.*;
-import javax.swing.border.EmptyBorder;
 import java.awt.*;
 import java.sql.SQLException;
 
@@ -22,46 +23,20 @@ public class FormInventoryPerangkat extends JDialog {
     }
 
     private void setupForm() {
-        getContentPane().setBackground(DesignConstants.SURFACE_COLOR);
-        setupLabels();
-        setupFields();
+        ModalStyleSupport.styleDialog(this);
+        ModalStyleSupport.styleDialogContent(mainPanel);
+
+        ModalStyleSupport.styleLabels(lblNama, lblJenis, lblMerk, lblStok, lblHarga);
+        ModalStyleSupport.styleTextFields(fNama, fMerk, fStok, fHarga);
         setupButtons();
         fillForm();
-        fJenis.setFont(DesignConstants.FONT_BODY);
-        fJenis.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        setLocationRelativeTo(getOwner());
-        setVisible(true);
-    }
+        ModalStyleSupport.styleComboBox(fJenis);
 
-    private void setupLabels() {
-        JLabel[] labels = {lblNama, lblJenis, lblMerk, lblStok, lblHarga};
-        for (JLabel label : labels) {
-            label.setFont(DesignConstants.FONT_LABEL);
-            label.setForeground(DesignConstants.TEXT_MUTED);
-        }
-    }
-
-    private void setupFields() {
-        JTextField[] fields = {fNama, fMerk, fStok, fHarga};
-        for (JTextField field : fields) {
-            field.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(DesignConstants.INPUT_BORDER),
-                new EmptyBorder(8, 8, 8, 8)
-            ));
-        }
+        ModalStyleSupport.finishSetup(this);
     }
 
     private void setupButtons() {
-        btnCancel.setFont(DesignConstants.FONT_BUTTON);
-        btnCancel.setBorder(new EmptyBorder(8, 16, 8, 16));
-        btnCancel.setFocusPainted(false);
-
-        btnSave.setFont(DesignConstants.FONT_BUTTON);
-        btnSave.setForeground(Color.WHITE);
-        btnSave.setBackground(DesignConstants.PRIMARY_BLUE);
-        btnSave.setBorder(new EmptyBorder(8, 16, 8, 16));
-        btnSave.setFocusPainted(false);
-        btnSave.setOpaque(true);
+        ModalStyleSupport.styleButtonRow(btnCancel, btnSave);
     }
 
     private void fillForm() {
@@ -133,12 +108,7 @@ public class FormInventoryPerangkat extends JDialog {
     }
 
     private void showDatabaseError(String message, SQLException e) {
-        JOptionPane.showMessageDialog(
-            this,
-            message + ":\n" + e.getMessage(),
-            "Kesalahan Database",
-            JOptionPane.ERROR_MESSAGE
-        );
+        DialogHelper.showDatabaseError(this, message, e);
     }
 
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
@@ -204,10 +174,10 @@ public class FormInventoryPerangkat extends JDialog {
             .addComponent(lblHarga)
             .addComponent(fHarga)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, mainPanelLayout.createSequentialGroup()
-                .addContainerGap(188, Short.MAX_VALUE)
-                .addComponent(btnCancel)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(btnSave))
+                .addGap(0, 0, Short.MAX_VALUE)
+                .addComponent(btnCancel, javax.swing.GroupLayout.PREFERRED_SIZE, 120, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(btnSave, javax.swing.GroupLayout.PREFERRED_SIZE, 120, javax.swing.GroupLayout.PREFERRED_SIZE))
         );
         mainPanelLayout.setVerticalGroup(
             mainPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)

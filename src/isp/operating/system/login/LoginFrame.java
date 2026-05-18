@@ -92,7 +92,7 @@ public class LoginFrame extends javax.swing.JFrame {
         rootPanel.setBackground(new java.awt.Color(248, 250, 252));
         rootPanel.setBorder(javax.swing.BorderFactory.createEmptyBorder(20, 24, 20, 24));
 
-        brandPanel.setBackground(new java.awt.Color(0, 75, 140));
+        brandPanel.setBackground(new java.awt.Color(248, 250, 252));
         brandPanel.setBorder(null);
 
         lblBrandImage.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);

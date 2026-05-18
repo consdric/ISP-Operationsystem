@@ -3,14 +3,15 @@ package isp.operating.system.penjualan_perangkat;
 import isp.operating.system.DesignConstants;
 import isp.operating.system.RefreshablePanel;
 
-import javax.swing.BorderFactory;
 import javax.swing.JDialog;
-import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
 import javax.swing.table.DefaultTableModel;
-import java.awt.Color;
 import java.awt.Frame;
+
+import isp.operating.system.util.DialogHelper;
+import isp.operating.system.util.PaginationHelper;
+import isp.operating.system.util.PanelStyleSupport;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
@@ -41,17 +42,8 @@ public class PenjualanPerangkatPanel extends JPanel implements RefreshablePanel 
     }
 
     private void setupHeader() {
-        txtSearch.setText("");
-        txtSearch.setToolTipText("Cari penjualan");
-        txtSearch.setBorder(BorderFactory.createCompoundBorder(
-            BorderFactory.createLineBorder(new Color(209, 213, 219)),
-            BorderFactory.createEmptyBorder(0, 12, 0, 12)
-        ));
-
-        btnTambah.setFocusPainted(false);
-        btnTambah.setBorder(BorderFactory.createEmptyBorder(0, 16, 0, 16));
-        btnTambah.setOpaque(true);
-        btnTambah.setContentAreaFilled(true);
+        PanelStyleSupport.styleSearchField(txtSearch, "Cari penjualan");
+        PanelStyleSupport.styleAddButton(btnTambah);
     }
 
     private void setupTable() {
@@ -72,7 +64,7 @@ public class PenjualanPerangkatPanel extends JPanel implements RefreshablePanel 
             currentPage = 1;
             updateTable();
         } catch (SQLException e) {
-            showDatabaseError("Gagal memuat data penjualan", e);
+            DialogHelper.showDatabaseError(this, "Gagal memuat data penjualan", e);
         }
     }
 
@@ -87,8 +79,8 @@ public class PenjualanPerangkatPanel extends JPanel implements RefreshablePanel 
     private void updateTable() {
         tableModel.setRowCount(0);
 
-        int startIndex = (currentPage - 1) * ROWS_PER_PAGE;
-        int endIndex = Math.min(startIndex + ROWS_PER_PAGE, penjualanList.size());
+        int startIndex = PaginationHelper.startIndex(currentPage, ROWS_PER_PAGE);
+        int endIndex = PaginationHelper.endIndex(currentPage, ROWS_PER_PAGE, penjualanList.size());
 
         for (int i = startIndex; i < endIndex; i++) {
             addTableRow(i);
@@ -110,23 +102,20 @@ public class PenjualanPerangkatPanel extends JPanel implements RefreshablePanel 
     }
 
     private void updatePageInfo(int startIndex, int endIndex) {
-        int firstRow = penjualanList.isEmpty() ? 0 : startIndex + 1;
-        lblPageInfo.setText("Menampilkan " + firstRow + "-" + endIndex
-            + " dari " + penjualanList.size() + " data | Halaman "
-            + currentPage + " / " + getTotalPages());
+        lblPageInfo.setText(PaginationHelper.pageInfoText(
+            startIndex, endIndex, penjualanList.size(), currentPage, getTotalPages()));
     }
 
     private int getTotalPages() {
-        return Math.max(1, (int) Math.ceil((double) penjualanList.size() / ROWS_PER_PAGE));
+        return PaginationHelper.totalPages(penjualanList.size(), ROWS_PER_PAGE);
     }
 
     private void updatePaginationButtons() {
-        btnPrev.setEnabled(currentPage > 1);
-        btnNext.setEnabled(currentPage < getTotalPages());
+        PaginationHelper.updateButtons(btnPrev, btnNext, currentPage, getTotalPages());
     }
 
     private void goToPage(int page) {
-        currentPage = Math.max(1, Math.min(page, getTotalPages()));
+        currentPage = PaginationHelper.clampPage(page, getTotalPages());
         updateTable();
     }
 
@@ -138,15 +127,12 @@ public class PenjualanPerangkatPanel extends JPanel implements RefreshablePanel 
         );
     }
 
+    private boolean confirmDelete(PenjualanPerangkat penjualan) {
+        return DialogHelper.confirmDelete(this, "penjualan untuk pelanggan", penjualan.getNamaPelanggan());
+    }
+
     private void deletePenjualan(PenjualanPerangkat penjualan) {
-        int confirm = JOptionPane.showConfirmDialog(
-            this,
-            "Apakah Anda yakin ingin menghapus penjualan untuk pelanggan \"" + penjualan.getNamaPelanggan() + "\"?\nTindakan ini tidak dapat dibatalkan.",
-            "Konfirmasi Hapus",
-            JOptionPane.YES_NO_OPTION,
-            JOptionPane.WARNING_MESSAGE
-        );
-        if (confirm != JOptionPane.YES_OPTION) {
+        if (!confirmDelete(penjualan)) {
             return;
         }
 
@@ -154,17 +140,12 @@ public class PenjualanPerangkatPanel extends JPanel implements RefreshablePanel 
             penjualanRepository.delete(penjualan.getId());
             refreshData();
         } catch (SQLException e) {
-            showDatabaseError("Gagal menghapus penjualan", e);
+            DialogHelper.showDatabaseError(this, "Gagal menghapus penjualan", e);
         }
     }
 
     private void showDatabaseError(String message, SQLException e) {
-        JOptionPane.showMessageDialog(
-            this,
-            message + ":\n" + e.getMessage(),
-            "Kesalahan Database",
-            JOptionPane.ERROR_MESSAGE
-        );
+        DialogHelper.showDatabaseError(this, message, e);
     }
 
     private PenjualanPerangkat getPenjualanByRow(int row) {

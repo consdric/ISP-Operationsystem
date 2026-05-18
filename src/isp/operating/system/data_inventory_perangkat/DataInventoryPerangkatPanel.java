@@ -3,13 +3,14 @@ package isp.operating.system.data_inventory_perangkat;
 import isp.operating.system.DesignConstants;
 import isp.operating.system.RefreshablePanel;
 
-import javax.swing.BorderFactory;
-import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
 import javax.swing.table.DefaultTableModel;
-import java.awt.Color;
 import java.awt.Frame;
+
+import isp.operating.system.util.DialogHelper;
+import isp.operating.system.util.PaginationHelper;
+import isp.operating.system.util.PanelStyleSupport;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
@@ -40,17 +41,8 @@ public class DataInventoryPerangkatPanel extends JPanel implements RefreshablePa
     }
 
     private void setupHeader() {
-        txtSearch.setText("");
-        txtSearch.setToolTipText("Cari perangkat");
-        txtSearch.setBorder(BorderFactory.createCompoundBorder(
-            BorderFactory.createLineBorder(new Color(209, 213, 219)),
-            BorderFactory.createEmptyBorder(0, 12, 0, 12)
-        ));
-
-        btnAdd.setFocusPainted(false);
-        btnAdd.setBorder(BorderFactory.createEmptyBorder(0, 16, 0, 16));
-        btnAdd.setOpaque(true);
-        btnAdd.setContentAreaFilled(true);
+        PanelStyleSupport.styleSearchField(txtSearch, "Cari perangkat");
+        PanelStyleSupport.styleAddButton(btnAdd);
     }
 
     private void setupTable() {
@@ -71,7 +63,7 @@ public class DataInventoryPerangkatPanel extends JPanel implements RefreshablePa
             currentPage = 1;
             updateTable();
         } catch (SQLException e) {
-            showDatabaseError("Gagal memuat data inventory", e);
+            DialogHelper.showDatabaseError(this, "Gagal memuat data inventory", e);
         }
     }
 
@@ -86,8 +78,8 @@ public class DataInventoryPerangkatPanel extends JPanel implements RefreshablePa
     private void updateTable() {
         tableModel.setRowCount(0);
 
-        int startIndex = (currentPage - 1) * ROWS_PER_PAGE;
-        int endIndex = Math.min(startIndex + ROWS_PER_PAGE, perangkatList.size());
+        int startIndex = PaginationHelper.startIndex(currentPage, ROWS_PER_PAGE);
+        int endIndex = PaginationHelper.endIndex(currentPage, ROWS_PER_PAGE, perangkatList.size());
 
         for (int i = startIndex; i < endIndex; i++) {
             addTableRow(i);
@@ -111,23 +103,20 @@ public class DataInventoryPerangkatPanel extends JPanel implements RefreshablePa
     }
 
     private void updatePageInfo(int startIndex, int endIndex) {
-        int firstRow = perangkatList.isEmpty() ? 0 : startIndex + 1;
-        lblPageInfo.setText("Menampilkan " + firstRow + "-" + endIndex
-            + " dari " + perangkatList.size() + " data  |  Halaman "
-            + currentPage + " / " + getTotalPages());
+        lblPageInfo.setText(PaginationHelper.pageInfoText(
+            startIndex, endIndex, perangkatList.size(), currentPage, getTotalPages()));
     }
 
     private int getTotalPages() {
-        return Math.max(1, (int) Math.ceil((double) perangkatList.size() / ROWS_PER_PAGE));
+        return PaginationHelper.totalPages(perangkatList.size(), ROWS_PER_PAGE);
     }
 
     private void updatePaginationButtons() {
-        btnPrev.setEnabled(currentPage > 1);
-        btnNext.setEnabled(currentPage < getTotalPages());
+        PaginationHelper.updateButtons(btnPrev, btnNext, currentPage, getTotalPages());
     }
 
     private void goToPage(int page) {
-        currentPage = Math.max(1, Math.min(page, getTotalPages()));
+        currentPage = PaginationHelper.clampPage(page, getTotalPages());
         updateTable();
     }
 
@@ -148,28 +137,16 @@ public class DataInventoryPerangkatPanel extends JPanel implements RefreshablePa
             perangkatRepository.softDelete(perangkat.getId());
             refreshData();
         } catch (SQLException e) {
-            showDatabaseError("Gagal menghapus perangkat", e);
+            DialogHelper.showDatabaseError(this, "Gagal menghapus perangkat", e);
         }
     }
 
     private boolean confirmDelete(InventoryPerangkat perangkat) {
-        int confirm = JOptionPane.showConfirmDialog(
-            this,
-            "Apakah Anda yakin ingin menghapus perangkat \"" + perangkat.getNama() + "\"?\nTindakan ini tidak dapat dibatalkan.",
-            "Konfirmasi Hapus",
-            JOptionPane.YES_NO_OPTION,
-            JOptionPane.WARNING_MESSAGE
-        );
-        return confirm == JOptionPane.YES_OPTION;
+        return DialogHelper.confirmDelete(this, "perangkat", perangkat.getNama());
     }
 
     private void showDatabaseError(String message, SQLException e) {
-        JOptionPane.showMessageDialog(
-            this,
-            message + ":\n" + e.getMessage(),
-            "Kesalahan Database",
-            JOptionPane.ERROR_MESSAGE
-        );
+        DialogHelper.showDatabaseError(this, message, e);
     }
 
     private InventoryPerangkat getPerangkatByRow(int row) {

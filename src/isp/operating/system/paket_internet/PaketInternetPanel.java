@@ -2,7 +2,7 @@ package isp.operating.system.paket_internet;
 
 import isp.operating.system.DesignConstants;
 import isp.operating.system.RefreshablePanel;
-import javax.swing.JOptionPane;
+import isp.operating.system.util.DialogHelper;
 import javax.swing.SwingUtilities;
 import java.awt.Color;
 import java.awt.Frame;
@@ -84,15 +84,7 @@ public class PaketInternetPanel extends javax.swing.JPanel implements Refreshabl
     }
 
     private void deletePaket(PaketInternet paket) {
-        int confirm = JOptionPane.showConfirmDialog(
-            this,
-            "Apakah Anda yakin ingin menghapus paket \"" + paket.getNama() + "\"?\nTindakan ini tidak dapat dibatalkan.",
-            "Konfirmasi Hapus",
-            JOptionPane.YES_NO_OPTION,
-            JOptionPane.WARNING_MESSAGE
-        );
-
-        if (confirm != JOptionPane.YES_OPTION) {
+        if (!DialogHelper.confirmDelete(this, "paket", paket.getNama())) {
             return;
         }
 
@@ -100,17 +92,12 @@ public class PaketInternetPanel extends javax.swing.JPanel implements Refreshabl
             paketRepository.softDelete(paket.getId());
             refreshData();
         } catch (SQLException e) {
-            showDatabaseError("Gagal menghapus paket", e);
+            DialogHelper.showDatabaseError(this, "Gagal menghapus paket", e);
         }
     }
 
     private void showDatabaseError(String message, SQLException e) {
-        JOptionPane.showMessageDialog(
-            this,
-            message + ":\n" + e.getMessage(),
-            "Kesalahan Database",
-            JOptionPane.ERROR_MESSAGE
-        );
+        DialogHelper.showDatabaseError(this, message, e);
     }
 
     @SuppressWarnings("unchecked")

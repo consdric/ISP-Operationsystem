@@ -2,15 +2,14 @@ package isp.operating.system.instalasi;
 
 import isp.operating.system.CalendarDatePicker;
 import isp.operating.system.DesignConstants;
+import isp.operating.system.util.DialogHelper;
+import isp.operating.system.util.ModalStyleSupport;
 
-import javax.swing.BorderFactory;
 import javax.swing.DefaultComboBoxModel;
 import javax.swing.JDialog;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JTextField;
-import javax.swing.border.EmptyBorder;
-import java.awt.Color;
 import java.awt.Cursor;
 import java.awt.Frame;
 import java.sql.SQLException;
@@ -37,53 +36,21 @@ public class FormInstalasi extends JDialog {
     }
 
     private void setupForm() {
-        mainPanel.setBackground(DesignConstants.SURFACE_COLOR);
-        setupLabels();
-        setupFields();
+        ModalStyleSupport.styleDialog(this);
+        ModalStyleSupport.styleDialogContent(mainPanel);
+
+        ModalStyleSupport.styleLabels(lblPelanggan, lblPaket, lblTeknisi, lblTanggal, lblBiaya, lblKeterangan);
+        ModalStyleSupport.styleComboBoxes(fPelanggan, fPaket, fTeknisi);
+        ModalStyleSupport.styleTextFields(fBiaya, fKeterangan);
         setupButtons();
         loadOptions();
         fillForm();
-        setLocationRelativeTo(getOwner());
-        setVisible(true);
-    }
 
-    private void setupLabels() {
-        JLabel[] labels = {lblPelanggan, lblPaket, lblTeknisi, lblTanggal, lblBiaya, lblKeterangan};
-        for (JLabel label : labels) {
-            label.setFont(DesignConstants.FONT_LABEL);
-            label.setForeground(DesignConstants.TEXT_MUTED);
-        }
-    }
-
-    private void setupFields() {
-        fPelanggan.setFont(DesignConstants.FONT_BODY);
-        fPaket.setFont(DesignConstants.FONT_BODY);
-        fTeknisi.setFont(DesignConstants.FONT_BODY);
-        fPelanggan.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        fPaket.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        fTeknisi.setCursor(new Cursor(Cursor.HAND_CURSOR));
-
-        JTextField[] fields = {fBiaya, fKeterangan};
-        for (JTextField field : fields) {
-            field.setFont(DesignConstants.FONT_BODY);
-            field.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(DesignConstants.INPUT_BORDER),
-                new EmptyBorder(8, 8, 8, 8)
-            ));
-        }
+        ModalStyleSupport.finishSetup(this);
     }
 
     private void setupButtons() {
-        btnCancel.setFont(DesignConstants.FONT_BUTTON);
-        btnCancel.setBorder(new EmptyBorder(8, 16, 8, 16));
-        btnCancel.setFocusPainted(false);
-
-        btnSave.setFont(DesignConstants.FONT_BUTTON);
-        btnSave.setForeground(Color.WHITE);
-        btnSave.setBackground(DesignConstants.PRIMARY_BLUE);
-        btnSave.setBorder(new EmptyBorder(8, 16, 8, 16));
-        btnSave.setFocusPainted(false);
-        btnSave.setOpaque(true);
+        ModalStyleSupport.styleButtonRow(btnCancel, btnSave);
     }
 
     private void loadOptions() {
@@ -232,12 +199,7 @@ public class FormInstalasi extends JDialog {
     }
 
     private void showDatabaseError(String message, SQLException e) {
-        JOptionPane.showMessageDialog(
-            this,
-            message + ":\n" + e.getMessage(),
-            "Kesalahan Database",
-            JOptionPane.ERROR_MESSAGE
-        );
+        DialogHelper.showDatabaseError(this, message, e);
     }
 
     private String cleanBiaya(String biaya) {
@@ -304,35 +266,27 @@ public class FormInstalasi extends JDialog {
         mainPanel.setLayout(mainPanelLayout);
         mainPanelLayout.setHorizontalGroup(
             mainPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(mainPanelLayout.createSequentialGroup()
-                .addGap(24, 24, 24)
-                .addGroup(mainPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(mainPanelLayout.createSequentialGroup()
-                        .addGroup(mainPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(lblPelanggan)
-                            .addComponent(fPelanggan, javax.swing.GroupLayout.PREFERRED_SIZE, 352, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(lblPaket)
-                            .addComponent(fPaket, javax.swing.GroupLayout.PREFERRED_SIZE, 352, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(lblTeknisi)
-                            .addComponent(fTeknisi, javax.swing.GroupLayout.PREFERRED_SIZE, 352, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(lblTanggal)
-                            .addComponent(dpTanggal, javax.swing.GroupLayout.PREFERRED_SIZE, 352, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(lblBiaya)
-                            .addComponent(fBiaya, javax.swing.GroupLayout.PREFERRED_SIZE, 352, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(lblKeterangan)
-                            .addComponent(fKeterangan, javax.swing.GroupLayout.PREFERRED_SIZE, 352, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addGap(24, 24, 24))
-                    .addGroup(mainPanelLayout.createSequentialGroup()
-                        .addGap(0, 0, Short.MAX_VALUE)
-                        .addComponent(btnCancel)
-                        .addGap(8, 8, 8)
-                        .addComponent(btnSave)
-                        .addGap(24, 24, 24))))
+            .addComponent(lblPelanggan)
+            .addComponent(fPelanggan, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addComponent(lblPaket)
+            .addComponent(fPaket, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addComponent(lblTeknisi)
+            .addComponent(fTeknisi, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addComponent(lblTanggal)
+            .addComponent(dpTanggal, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addComponent(lblBiaya)
+            .addComponent(fBiaya)
+            .addComponent(lblKeterangan)
+            .addComponent(fKeterangan)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, mainPanelLayout.createSequentialGroup()
+                .addGap(0, 0, Short.MAX_VALUE)
+                .addComponent(btnCancel, javax.swing.GroupLayout.PREFERRED_SIZE, 120, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(btnSave, javax.swing.GroupLayout.PREFERRED_SIZE, 120, javax.swing.GroupLayout.PREFERRED_SIZE))
         );
         mainPanelLayout.setVerticalGroup(
             mainPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(mainPanelLayout.createSequentialGroup()
-                .addGap(24, 24, 24)
                 .addComponent(lblPelanggan)
                 .addGap(4, 4, 4)
                 .addComponent(fPelanggan, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -358,9 +312,8 @@ public class FormInstalasi extends JDialog {
                 .addComponent(fKeterangan, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(24, 24, 24)
                 .addGroup(mainPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(btnSave, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btnCancel, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(24, 24, 24))
+                    .addComponent(btnCancel, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnSave, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)))
         );
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());

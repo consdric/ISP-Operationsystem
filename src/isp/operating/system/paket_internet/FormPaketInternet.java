@@ -1,14 +1,10 @@
 package isp.operating.system.paket_internet;
 
-import isp.operating.system.DesignConstants;
+import isp.operating.system.util.DialogHelper;
+import isp.operating.system.util.ModalStyleSupport;
 
-import javax.swing.BorderFactory;
 import javax.swing.JDialog;
-import javax.swing.JLabel;
 import javax.swing.JOptionPane;
-import javax.swing.JTextField;
-import javax.swing.border.EmptyBorder;
-import java.awt.Color;
 import java.awt.Frame;
 import java.sql.SQLException;
 
@@ -27,47 +23,19 @@ public class FormPaketInternet extends JDialog {
     }
 
     private void setupForm() {
-        setupDialog();
-        setupLabels();
-        setupFields();
+        ModalStyleSupport.styleDialog(this);
+        ModalStyleSupport.styleDialogContent(mainPanel);
+
+        ModalStyleSupport.styleLabels(lblNama, lblKecepatan, lblHarga, lblDeskripsi);
+        ModalStyleSupport.styleTextFields(fNama, fKecepatan, fHarga, fDeskripsi);
         setupButtons();
         fillForm();
 
-        pack();
-        setLocationRelativeTo(getOwner());
-        setVisible(true);
-    }
-
-    private void setupDialog() {
-        mainPanel.setBackground(DesignConstants.SURFACE_COLOR);
-        mainPanel.setBorder(new EmptyBorder(0, 0, 0, 0));
-    }
-
-    private void setupLabels() {
-        styleLabel(lblNama);
-        styleLabel(lblKecepatan);
-        styleLabel(lblHarga);
-        styleLabel(lblDeskripsi);
-    }
-
-    private void setupFields() {
-        styleField(fNama);
-        styleField(fKecepatan);
-        styleField(fHarga);
-        styleField(fDeskripsi);
+        ModalStyleSupport.finishSetup(this);
     }
 
     private void setupButtons() {
-        btnCancel.setFont(DesignConstants.FONT_BUTTON);
-        btnCancel.setBorder(new EmptyBorder(8, 16, 8, 16));
-        btnCancel.setFocusPainted(false);
-
-        btnSave.setFont(DesignConstants.FONT_BUTTON);
-        btnSave.setForeground(Color.WHITE);
-        btnSave.setBackground(DesignConstants.PRIMARY_BLUE);
-        btnSave.setBorder(new EmptyBorder(8, 16, 8, 16));
-        btnSave.setFocusPainted(false);
-        btnSave.setOpaque(true);
+        ModalStyleSupport.styleButtonRow(btnCancel, btnSave);
     }
 
     private void fillForm() {
@@ -79,19 +47,6 @@ public class FormPaketInternet extends JDialog {
         fKecepatan.setText(paketLama.getKecepatan());
         fHarga.setText(paketLama.getHarga());
         fDeskripsi.setText(paketLama.getDeskripsi());
-    }
-
-    private void styleLabel(JLabel label) {
-        label.setFont(DesignConstants.FONT_LABEL);
-        label.setForeground(DesignConstants.TEXT_MUTED);
-    }
-
-    private void styleField(JTextField field) {
-        field.setFont(DesignConstants.FONT_BODY);
-        field.setBorder(BorderFactory.createCompoundBorder(
-            BorderFactory.createLineBorder(DesignConstants.INPUT_BORDER),
-            new EmptyBorder(8, 8, 8, 8)
-        ));
     }
 
     private boolean isInputValid() {
@@ -126,12 +81,7 @@ public class FormPaketInternet extends JDialog {
         try {
             savePaket(paket);
         } catch (SQLException e) {
-            JOptionPane.showMessageDialog(
-                this,
-                "Gagal menyimpan data paket.\n" + e.getMessage(),
-                "Kesalahan Database",
-                JOptionPane.ERROR_MESSAGE
-            );
+            DialogHelper.showDatabaseError(this, "Gagal menyimpan data paket", e);
             return;
         }
 
@@ -194,31 +144,23 @@ public class FormPaketInternet extends JDialog {
         mainPanel.setLayout(mainPanelLayout);
         mainPanelLayout.setHorizontalGroup(
             mainPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(mainPanelLayout.createSequentialGroup()
-                .addGap(24, 24, 24)
-                .addGroup(mainPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(mainPanelLayout.createSequentialGroup()
-                        .addGroup(mainPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(lblNama)
-                            .addComponent(fNama, javax.swing.GroupLayout.PREFERRED_SIZE, 352, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(lblKecepatan)
-                            .addComponent(fKecepatan, javax.swing.GroupLayout.PREFERRED_SIZE, 352, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(lblHarga)
-                            .addComponent(fHarga, javax.swing.GroupLayout.PREFERRED_SIZE, 352, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(lblDeskripsi)
-                            .addComponent(fDeskripsi, javax.swing.GroupLayout.PREFERRED_SIZE, 352, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addGap(24, 24, 24))
-                    .addGroup(mainPanelLayout.createSequentialGroup()
-                        .addGap(0, 0, Short.MAX_VALUE)
-                        .addComponent(btnCancel)
-                        .addGap(8, 8, 8)
-                        .addComponent(btnSave)
-                        .addGap(24, 24, 24))))
+            .addComponent(lblNama)
+            .addComponent(fNama)
+            .addComponent(lblKecepatan)
+            .addComponent(fKecepatan)
+            .addComponent(lblHarga)
+            .addComponent(fHarga)
+            .addComponent(lblDeskripsi)
+            .addComponent(fDeskripsi)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, mainPanelLayout.createSequentialGroup()
+                .addGap(0, 0, Short.MAX_VALUE)
+                .addComponent(btnCancel, javax.swing.GroupLayout.PREFERRED_SIZE, 120, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(btnSave, javax.swing.GroupLayout.PREFERRED_SIZE, 120, javax.swing.GroupLayout.PREFERRED_SIZE))
         );
         mainPanelLayout.setVerticalGroup(
             mainPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(mainPanelLayout.createSequentialGroup()
-                .addGap(24, 24, 24)
                 .addComponent(lblNama)
                 .addGap(4, 4, 4)
                 .addComponent(fNama, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -237,8 +179,7 @@ public class FormPaketInternet extends JDialog {
                 .addGap(24, 24, 24)
                 .addGroup(mainPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(btnSave, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btnCancel, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(24, 24, 24))
+                    .addComponent(btnCancel, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)))
         );
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());

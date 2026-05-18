@@ -1,7 +1,6 @@
 package isp.operating.system;
 
 import java.awt.*;
-import java.awt.Font;
 
 public final class DesignConstants {
     public static final Color PRIMARY_BLUE = new Color(30, 64, 175);

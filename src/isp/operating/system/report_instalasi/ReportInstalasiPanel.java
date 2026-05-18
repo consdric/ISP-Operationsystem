@@ -6,18 +6,24 @@ import isp.operating.system.RefreshablePanel;
 import isp.operating.system.RoundedPanel;
 import isp.operating.system.util.ReportTableStyler;
 import isp.operating.system.util.ReportExporter;
+import isp.operating.system.util.PaginationHelper;
 
 import javax.swing.JPanel;
 import javax.swing.table.DefaultTableModel;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
+import java.util.ArrayList;
 import java.util.List;
 
 public class ReportInstalasiPanel extends JPanel implements RefreshablePanel {
+    private static final int ROWS_PER_PAGE = 15;
+
     private CalendarDatePicker dpDari;
     private CalendarDatePicker dpSampai;
     private DefaultTableModel tableModel;
     private final ReportInstalasiRepository repository = new ReportInstalasiRepository();
+    private final List<ReportInstalasi> instalasiList = new ArrayList<>();
+    private int currentPage = 1;
 
     public ReportInstalasiPanel() {
         initComponents();
@@ -67,31 +73,64 @@ public class ReportInstalasiPanel extends JPanel implements RefreshablePanel {
     }
 
     private void loadData(String dari, String sampai) {
-        tableModel.setRowCount(0);
+        instalasiList.clear();
 
         try {
-            List<ReportInstalasi> rows = repository.findInRange(dari, sampai);
+            instalasiList.addAll(repository.findInRange(dari, sampai));
+            currentPage = 1;
 
             int totalInstalasi = 0;
             long totalPendapatan = 0;
-
-            for (ReportInstalasi row : rows) {
+            for (ReportInstalasi row : instalasiList) {
                 totalInstalasi += row.getJumlahInstalasi();
                 totalPendapatan += row.getTotalPendapatan();
-
-                tableModel.addRow(new Object[]{
-                    row.getNo(),
-                    row.getNamaPaket(),
-                    row.getJumlahInstalasi(),
-                    String.format("Rp %,d", row.getTotalPendapatan())
-                });
             }
 
             lblTotalInstalasi.setText("Total Instalasi: " + totalInstalasi);
             lblTotalPendapatan.setText("Total Pendapatan: Rp " + String.format("%,d", totalPendapatan));
+
+            updateTable();
         } catch (Exception e) {
             e.printStackTrace();
         }
+    }
+
+    private void updateTable() {
+        tableModel.setRowCount(0);
+
+        int startIndex = PaginationHelper.startIndex(currentPage, ROWS_PER_PAGE);
+        int endIndex = PaginationHelper.endIndex(currentPage, ROWS_PER_PAGE, instalasiList.size());
+
+        for (int i = startIndex; i < endIndex; i++) {
+            ReportInstalasi row = instalasiList.get(i);
+            tableModel.addRow(new Object[]{
+                row.getNo(),
+                row.getNamaPaket(),
+                row.getJumlahInstalasi(),
+                String.format("Rp %,d", row.getTotalPendapatan())
+            });
+        }
+
+        updatePageInfo(startIndex, endIndex);
+        updatePaginationButtons();
+    }
+
+    private void updatePageInfo(int startIndex, int endIndex) {
+        lblPageInfo.setText(PaginationHelper.pageInfoText(
+            startIndex, endIndex, instalasiList.size(), currentPage, getTotalPages()));
+    }
+
+    private int getTotalPages() {
+        return PaginationHelper.totalPages(instalasiList.size(), ROWS_PER_PAGE);
+    }
+
+    private void updatePaginationButtons() {
+        PaginationHelper.updateButtons(btnPrev, btnNext, currentPage, getTotalPages());
+    }
+
+    private void goToPage(int page) {
+        currentPage = PaginationHelper.clampPage(page, getTotalPages());
+        updateTable();
     }
 
     @SuppressWarnings("unchecked")
@@ -113,6 +152,9 @@ public class ReportInstalasiPanel extends JPanel implements RefreshablePanel {
         paginationPanel = new javax.swing.JPanel();
         lblTotalInstalasi = new javax.swing.JLabel();
         lblTotalPendapatan = new javax.swing.JLabel();
+        lblPageInfo = new javax.swing.JLabel();
+        btnPrev = new javax.swing.JButton();
+        btnNext = new javax.swing.JButton();
 
         setBackground(isp.operating.system.DesignConstants.BACKGROUND_COLOR);
         setBorder(new javax.swing.border.EmptyBorder(24, 32, 24, 32));
@@ -201,6 +243,30 @@ public class ReportInstalasiPanel extends JPanel implements RefreshablePanel {
         lblTotalPendapatan.setForeground(isp.operating.system.DesignConstants.TEXT_MUTED);
         lblTotalPendapatan.setText("Total Pendapatan: Rp 0");
 
+        lblPageInfo.setFont(isp.operating.system.DesignConstants.FONT_SMALL);
+        lblPageInfo.setForeground(isp.operating.system.DesignConstants.TEXT_MUTED);
+        lblPageInfo.setText("Page Info");
+
+        btnPrev.setBackground(isp.operating.system.DesignConstants.SURFACE_COLOR);
+        btnPrev.setFont(isp.operating.system.DesignConstants.FONT_BODY);
+        btnPrev.setForeground(isp.operating.system.DesignConstants.TEXT_COLOR);
+        btnPrev.setText("\u25C0");
+        btnPrev.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnPrevActionPerformed(evt);
+            }
+        });
+
+        btnNext.setBackground(isp.operating.system.DesignConstants.SURFACE_COLOR);
+        btnNext.setFont(isp.operating.system.DesignConstants.FONT_BODY);
+        btnNext.setForeground(isp.operating.system.DesignConstants.TEXT_COLOR);
+        btnNext.setText("\u25B6");
+        btnNext.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnNextActionPerformed(evt);
+            }
+        });
+
         javax.swing.GroupLayout paginationPanelLayout = new javax.swing.GroupLayout(paginationPanel);
         paginationPanel.setLayout(paginationPanelLayout);
         paginationPanelLayout.setHorizontalGroup(
@@ -210,7 +276,13 @@ public class ReportInstalasiPanel extends JPanel implements RefreshablePanel {
                 .addComponent(lblTotalInstalasi)
                 .addGap(24, 24, 24)
                 .addComponent(lblTotalPendapatan)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(lblPageInfo)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(btnPrev)
+                .addGap(4, 4, 4)
+                .addComponent(btnNext)
+                .addContainerGap())
         );
         paginationPanelLayout.setVerticalGroup(
             paginationPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -218,7 +290,10 @@ public class ReportInstalasiPanel extends JPanel implements RefreshablePanel {
                 .addGap(12, 12, 12)
                 .addGroup(paginationPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(lblTotalInstalasi)
-                    .addComponent(lblTotalPendapatan))
+                    .addComponent(lblTotalPendapatan)
+                    .addComponent(lblPageInfo)
+                    .addComponent(btnPrev)
+                    .addComponent(btnNext))
                 .addGap(4, 4, 4))
         );
 
@@ -287,12 +362,23 @@ public class ReportInstalasiPanel extends JPanel implements RefreshablePanel {
         loadData(dpDari.getText(), dpSampai.getText());
     }//GEN-LAST:event_btnTampilkanActionPerformed
 
+    private void btnPrevActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnPrevActionPerformed
+        goToPage(currentPage - 1);
+    }//GEN-LAST:event_btnPrevActionPerformed
+
+    private void btnNextActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnNextActionPerformed
+        goToPage(currentPage + 1);
+    }//GEN-LAST:event_btnNextActionPerformed
+
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnExport;
+    private javax.swing.JButton btnNext;
+    private javax.swing.JButton btnPrev;
     private javax.swing.JButton btnTampilkan;
     private RoundedPanel cardPanel;
     private javax.swing.JPanel headerPanel;
     private javax.swing.JLabel lblDari;
+    private javax.swing.JLabel lblPageInfo;
     private javax.swing.JLabel lblSampai;
     private javax.swing.JLabel lblSubtitle;
     private javax.swing.JLabel lblTitle;

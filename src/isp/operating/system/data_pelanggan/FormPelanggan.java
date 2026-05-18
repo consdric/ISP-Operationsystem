@@ -1,9 +1,10 @@
 package isp.operating.system.data_pelanggan;
 
 import isp.operating.system.DesignConstants;
+import isp.operating.system.util.DialogHelper;
+import isp.operating.system.util.ModalStyleSupport;
 
 import javax.swing.*;
-import javax.swing.border.EmptyBorder;
 import java.awt.*;
 import java.sql.SQLException;
 
@@ -22,32 +23,24 @@ public class FormPelanggan extends javax.swing.JDialog {
     }
 
     private void setupForm() {
-        getContentPane().setBackground(DesignConstants.SURFACE_COLOR);
+        ModalStyleSupport.styleDialog(this);
+        ModalStyleSupport.styleDialogContent(mainPanel);
+
         setupStatusOptions();
-        setupInputFields();
-        fillForm();
+        ModalStyleSupport.styleLabels(lblTitleNama, lblTitleEmail, lblTitleTelepon, lblTitleStatus, lblTitleAlamat);
+        ModalStyleSupport.styleTextFields(txtNama, txtEmail, txtTelepon, txtAlamat);
         setupButtons();
-        setLocationRelativeTo(getOwner());
-        setVisible(true);
+        fillForm();
+
+        ModalStyleSupport.finishSetup(this);
     }
 
     private void setupStatusOptions() {
         cmbStatus.setModel(new DefaultComboBoxModel<>(new String[]{"Aktif", "Nonaktif"}));
     }
 
-    private void setupInputFields() {
-        JTextField[] fields = {txtNama, txtEmail, txtTelepon, txtAlamat};
-        for (JTextField field : fields) {
-            field.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(DesignConstants.INPUT_BORDER),
-                new EmptyBorder(8, 8, 8, 8)
-            ));
-        }
-    }
-
     private void setupButtons() {
-        btnSave.setBackground(DesignConstants.PRIMARY_BLUE);
-        btnSave.setForeground(Color.WHITE);
+        ModalStyleSupport.styleButtonRow(btnCancel, btnSave);
     }
 
     private void fillForm() {
@@ -114,18 +107,14 @@ public class FormPelanggan extends javax.swing.JDialog {
     }
 
     private void showDatabaseError(String message, SQLException e) {
-        JOptionPane.showMessageDialog(
-            this,
-            message + ":\n" + e.getMessage(),
-            "Kesalahan Database",
-            JOptionPane.ERROR_MESSAGE
-        );
+        DialogHelper.showDatabaseError(this, message, e);
     }
 
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
+        mainPanel = new javax.swing.JPanel();
         lblTitleNama = new javax.swing.JLabel();
         txtNama = new javax.swing.JTextField();
         lblTitleEmail = new javax.swing.JLabel();
@@ -141,21 +130,14 @@ public class FormPelanggan extends javax.swing.JDialog {
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
 
-        lblTitleNama.setFont(new java.awt.Font("SansSerif", 1, 12)); // NOI18N
         lblTitleNama.setText("Nama Lengkap");
 
-        lblTitleEmail.setFont(new java.awt.Font("SansSerif", 1, 12)); // NOI18N
         lblTitleEmail.setText("Email");
 
-        lblTitleTelepon.setFont(new java.awt.Font("SansSerif", 1, 12)); // NOI18N
         lblTitleTelepon.setText("Nomor Telepon");
 
-        lblTitleStatus.setFont(new java.awt.Font("SansSerif", 1, 12)); // NOI18N
         lblTitleStatus.setText("Status Berlangganan");
 
-        cmbStatus.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "", "", "", "" }));
-
-        lblTitleAlamat.setFont(new java.awt.Font("SansSerif", 1, 12)); // NOI18N
         lblTitleAlamat.setText("Alamat Pemasangan");
 
         btnSave.setText("Simpan");
@@ -172,61 +154,63 @@ public class FormPelanggan extends javax.swing.JDialog {
             }
         });
 
+        javax.swing.GroupLayout mainPanelLayout = new javax.swing.GroupLayout(mainPanel);
+        mainPanel.setLayout(mainPanelLayout);
+        mainPanelLayout.setHorizontalGroup(
+            mainPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(lblTitleNama)
+            .addComponent(txtNama)
+            .addComponent(lblTitleEmail)
+            .addComponent(txtEmail)
+            .addComponent(lblTitleTelepon)
+            .addComponent(txtTelepon)
+            .addComponent(lblTitleStatus)
+            .addComponent(cmbStatus, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addComponent(lblTitleAlamat)
+            .addComponent(txtAlamat)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, mainPanelLayout.createSequentialGroup()
+                .addGap(0, 0, Short.MAX_VALUE)
+                .addComponent(btnCancel, javax.swing.GroupLayout.PREFERRED_SIZE, 120, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(btnSave, javax.swing.GroupLayout.PREFERRED_SIZE, 120, javax.swing.GroupLayout.PREFERRED_SIZE))
+        );
+        mainPanelLayout.setVerticalGroup(
+            mainPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(mainPanelLayout.createSequentialGroup()
+                .addComponent(lblTitleNama)
+                .addGap(4, 4, 4)
+                .addComponent(txtNama, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(12, 12, 12)
+                .addComponent(lblTitleEmail)
+                .addGap(4, 4, 4)
+                .addComponent(txtEmail, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(12, 12, 12)
+                .addComponent(lblTitleTelepon)
+                .addGap(4, 4, 4)
+                .addComponent(txtTelepon, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(12, 12, 12)
+                .addComponent(lblTitleStatus)
+                .addGap(4, 4, 4)
+                .addComponent(cmbStatus, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(12, 12, 12)
+                .addComponent(lblTitleAlamat)
+                .addGap(4, 4, 4)
+                .addComponent(txtAlamat, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(24, 24, 24)
+                .addGroup(mainPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(btnCancel, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnSave, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)))
+        );
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addGap(24, 24, 24)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                        .addGap(0, 0, Short.MAX_VALUE)
-                        .addComponent(btnCancel, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(58, 58, 58)
-                        .addComponent(btnSave, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addComponent(txtAlamat)
-                    .addComponent(cmbStatus, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(txtTelepon)
-                    .addComponent(txtEmail)
-                    .addComponent(txtNama)
-                    .addGroup(layout.createSequentialGroup()
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(lblTitleAlamat)
-                            .addComponent(lblTitleStatus)
-                            .addComponent(lblTitleTelepon)
-                            .addComponent(lblTitleEmail)
-                            .addComponent(lblTitleNama))
-                        .addGap(0, 222, Short.MAX_VALUE)))
-                .addGap(24, 24, 24))
+            .addComponent(mainPanel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addGap(24, 24, 24)
-                .addComponent(lblTitleNama)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(txtNama, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(12, 12, 12)
-                .addComponent(lblTitleEmail)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(txtEmail, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(12, 12, 12)
-                .addComponent(lblTitleTelepon)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(txtTelepon, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(12, 12, 12)
-                .addComponent(lblTitleStatus)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(cmbStatus, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(12, 12, 12)
-                .addComponent(lblTitleAlamat)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(txtAlamat, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(18, 18, 18)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(btnSave, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btnCancel, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addContainerGap(24, Short.MAX_VALUE))
+            .addComponent(mainPanel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
         );
 
         pack();
@@ -249,6 +233,7 @@ public class FormPelanggan extends javax.swing.JDialog {
     private javax.swing.JLabel lblTitleNama;
     private javax.swing.JLabel lblTitleStatus;
     private javax.swing.JLabel lblTitleTelepon;
+    private javax.swing.JPanel mainPanel;
     private javax.swing.JTextField txtAlamat;
     private javax.swing.JTextField txtEmail;
     private javax.swing.JTextField txtNama;

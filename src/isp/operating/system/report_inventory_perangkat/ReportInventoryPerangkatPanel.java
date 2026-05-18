@@ -5,15 +5,21 @@ import isp.operating.system.RefreshablePanel;
 import isp.operating.system.RoundedPanel;
 import isp.operating.system.util.ReportTableStyler;
 import isp.operating.system.util.ReportExporter;
+import isp.operating.system.util.PaginationHelper;
 
 import javax.swing.JPanel;
 import javax.swing.table.DefaultTableModel;
 import java.awt.Dimension;
+import java.util.ArrayList;
 import java.util.List;
 
 public class ReportInventoryPerangkatPanel extends JPanel implements RefreshablePanel {
+    private static final int ROWS_PER_PAGE = 15;
+
     private DefaultTableModel tableModel;
     private final ReportInventoryRepository repository = new ReportInventoryRepository();
+    private final List<ReportInventory> inventoryList = new ArrayList<>();
+    private int currentPage = 1;
 
     public ReportInventoryPerangkatPanel() {
         initComponents();
@@ -58,30 +64,63 @@ public class ReportInventoryPerangkatPanel extends JPanel implements Refreshable
     }
 
     private void loadData() {
-        tableModel.setRowCount(0);
+        inventoryList.clear();
 
         try {
-            List<ReportInventory> rows = repository.findAll();
+            inventoryList.addAll(repository.findAll());
+            currentPage = 1;
+
             long totalNilaiAset = 0;
-
-            for (ReportInventory row : rows) {
+            for (ReportInventory row : inventoryList) {
                 totalNilaiAset += row.getEstimasiNilaiAset();
-
-                tableModel.addRow(new Object[]{
-                    row.getNo(),
-                    row.getNamaBarang(),
-                    row.getJenis(),
-                    row.getMerk(),
-                    row.getSisaStok(),
-                    row.getTotalTerjual(),
-                    String.format("Rp %,d", row.getEstimasiNilaiAset())
-                });
             }
 
             lblTotalNilaiAset.setText("Total Nilai Aset: Rp " + String.format("%,d", totalNilaiAset));
+            updateTable();
         } catch (Exception e) {
             e.printStackTrace();
         }
+    }
+
+    private void updateTable() {
+        tableModel.setRowCount(0);
+
+        int startIndex = PaginationHelper.startIndex(currentPage, ROWS_PER_PAGE);
+        int endIndex = PaginationHelper.endIndex(currentPage, ROWS_PER_PAGE, inventoryList.size());
+
+        for (int i = startIndex; i < endIndex; i++) {
+            ReportInventory row = inventoryList.get(i);
+            tableModel.addRow(new Object[]{
+                row.getNo(),
+                row.getNamaBarang(),
+                row.getJenis(),
+                row.getMerk(),
+                row.getSisaStok(),
+                row.getTotalTerjual(),
+                String.format("Rp %,d", row.getEstimasiNilaiAset())
+            });
+        }
+
+        updatePageInfo(startIndex, endIndex);
+        updatePaginationButtons();
+    }
+
+    private void updatePageInfo(int startIndex, int endIndex) {
+        lblPageInfo.setText(PaginationHelper.pageInfoText(
+            startIndex, endIndex, inventoryList.size(), currentPage, getTotalPages()));
+    }
+
+    private int getTotalPages() {
+        return PaginationHelper.totalPages(inventoryList.size(), ROWS_PER_PAGE);
+    }
+
+    private void updatePaginationButtons() {
+        PaginationHelper.updateButtons(btnPrev, btnNext, currentPage, getTotalPages());
+    }
+
+    private void goToPage(int page) {
+        currentPage = PaginationHelper.clampPage(page, getTotalPages());
+        updateTable();
     }
 
     @SuppressWarnings("unchecked")
@@ -97,6 +136,9 @@ public class ReportInventoryPerangkatPanel extends JPanel implements Refreshable
         table = new javax.swing.JTable();
         paginationPanel = new javax.swing.JPanel();
         lblTotalNilaiAset = new javax.swing.JLabel();
+        lblPageInfo = new javax.swing.JLabel();
+        btnPrev = new javax.swing.JButton();
+        btnNext = new javax.swing.JButton();
 
         setBackground(isp.operating.system.DesignConstants.BACKGROUND_COLOR);
         setBorder(new javax.swing.border.EmptyBorder(24, 32, 24, 32));
@@ -162,6 +204,30 @@ public class ReportInventoryPerangkatPanel extends JPanel implements Refreshable
         lblTotalNilaiAset.setForeground(isp.operating.system.DesignConstants.TEXT_MUTED);
         lblTotalNilaiAset.setText("Total Nilai Aset: Rp 0");
 
+        lblPageInfo.setFont(isp.operating.system.DesignConstants.FONT_SMALL);
+        lblPageInfo.setForeground(isp.operating.system.DesignConstants.TEXT_MUTED);
+        lblPageInfo.setText("Page Info");
+
+        btnPrev.setBackground(isp.operating.system.DesignConstants.SURFACE_COLOR);
+        btnPrev.setFont(isp.operating.system.DesignConstants.FONT_BODY);
+        btnPrev.setForeground(isp.operating.system.DesignConstants.TEXT_COLOR);
+        btnPrev.setText("\u25C0");
+        btnPrev.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnPrevActionPerformed(evt);
+            }
+        });
+
+        btnNext.setBackground(isp.operating.system.DesignConstants.SURFACE_COLOR);
+        btnNext.setFont(isp.operating.system.DesignConstants.FONT_BODY);
+        btnNext.setForeground(isp.operating.system.DesignConstants.TEXT_COLOR);
+        btnNext.setText("\u25B6");
+        btnNext.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnNextActionPerformed(evt);
+            }
+        });
+
         javax.swing.GroupLayout paginationPanelLayout = new javax.swing.GroupLayout(paginationPanel);
         paginationPanel.setLayout(paginationPanelLayout);
         paginationPanelLayout.setHorizontalGroup(
@@ -169,13 +235,23 @@ public class ReportInventoryPerangkatPanel extends JPanel implements Refreshable
             .addGroup(paginationPanelLayout.createSequentialGroup()
                 .addGap(8, 8, 8)
                 .addComponent(lblTotalNilaiAset)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(lblPageInfo)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(btnPrev)
+                .addGap(4, 4, 4)
+                .addComponent(btnNext)
+                .addContainerGap())
         );
         paginationPanelLayout.setVerticalGroup(
             paginationPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(paginationPanelLayout.createSequentialGroup()
                 .addGap(12, 12, 12)
-                .addComponent(lblTotalNilaiAset)
+                .addGroup(paginationPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lblTotalNilaiAset)
+                    .addComponent(lblPageInfo)
+                    .addComponent(btnPrev)
+                    .addComponent(btnNext))
                 .addGap(4, 4, 4))
         );
 
@@ -220,10 +296,21 @@ public class ReportInventoryPerangkatPanel extends JPanel implements Refreshable
         ReportExporter.export(table, this);
     }//GEN-LAST:event_btnExportActionPerformed
 
+    private void btnPrevActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnPrevActionPerformed
+        goToPage(currentPage - 1);
+    }//GEN-LAST:event_btnPrevActionPerformed
+
+    private void btnNextActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnNextActionPerformed
+        goToPage(currentPage + 1);
+    }//GEN-LAST:event_btnNextActionPerformed
+
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnExport;
+    private javax.swing.JButton btnNext;
+    private javax.swing.JButton btnPrev;
     private RoundedPanel cardPanel;
     private javax.swing.JPanel headerPanel;
+    private javax.swing.JLabel lblPageInfo;
     private javax.swing.JLabel lblSubtitle;
     private javax.swing.JLabel lblTitle;
     private javax.swing.JLabel lblTotalNilaiAset;

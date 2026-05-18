@@ -2,6 +2,9 @@ package isp.operating.system.data_pelanggan;
 
 import isp.operating.system.DesignConstants;
 import isp.operating.system.RefreshablePanel;
+import isp.operating.system.util.DialogHelper;
+import isp.operating.system.util.PaginationHelper;
+import isp.operating.system.util.PanelStyleSupport;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
@@ -36,17 +39,8 @@ public class DataPelangganPanel extends JPanel implements RefreshablePanel {
     }
 
     private void setupHeader() {
-        txtSearch.setText("");
-        txtSearch.setToolTipText("Cari pelanggan");
-        txtSearch.setBorder(BorderFactory.createCompoundBorder(
-            BorderFactory.createLineBorder(new Color(209, 213, 219)),
-            BorderFactory.createEmptyBorder(0, 12, 0, 12)
-        ));
-
-        btnAdd.setFocusPainted(false);
-        btnAdd.setBorder(BorderFactory.createEmptyBorder(0, 16, 0, 16));
-        btnAdd.setOpaque(true);
-        btnAdd.setContentAreaFilled(true);
+        PanelStyleSupport.styleSearchField(txtSearch, "Cari pelanggan");
+        PanelStyleSupport.styleAddButton(btnAdd);
     }
 
     private void setupTable() {
@@ -67,7 +61,7 @@ public class DataPelangganPanel extends JPanel implements RefreshablePanel {
             currentPage = 1;
             updateTable();
         } catch (SQLException e) {
-            showDatabaseError("Gagal memuat data pelanggan", e);
+            DialogHelper.showDatabaseError(this, "Gagal memuat data pelanggan", e);
         }
     }
 
@@ -82,8 +76,8 @@ public class DataPelangganPanel extends JPanel implements RefreshablePanel {
     private void updateTable() {
         tableModel.setRowCount(0);
 
-        int startIndex = (currentPage - 1) * ROWS_PER_PAGE;
-        int endIndex = Math.min(startIndex + ROWS_PER_PAGE, pelangganList.size());
+        int startIndex = PaginationHelper.startIndex(currentPage, ROWS_PER_PAGE);
+        int endIndex = PaginationHelper.endIndex(currentPage, ROWS_PER_PAGE, pelangganList.size());
 
         for (int i = startIndex; i < endIndex; i++) {
             addTableRow(i);
@@ -107,23 +101,20 @@ public class DataPelangganPanel extends JPanel implements RefreshablePanel {
     }
 
     private void updatePageInfo(int startIndex, int endIndex) {
-        int firstRow = pelangganList.isEmpty() ? 0 : startIndex + 1;
-        lblPageInfo.setText("Menampilkan " + firstRow + "-" + endIndex
-            + " dari " + pelangganList.size() + " data  |  Halaman "
-            + currentPage + " / " + getTotalPages());
+        lblPageInfo.setText(PaginationHelper.pageInfoText(
+            startIndex, endIndex, pelangganList.size(), currentPage, getTotalPages()));
     }
 
     private int getTotalPages() {
-        return Math.max(1, (int) Math.ceil((double) pelangganList.size() / ROWS_PER_PAGE));
+        return PaginationHelper.totalPages(pelangganList.size(), ROWS_PER_PAGE);
     }
 
     private void updatePaginationButtons() {
-        btnPrev.setEnabled(currentPage > 1);
-        btnNext.setEnabled(currentPage < getTotalPages());
+        PaginationHelper.updateButtons(btnPrev, btnNext, currentPage, getTotalPages());
     }
 
     private void goToPage(int page) {
-        currentPage = Math.max(1, Math.min(page, getTotalPages()));
+        currentPage = PaginationHelper.clampPage(page, getTotalPages());
         updateTable();
     }
 
@@ -160,28 +151,16 @@ public class DataPelangganPanel extends JPanel implements RefreshablePanel {
             pelangganRepository.softDelete(pelanggan.getId());
             refreshData();
         } catch (SQLException e) {
-            showDatabaseError("Gagal menghapus pelanggan", e);
+            DialogHelper.showDatabaseError(this, "Gagal menghapus pelanggan", e);
         }
     }
 
     private boolean confirmDelete(Pelanggan pelanggan) {
-        int confirm = JOptionPane.showConfirmDialog(
-            this,
-            "Apakah Anda yakin ingin menghapus pelanggan \"" + pelanggan.getNama() + "\"?\nTindakan ini tidak dapat dibatalkan.",
-            "Konfirmasi Hapus",
-            JOptionPane.YES_NO_OPTION,
-            JOptionPane.WARNING_MESSAGE
-        );
-        return confirm == JOptionPane.YES_OPTION;
+        return DialogHelper.confirmDelete(this, "pelanggan", pelanggan.getNama());
     }
 
     private void showDatabaseError(String message, SQLException e) {
-        JOptionPane.showMessageDialog(
-            this,
-            message + ":\n" + e.getMessage(),
-            "Kesalahan Database",
-            JOptionPane.ERROR_MESSAGE
-        );
+        DialogHelper.showDatabaseError(this, message, e);
     }
 
     private Pelanggan getPelangganByRow(int row) {
@@ -249,10 +228,9 @@ public class DataPelangganPanel extends JPanel implements RefreshablePanel {
         });
 
         txtSearch.setFont(isp.operating.system.DesignConstants.FONT_BODY);
-        txtSearch.setText("");
+        txtSearch.setBorder(javax.swing.BorderFactory.createCompoundBorder());
         txtSearch.setMinimumSize(new java.awt.Dimension(240, 36));
         txtSearch.setPreferredSize(new java.awt.Dimension(240, 36));
-        txtSearch.setBorder(javax.swing.BorderFactory.createCompoundBorder());
         txtSearch.addKeyListener(new java.awt.event.KeyAdapter() {
             public void keyReleased(java.awt.event.KeyEvent evt) {
                 txtSearchKeyReleased(evt);
@@ -268,9 +246,9 @@ public class DataPelangganPanel extends JPanel implements RefreshablePanel {
                     .addComponent(lblTitle)
                     .addComponent(lblSubtitle))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 364, Short.MAX_VALUE)
-                .addComponent(txtSearch, javax.swing.GroupLayout.PREFERRED_SIZE, 240, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(txtSearch, javax.swing.GroupLayout.PREFERRED_SIZE, 220, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(8, 8, 8)
-                .addComponent(btnAdd, javax.swing.GroupLayout.PREFERRED_SIZE, 160, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addComponent(btnAdd, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
         );
         headerPanelLayout.setVerticalGroup(
             headerPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -282,7 +260,7 @@ public class DataPelangganPanel extends JPanel implements RefreshablePanel {
                         .addComponent(lblSubtitle))
                     .addGroup(headerPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                         .addComponent(txtSearch, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addComponent(btnAdd, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addComponent(btnAdd, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
                 .addGap(0, 0, Short.MAX_VALUE))
         );
 
@@ -344,7 +322,7 @@ public class DataPelangganPanel extends JPanel implements RefreshablePanel {
                 .addComponent(lblPageInfo)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addComponent(btnPrev)
-                .addGap(4, 4, 4)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(btnNext)
                 .addContainerGap())
         );

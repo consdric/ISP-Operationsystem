@@ -1,9 +1,9 @@
 package isp.operating.system.data_teknisi;
 
-import isp.operating.system.DesignConstants;
+import isp.operating.system.util.DialogHelper;
+import isp.operating.system.util.ModalStyleSupport;
 
 import javax.swing.*;
-import javax.swing.border.EmptyBorder;
 import java.awt.*;
 import java.sql.SQLException;
 
@@ -22,45 +22,19 @@ public class FormTeknisi extends JDialog {
     }
 
     private void setupForm() {
-        getContentPane().setBackground(DesignConstants.SURFACE_COLOR);
-        setupLabels();
-        setupFields();
+        ModalStyleSupport.styleDialog(this);
+        ModalStyleSupport.styleDialogContent(mainPanel);
+
+        ModalStyleSupport.styleLabels(lNama, lTelp, lAlamat, lEmail);
+        ModalStyleSupport.styleTextFields(fNama, fTelp, fAlamat, fEmail);
         setupButtons();
         fillForm();
-        setLocationRelativeTo(getOwner());
-        setVisible(true);
-    }
 
-    private void setupLabels() {
-        JLabel[] labels = {lNama, lTelp, lAlamat, lEmail};
-        for (JLabel label : labels) {
-            label.setFont(DesignConstants.FONT_LABEL);
-            label.setForeground(DesignConstants.TEXT_MUTED);
-        }
-    }
-
-    private void setupFields() {
-        JTextField[] fields = {fNama, fTelp, fAlamat, fEmail};
-        for (JTextField field : fields) {
-            field.setPreferredSize(new Dimension(300, 36));
-            field.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(DesignConstants.INPUT_BORDER),
-                new EmptyBorder(8, 8, 8, 8)
-            ));
-        }
+        ModalStyleSupport.finishSetup(this);
     }
 
     private void setupButtons() {
-        btnCancel.setFont(DesignConstants.FONT_BUTTON);
-        btnCancel.setBorder(new EmptyBorder(8, 16, 8, 16));
-        btnCancel.setFocusPainted(false);
-
-        btnSave.setFont(DesignConstants.FONT_BUTTON);
-        btnSave.setForeground(Color.WHITE);
-        btnSave.setBackground(DesignConstants.PRIMARY_BLUE);
-        btnSave.setBorder(new EmptyBorder(8, 16, 8, 16));
-        btnSave.setFocusPainted(false);
-        btnSave.setOpaque(true);
+        ModalStyleSupport.styleButtonRow(btnCancel, btnSave);
     }
 
     private void fillForm() {
@@ -123,17 +97,14 @@ public class FormTeknisi extends JDialog {
     }
 
     private void showDatabaseError(String message, SQLException e) {
-        JOptionPane.showMessageDialog(
-            this,
-            message + ":\n" + e.getMessage(),
-            "Kesalahan Database",
-            JOptionPane.ERROR_MESSAGE
-        );
+        DialogHelper.showDatabaseError(this, message, e);
     }
 
+    @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
+        mainPanel = new javax.swing.JPanel();
         lNama = new javax.swing.JLabel();
         fNama = new javax.swing.JTextField();
         lTelp = new javax.swing.JLabel();
@@ -169,31 +140,27 @@ public class FormTeknisi extends JDialog {
             }
         });
 
-        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
-        getContentPane().setLayout(layout);
-        layout.setHorizontalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addGap(24, 24, 24)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(lNama, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(fNama)
-                    .addComponent(lTelp, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(fTelp)
-                    .addComponent(lAlamat, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(fAlamat)
-                    .addComponent(lEmail, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(fEmail)
-                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                        .addComponent(btnCancel)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(btnSave)))
-                .addGap(24, 24, 24))
+        javax.swing.GroupLayout mainPanelLayout = new javax.swing.GroupLayout(mainPanel);
+        mainPanel.setLayout(mainPanelLayout);
+        mainPanelLayout.setHorizontalGroup(
+            mainPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(lNama, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addComponent(fNama)
+            .addComponent(lTelp, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addComponent(fTelp)
+            .addComponent(lAlamat, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addComponent(fAlamat)
+            .addComponent(lEmail, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addComponent(fEmail)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, mainPanelLayout.createSequentialGroup()
+                .addGap(0, 0, Short.MAX_VALUE)
+                .addComponent(btnCancel, javax.swing.GroupLayout.PREFERRED_SIZE, 120, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(btnSave, javax.swing.GroupLayout.PREFERRED_SIZE, 120, javax.swing.GroupLayout.PREFERRED_SIZE))
         );
-        layout.setVerticalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addGap(24, 24, 24)
+        mainPanelLayout.setVerticalGroup(
+            mainPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(mainPanelLayout.createSequentialGroup()
                 .addComponent(lNama)
                 .addGap(4, 4, 4)
                 .addComponent(fNama, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -210,11 +177,23 @@ public class FormTeknisi extends JDialog {
                 .addGap(4, 4, 4)
                 .addComponent(fEmail, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(24, 24, 24)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                .addGroup(mainPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(btnCancel, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btnSave, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(24, 24, 24))
+                    .addComponent(btnSave, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)))
         );
+
+        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
+        getContentPane().setLayout(layout);
+        layout.setHorizontalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(mainPanel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+        );
+        layout.setVerticalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(mainPanel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+        );
+
+        pack();
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnCancelActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCancelActionPerformed
@@ -236,5 +215,6 @@ public class FormTeknisi extends JDialog {
     private javax.swing.JLabel lEmail;
     private javax.swing.JLabel lNama;
     private javax.swing.JLabel lTelp;
+    private javax.swing.JPanel mainPanel;
     // End of variables declaration//GEN-END:variables
 }

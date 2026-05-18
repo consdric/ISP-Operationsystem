@@ -1,13 +1,14 @@
 package isp.operating.system.penjualan_perangkat;
 
 import isp.operating.system.DesignConstants;
+import isp.operating.system.util.DialogHelper;
+import isp.operating.system.util.ModalStyleSupport;
 
 import javax.swing.BorderFactory;
 import javax.swing.DefaultComboBoxModel;
 import javax.swing.JDialog;
 import javax.swing.JOptionPane;
 import javax.swing.SpinnerNumberModel;
-import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.JTableHeader;
@@ -38,68 +39,36 @@ public class FormPenjualanPerangkat extends JDialog {
     }
 
     private void setupForm() {
-        setupLabels();
-        setupFields();
+        ModalStyleSupport.styleDialog(this);
+        ModalStyleSupport.styleDialogContent(pnlContent);
+
+        ModalStyleSupport.styleLabels(lblPelanggan, lblTanggal, lblTotal);
+        lblBarangTitle.setFont(new java.awt.Font("SansSerif", java.awt.Font.BOLD, 14));
+        lblBarangTitle.setForeground(DesignConstants.TEXT_COLOR);
+        lblTotalValue.setFont(new java.awt.Font("SansSerif", java.awt.Font.BOLD, 16));
+        lblTotalValue.setForeground(DesignConstants.TEXT_COLOR);
+
+        ModalStyleSupport.styleComboBoxes(fPelanggan, fBarang);
+        fJumlah.setModel(new SpinnerNumberModel(1, 1, 999, 1));
+        fJumlah.setFont(DesignConstants.FONT_BODY);
+
         setupButtons();
         setupItemTable();
         loadOptions();
         fillForm();
         setMinimumSize(new Dimension(660, 600));
-        pack();
-        setLocationRelativeTo(getOwner());
-        setVisible(true);
-    }
-
-    private void setupLabels() {
-        lblPelanggan.setFont(DesignConstants.FONT_LABEL);
-        lblPelanggan.setForeground(DesignConstants.TEXT_MUTED);
-        lblTanggal.setFont(DesignConstants.FONT_LABEL);
-        lblTanggal.setForeground(DesignConstants.TEXT_MUTED);
-        lblBarangTitle.setFont(new java.awt.Font("SansSerif", java.awt.Font.BOLD, 14));
-        lblBarangTitle.setForeground(DesignConstants.TEXT_COLOR);
-        lblTotal.setFont(DesignConstants.FONT_LABEL);
-        lblTotal.setForeground(DesignConstants.TEXT_MUTED);
-        lblTotalValue.setFont(new java.awt.Font("SansSerif", java.awt.Font.BOLD, 16));
-        lblTotalValue.setForeground(DesignConstants.TEXT_COLOR);
-    }
-
-    private void setupFields() {
-        fPelanggan.setFont(DesignConstants.FONT_BODY);
-        fBarang.setFont(DesignConstants.FONT_BODY);
-        fPelanggan.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        fBarang.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        fJumlah.setModel(new SpinnerNumberModel(1, 1, 999, 1));
-        fJumlah.setFont(DesignConstants.FONT_BODY);
+        ModalStyleSupport.finishSetup(this);
     }
 
     private void setupButtons() {
-        btnTambahBarang.setFont(DesignConstants.FONT_BUTTON);
-        btnTambahBarang.setForeground(Color.WHITE);
-        btnTambahBarang.setBackground(DesignConstants.PRIMARY_BLUE);
-        btnTambahBarang.setBorder(new EmptyBorder(8, 16, 8, 16));
-        btnTambahBarang.setFocusPainted(false);
-        btnTambahBarang.setOpaque(true);
+        ModalStyleSupport.stylePrimaryButton(btnTambahBarang);
         btnTambahBarang.setCursor(new Cursor(Cursor.HAND_CURSOR));
 
-        btnHapusBarang.setFont(DesignConstants.FONT_BUTTON);
-        btnHapusBarang.setForeground(DesignConstants.DANGER_COLOR);
-        btnHapusBarang.setBackground(new Color(254, 226, 226));
-        btnHapusBarang.setBorder(new EmptyBorder(6, 12, 6, 12));
-        btnHapusBarang.setFocusPainted(false);
-        btnHapusBarang.setOpaque(true);
+        ModalStyleSupport.styleDangerButton(btnHapusBarang);
         btnHapusBarang.setCursor(new Cursor(Cursor.HAND_CURSOR));
 
-        btnCancel.setFont(DesignConstants.FONT_BUTTON);
-        btnCancel.setBorder(new EmptyBorder(8, 16, 8, 16));
-        btnCancel.setFocusPainted(false);
+        ModalStyleSupport.styleButtonRow(btnCancel, btnSave);
         btnCancel.setCursor(new Cursor(Cursor.HAND_CURSOR));
-
-        btnSave.setFont(DesignConstants.FONT_BUTTON);
-        btnSave.setForeground(Color.WHITE);
-        btnSave.setBackground(DesignConstants.PRIMARY_BLUE);
-        btnSave.setBorder(new EmptyBorder(8, 16, 8, 16));
-        btnSave.setFocusPainted(false);
-        btnSave.setOpaque(true);
         btnSave.setCursor(new Cursor(Cursor.HAND_CURSOR));
     }
 
@@ -308,12 +277,7 @@ public class FormPenjualanPerangkat extends JDialog {
     }
 
     private void showDatabaseError(String message, SQLException e) {
-        JOptionPane.showMessageDialog(
-            this,
-            message + ":\n" + e.getMessage(),
-            "Kesalahan Database",
-            JOptionPane.ERROR_MESSAGE
-        );
+        DialogHelper.showDatabaseError(this, message, e);
     }
 
     private String formatRupiah(double value) {
@@ -437,9 +401,9 @@ public class FormPenjualanPerangkat extends JDialog {
             .addComponent(jSeparator2)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, pnlContentLayout.createSequentialGroup()
                 .addGap(0, 0, Short.MAX_VALUE)
-                .addComponent(btnCancel)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(btnSave))
+                .addComponent(btnCancel, javax.swing.GroupLayout.PREFERRED_SIZE, 120, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(btnSave, javax.swing.GroupLayout.PREFERRED_SIZE, 120, javax.swing.GroupLayout.PREFERRED_SIZE))
         );
         pnlContentLayout.setVerticalGroup(
             pnlContentLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)

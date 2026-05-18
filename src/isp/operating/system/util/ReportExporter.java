@@ -1,6 +1,9 @@
 package isp.operating.system.util;
 
-import javax.swing.*;
+import javax.swing.JFileChooser;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JTable;
 import javax.swing.table.TableModel;
 import javax.swing.filechooser.FileNameExtensionFilter;
 import java.io.File;
@@ -24,7 +27,6 @@ public class ReportExporter {
             File file = fileChooser.getSelectedFile();
             String extension = "";
             
-            // Get selected filter
             javax.swing.filechooser.FileFilter selectedFilter = fileChooser.getFileFilter();
             if (selectedFilter == csvFilter) {
                 extension = "csv";
@@ -32,7 +34,6 @@ public class ReportExporter {
                 extension = "xls";
             }
             
-            // Ensure correct extension
             if (!file.getName().toLowerCase().endsWith("." + extension)) {
                 file = new File(file.getParentFile(), file.getName() + "." + extension);
             }
@@ -79,14 +80,12 @@ public class ReportExporter {
             excel.write("<head><!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet><x:Name>Laporan</x:Name><x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]--></head>");
             excel.write("<body><table border='1'>");
             
-            // Headers
             excel.write("<tr style='background-color: #f3f4f6; font-weight: bold;'>");
             for (int i = 0; i < model.getColumnCount(); i++) {
                 excel.write("<td>" + model.getColumnName(i) + "</td>");
             }
             excel.write("</tr>");
             
-            // Rows
             for (int i = 0; i < model.getRowCount(); i++) {
                 excel.write("<tr>");
                 for (int j = 0; j < model.getColumnCount(); j++) {

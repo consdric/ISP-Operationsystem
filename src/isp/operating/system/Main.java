@@ -1,7 +1,8 @@
 package isp.operating.system;
 
 import isp.operating.system.login.LoginFrame;
-import javax.swing.*;
+import javax.swing.SwingUtilities;
+import javax.swing.UIManager;
 
 public class Main {
     public static void main(String[] args) {

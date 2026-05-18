@@ -2,6 +2,7 @@ package isp.operating.system.util;
 
 import isp.operating.system.DesignConstants;
 
+import javax.swing.AbstractCellEditor;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JPanel;
@@ -10,11 +11,19 @@ import javax.swing.JTable;
 import javax.swing.SwingConstants;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.JTableHeader;
+import javax.swing.table.TableCellEditor;
+import javax.swing.table.TableCellRenderer;
 import java.awt.Color;
+import java.awt.Component;
 import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.util.EventObject;
+import java.util.function.IntConsumer;
+import java.util.function.IntFunction;
 
 /**
  * Helper kecil untuk menyamakan tampilan tabel dan tombol aksi
@@ -82,5 +91,76 @@ public final class TableStyleSupport {
         buttonPanel.add(createActionButton("✏️", ACTION_EDIT_BACKGROUND, ACTION_EDIT_TEXT));
         buttonPanel.add(createActionButton("🗑️", ACTION_DELETE_BACKGROUND, DesignConstants.DANGER_COLOR));
         return buttonPanel;
+    }
+
+    public static class ActionCellRenderer extends JPanel implements TableCellRenderer {
+        public ActionCellRenderer() {
+            setLayout(new GridBagLayout());
+            setOpaque(true);
+            add(createEditDeleteButtonsPanel(), new GridBagConstraints());
+        }
+
+        @Override
+        public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected,
+                                                       boolean hasFocus, int row, int column) {
+            setBackground(isSelected ? SELECT_BACKGROUND : rowBackground(row));
+            return this;
+        }
+    }
+
+    public static class ActionCellEditor extends AbstractCellEditor implements TableCellEditor {
+        private final JPanel panel;
+        private final IntFunction<?> rowProvider;
+        private final IntConsumer onEditRow;
+        private final IntConsumer onDeleteRow;
+        private int row;
+
+        public ActionCellEditor(IntFunction<?> rowProvider, IntConsumer onEditRow, IntConsumer onDeleteRow) {
+            this.rowProvider = rowProvider;
+            this.onEditRow = onEditRow;
+            this.onDeleteRow = onDeleteRow;
+            this.panel = new JPanel(new GridBagLayout());
+            this.panel.setOpaque(true);
+            this.panel.add(buildButtons(), new GridBagConstraints());
+        }
+
+        @Override
+        public Component getTableCellEditorComponent(JTable table, Object value, boolean isSelected, int row, int column) {
+            this.row = row;
+            panel.setBackground(isSelected ? SELECT_BACKGROUND : table.getBackground());
+            return panel;
+        }
+
+        @Override
+        public Object getCellEditorValue() {
+            return "";
+        }
+
+        @Override
+        public boolean shouldSelectCell(EventObject eventObject) {
+            return false;
+        }
+
+        private JPanel buildButtons() {
+            JPanel buttonPanel = createEditDeleteButtonsPanel();
+            JButton btnEdit = (JButton) buttonPanel.getComponent(0);
+            JButton btnDelete = (JButton) buttonPanel.getComponent(1);
+
+            btnEdit.addActionListener(e -> {
+                fireEditingStopped();
+                if (rowProvider.apply(row) != null) {
+                    onEditRow.accept(row);
+                }
+            });
+
+            btnDelete.addActionListener(e -> {
+                fireEditingStopped();
+                if (rowProvider.apply(row) != null) {
+                    onDeleteRow.accept(row);
+                }
+            });
+
+            return buttonPanel;
+        }
     }
 }
