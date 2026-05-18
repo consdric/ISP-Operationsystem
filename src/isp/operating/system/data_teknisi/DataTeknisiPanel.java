@@ -1,6 +1,7 @@
 package isp.operating.system.data_teknisi;
 
 import isp.operating.system.DesignConstants;
+import isp.operating.system.RefreshablePanel;
 
 import javax.swing.BorderFactory;
 import javax.swing.JOptionPane;
@@ -13,7 +14,7 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
-public class DataTeknisiPanel extends JPanel {
+public class DataTeknisiPanel extends JPanel implements RefreshablePanel {
     private static final int ROWS_PER_PAGE = 15;
 
     private final TeknisiRepository teknisiRepository = new TeknisiRepository();
@@ -30,6 +31,11 @@ public class DataTeknisiPanel extends JPanel {
     private void initPage() {
         setupHeader();
         setupTable();
+        refreshData();
+    }
+
+    @Override
+    public void refreshPage() {
         refreshData();
     }
 

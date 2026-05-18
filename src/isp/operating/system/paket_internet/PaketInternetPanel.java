@@ -1,6 +1,7 @@
 package isp.operating.system.paket_internet;
 
 import isp.operating.system.DesignConstants;
+import isp.operating.system.RefreshablePanel;
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
 import java.awt.Color;
@@ -9,7 +10,7 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
-public class PaketInternetPanel extends javax.swing.JPanel {
+public class PaketInternetPanel extends javax.swing.JPanel implements RefreshablePanel {
     private final PaketInternetRepository paketRepository = new PaketInternetRepository();
     private final List<PaketInternet> paketList = new ArrayList<>();
 
@@ -21,6 +22,11 @@ public class PaketInternetPanel extends javax.swing.JPanel {
     private void initPage() {
         setupHeader();
         setupCardContainer();
+        refreshData();
+    }
+
+    @Override
+    public void refreshPage() {
         refreshData();
     }
 

@@ -1,6 +1,7 @@
 package isp.operating.system.data_pelanggan;
 
 import isp.operating.system.DesignConstants;
+import isp.operating.system.RefreshablePanel;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
@@ -9,7 +10,7 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
-public class DataPelangganPanel extends JPanel {
+public class DataPelangganPanel extends JPanel implements RefreshablePanel {
     private static final int ROWS_PER_PAGE = 15;
 
     private final PelangganRepository pelangganRepository = new PelangganRepository();
@@ -26,6 +27,11 @@ public class DataPelangganPanel extends JPanel {
     private void initPage() {
         setupHeader();
         setupTable();
+        refreshData();
+    }
+
+    @Override
+    public void refreshPage() {
         refreshData();
     }
 

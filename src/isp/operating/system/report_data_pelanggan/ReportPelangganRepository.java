@@ -20,6 +20,12 @@ public class ReportPelangganRepository {
 
     private static final String SQL_WHERE_STATUS = "WHERE dp.status_pelanggan = ?";
 
+    private static final String SQL_STATUS_OPTIONS =
+        "SELECT DISTINCT status_pelanggan " +
+        "FROM data_pelanggan " +
+        "WHERE status_pelanggan IS NOT NULL AND status_pelanggan <> '' " +
+        "ORDER BY status_pelanggan";
+
     public List<ReportPelanggan> find(String statusFilter) throws SQLException {
         boolean useFilter = !"Semua".equals(statusFilter);
         String sql = useFilter ? SQL_BASE + SQL_WHERE_STATUS : SQL_BASE;
@@ -31,6 +37,18 @@ public class ReportPelangganRepository {
             }
             return readList(statement);
         }
+    }
+
+    public List<String> findStatusOptions() throws SQLException {
+        List<String> statusOptions = new ArrayList<>();
+        try (Connection connection = Koneksi.getConnection();
+             PreparedStatement statement = connection.prepareStatement(SQL_STATUS_OPTIONS);
+             ResultSet resultSet = statement.executeQuery()) {
+            while (resultSet.next()) {
+                statusOptions.add(resultSet.getString("status_pelanggan"));
+            }
+        }
+        return statusOptions;
     }
 
     private List<ReportPelanggan> readList(PreparedStatement statement) throws SQLException {

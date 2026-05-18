@@ -183,7 +183,7 @@
               <Connection code="isp.operating.system.DesignConstants.FONT_BODY" type="code"/>
             </Property>
             <Property name="model" type="javax.swing.ComboBoxModel" editor="org.netbeans.modules.form.RADConnectionPropertyEditor">
-              <Connection code="new javax.swing.DefaultComboBoxModel&lt;&gt;(new String[]{&quot;Semua&quot;, &quot;Aktif&quot;, &quot;Non-Aktif&quot;})" type="code"/>
+              <Connection code="new javax.swing.DefaultComboBoxModel&lt;&gt;(new String[]{&quot;Semua&quot;})" type="code"/>
             </Property>
           </Properties>
           <Events>

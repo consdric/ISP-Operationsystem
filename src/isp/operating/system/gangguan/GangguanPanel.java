@@ -1,6 +1,7 @@
 package isp.operating.system.gangguan;
 
 import isp.operating.system.DesignConstants;
+import isp.operating.system.RefreshablePanel;
 
 import javax.swing.BorderFactory;
 import javax.swing.JOptionPane;
@@ -13,7 +14,7 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
-public class GangguanPanel extends JPanel {
+public class GangguanPanel extends JPanel implements RefreshablePanel {
     private static final int ROWS_PER_PAGE = 15;
 
     private final GangguanRepository gangguanRepository = new GangguanRepository();
@@ -30,6 +31,11 @@ public class GangguanPanel extends JPanel {
     private void initPage() {
         setupHeader();
         setupTable();
+        refreshData();
+    }
+
+    @Override
+    public void refreshPage() {
         refreshData();
     }
 

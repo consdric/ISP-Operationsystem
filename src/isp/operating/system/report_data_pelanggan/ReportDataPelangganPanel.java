@@ -1,17 +1,20 @@
 package isp.operating.system.report_data_pelanggan;
 
 import isp.operating.system.DesignConstants;
-import isp.operating.system.report_common.ReportTableStyler;
+import isp.operating.system.RefreshablePanel;
+import isp.operating.system.util.ReportTableStyler;
 import isp.operating.system.util.ReportExporter;
 
+import javax.swing.DefaultComboBoxModel;
 import javax.swing.JPanel;
 import javax.swing.table.DefaultTableModel;
 import java.awt.Dimension;
 import java.util.List;
 
-public class ReportDataPelangganPanel extends JPanel {
+public class ReportDataPelangganPanel extends JPanel implements RefreshablePanel {
     private DefaultTableModel tableModel;
     private final ReportPelangganRepository repository = new ReportPelangganRepository();
+    private boolean loadingStatusOptions;
 
     public ReportDataPelangganPanel() {
         initComponents();
@@ -22,8 +25,15 @@ public class ReportDataPelangganPanel extends JPanel {
         setupButtons();
         setupTable();
         if (!java.beans.Beans.isDesignTime()) {
+            loadStatusOptions();
             loadData(getSelectedStatus());
         }
+    }
+
+    @Override
+    public void refreshPage() {
+        loadStatusOptions();
+        loadData(getSelectedStatus());
     }
 
     private void setupButtons() {
@@ -51,6 +61,28 @@ public class ReportDataPelangganPanel extends JPanel {
     private String getSelectedStatus() {
         Object value = cmbStatus.getSelectedItem();
         return value == null ? "Semua" : value.toString();
+    }
+
+    private void loadStatusOptions() {
+        String selectedStatus = getSelectedStatus();
+        DefaultComboBoxModel<String> model = new DefaultComboBoxModel<>();
+        model.addElement("Semua");
+
+        try {
+            for (String status : repository.findStatusOptions()) {
+                model.addElement(status);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        loadingStatusOptions = true;
+        cmbStatus.setModel(model);
+        cmbStatus.setSelectedItem(selectedStatus);
+        if (cmbStatus.getSelectedIndex() < 0) {
+            cmbStatus.setSelectedItem("Semua");
+        }
+        loadingStatusOptions = false;
     }
 
     private void loadData(String statusFilter) {
@@ -104,7 +136,7 @@ public class ReportDataPelangganPanel extends JPanel {
 
         lblFilterStatus.setText("Status:");
 
-        cmbStatus.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] {"Semua", "Aktif", "Non-Aktif"}));
+        cmbStatus.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] {"Semua"}));
         cmbStatus.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 cmbStatusActionPerformed(evt);
@@ -238,6 +270,9 @@ public class ReportDataPelangganPanel extends JPanel {
     }// </editor-fold>//GEN-END:initComponents
 
     private void cmbStatusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cmbStatusActionPerformed
+        if (loadingStatusOptions) {
+            return;
+        }
         loadData(getSelectedStatus());
     }//GEN-LAST:event_cmbStatusActionPerformed
 

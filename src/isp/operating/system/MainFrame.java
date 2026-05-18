@@ -21,6 +21,7 @@ import java.util.Map;
 
 public class MainFrame extends javax.swing.JFrame {
     private final Map<String, JButton> menuButtons = new HashMap<>();
+    private final Map<String, JPanel> pages = new HashMap<>();
     private String currentPage = "";
 
     public MainFrame() {
@@ -83,19 +84,29 @@ public class MainFrame extends javax.swing.JFrame {
     }
 
     private void reg(String name, JPanel panel) {
+        pages.put(name, panel);
         contentPanel.add(panel, name);
     }
 
     private void showPage(String page) {
         if (page.equals(currentPage)) {
+            refreshPage(page);
             return;
         }
 
         headerTitleLabel.setText(page);
         CardLayout cl = (CardLayout) contentPanel.getLayout();
         cl.show(contentPanel, page);
+        refreshPage(page);
         setActiveMenu(page);
         currentPage = page;
+    }
+
+    private void refreshPage(String page) {
+        JPanel panel = pages.get(page);
+        if (panel instanceof RefreshablePanel) {
+            ((RefreshablePanel) panel).refreshPage();
+        }
     }
 
     private void styleMenuButton(JButton button) {

@@ -1,8 +1,9 @@
 package isp.operating.system.report_inventory_perangkat;
 
 import isp.operating.system.DesignConstants;
+import isp.operating.system.RefreshablePanel;
 import isp.operating.system.RoundedPanel;
-import isp.operating.system.report_common.ReportTableStyler;
+import isp.operating.system.util.ReportTableStyler;
 import isp.operating.system.util.ReportExporter;
 
 import javax.swing.JPanel;
@@ -10,7 +11,7 @@ import javax.swing.table.DefaultTableModel;
 import java.awt.Dimension;
 import java.util.List;
 
-public class ReportInventoryPerangkatPanel extends JPanel {
+public class ReportInventoryPerangkatPanel extends JPanel implements RefreshablePanel {
     private DefaultTableModel tableModel;
     private final ReportInventoryRepository repository = new ReportInventoryRepository();
 
@@ -25,6 +26,11 @@ public class ReportInventoryPerangkatPanel extends JPanel {
         if (!java.beans.Beans.isDesignTime()) {
             loadData();
         }
+    }
+
+    @Override
+    public void refreshPage() {
+        loadData();
     }
 
     private void setupButtons() {

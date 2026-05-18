@@ -1,6 +1,7 @@
 package isp.operating.system.penjualan_perangkat;
 
 import isp.operating.system.DesignConstants;
+import isp.operating.system.RefreshablePanel;
 
 import javax.swing.BorderFactory;
 import javax.swing.JDialog;
@@ -14,7 +15,7 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
-public class PenjualanPerangkatPanel extends JPanel {
+public class PenjualanPerangkatPanel extends JPanel implements RefreshablePanel {
     private static final int ROWS_PER_PAGE = 15;
 
     private final PenjualanPerangkatRepository penjualanRepository = new PenjualanPerangkatRepository();
@@ -31,6 +32,11 @@ public class PenjualanPerangkatPanel extends JPanel {
     private void initPage() {
         setupHeader();
         setupTable();
+        refreshData();
+    }
+
+    @Override
+    public void refreshPage() {
         refreshData();
     }
 

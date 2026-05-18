@@ -1,6 +1,7 @@
 package isp.operating.system.data_inventory_perangkat;
 
 import isp.operating.system.DesignConstants;
+import isp.operating.system.RefreshablePanel;
 
 import javax.swing.BorderFactory;
 import javax.swing.JOptionPane;
@@ -13,7 +14,7 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
-public class DataInventoryPerangkatPanel extends JPanel {
+public class DataInventoryPerangkatPanel extends JPanel implements RefreshablePanel {
     private static final int ROWS_PER_PAGE = 15;
 
     private final InventoryPerangkatRepository perangkatRepository = new InventoryPerangkatRepository();
@@ -30,6 +31,11 @@ public class DataInventoryPerangkatPanel extends JPanel {
     private void initPage() {
         setupHeader();
         setupTable();
+        refreshData();
+    }
+
+    @Override
+    public void refreshPage() {
         refreshData();
     }
 

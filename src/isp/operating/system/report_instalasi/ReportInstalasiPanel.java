@@ -2,8 +2,9 @@ package isp.operating.system.report_instalasi;
 
 import isp.operating.system.CalendarDatePicker;
 import isp.operating.system.DesignConstants;
+import isp.operating.system.RefreshablePanel;
 import isp.operating.system.RoundedPanel;
-import isp.operating.system.report_common.ReportTableStyler;
+import isp.operating.system.util.ReportTableStyler;
 import isp.operating.system.util.ReportExporter;
 
 import javax.swing.JPanel;
@@ -12,7 +13,7 @@ import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.util.List;
 
-public class ReportInstalasiPanel extends JPanel {
+public class ReportInstalasiPanel extends JPanel implements RefreshablePanel {
     private CalendarDatePicker dpDari;
     private CalendarDatePicker dpSampai;
     private DefaultTableModel tableModel;
@@ -27,6 +28,11 @@ public class ReportInstalasiPanel extends JPanel {
         setupDateFilters();
         setupButtons();
         setupTable();
+    }
+
+    @Override
+    public void refreshPage() {
+        loadData(dpDari.getText(), dpSampai.getText());
     }
 
     private void setupDateFilters() {

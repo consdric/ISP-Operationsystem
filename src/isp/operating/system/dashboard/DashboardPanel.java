@@ -1,6 +1,7 @@
 package isp.operating.system.dashboard;
 
 import isp.operating.system.DesignConstants;
+import isp.operating.system.RefreshablePanel;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableCellRenderer;
@@ -11,7 +12,7 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
 
-public class DashboardPanel extends JPanel {
+public class DashboardPanel extends JPanel implements RefreshablePanel {
     private static final Color ROW_EVEN = new Color(249, 250, 251);
     private static final Color ROW_ODD = Color.WHITE;
     private final DashboardRepository repository = new DashboardRepository();
@@ -29,6 +30,12 @@ public class DashboardPanel extends JPanel {
         if (!java.beans.Beans.isDesignTime()) {
             loadDashboardData();
         }
+    }
+
+    @Override
+    public void refreshPage() {
+        showTodayDate();
+        loadDashboardData();
     }
 
     private void showTodayDate() {

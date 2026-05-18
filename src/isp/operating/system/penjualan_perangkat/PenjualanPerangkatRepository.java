@@ -9,7 +9,9 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class PenjualanPerangkatRepository {
     private static final String SQL_FIND_ALL =
@@ -54,6 +56,23 @@ public class PenjualanPerangkatRepository {
         "INSERT INTO detail_penjualan (id_transaksi, id_barang, jumlah_beli, harga_satuan, subtotal) " +
         "VALUES (?, ?, ?, ?, ?)";
 
+    private static final String SQL_RESTORE_STOCK_FROM_DETAILS =
+        "UPDATE data_barang db " +
+        "JOIN ( " +
+        "    SELECT id_barang, SUM(jumlah_beli) AS total_jumlah " +
+        "    FROM detail_penjualan " +
+        "    WHERE id_transaksi = ? " +
+        "    GROUP BY id_barang " +
+        ") det ON db.id = det.id_barang " +
+        "SET db.stock = db.stock + det.total_jumlah";
+
+    private static final String SQL_DECREASE_STOCK =
+        "UPDATE data_barang SET stock = stock - ? " +
+        "WHERE id = ? AND stock >= ?";
+
+    private static final String SQL_FIND_BARANG_STOCK =
+        "SELECT nama, stock FROM data_barang WHERE id = ?";
+
     private static final String SQL_PELANGGAN_OPTIONS =
         "SELECT id, nama_pelanggan AS nama " +
         "FROM data_pelanggan " +
@@ -85,6 +104,7 @@ public class PenjualanPerangkatRepository {
         try (Connection connection = Koneksi.getConnection()) {
             connection.setAutoCommit(false);
             try {
+                restoreStockFromDetails(connection, transaksiId);
                 deleteDetails(connection, transaksiId);
                 try (PreparedStatement statement = connection.prepareStatement(SQL_DELETE_TRANSAKSI)) {
                     statement.setInt(1, transaksiId);
@@ -106,6 +126,7 @@ public class PenjualanPerangkatRepository {
             try {
                 int transaksiId = penjualan.getId();
                 if (penjualan.getId() > 0) {
+                    restoreStockFromDetails(connection, penjualan.getId());
                     updateTransaksi(connection, penjualan);
                     deleteDetails(connection, penjualan.getId());
                 } else {
@@ -204,7 +225,7 @@ public class PenjualanPerangkatRepository {
                 }
             }
         }
-        return 0;
+        throw new SQLException("Gagal membuat transaksi penjualan. ID transaksi tidak ditemukan.");
     }
 
     private void updateTransaksi(Connection connection, PenjualanPerangkat penjualan) throws SQLException {
@@ -226,15 +247,86 @@ public class PenjualanPerangkatRepository {
 
     private void insertDetails(Connection connection, int transaksiId, DefaultTableModel itemTableModel,
                                List<Integer> barangIds) throws SQLException {
+        validateDetailRows(itemTableModel, barangIds);
+        decreaseStockForItems(connection, itemTableModel, barangIds);
+
         try (PreparedStatement statement = connection.prepareStatement(SQL_INSERT_DETAIL)) {
             for (int i = 0; i < itemTableModel.getRowCount(); i++) {
                 statement.setInt(1, transaksiId);
                 statement.setInt(2, barangIds.get(i));
-                statement.setInt(3, Integer.parseInt(itemTableModel.getValueAt(i, 5).toString()));
+                statement.setInt(3, readJumlah(itemTableModel, i));
                 statement.setInt(4, cleanRupiah(itemTableModel.getValueAt(i, 4).toString()));
                 statement.setInt(5, cleanRupiah(itemTableModel.getValueAt(i, 6).toString()));
                 statement.executeUpdate();
             }
+        }
+    }
+
+    private void validateDetailRows(DefaultTableModel itemTableModel, List<Integer> barangIds) throws SQLException {
+        if (itemTableModel.getRowCount() != barangIds.size()) {
+            throw new SQLException("Data barang penjualan tidak lengkap. Silakan ulangi input penjualan.");
+        }
+    }
+
+    private void decreaseStockForItems(Connection connection, DefaultTableModel itemTableModel,
+                                       List<Integer> barangIds) throws SQLException {
+        Map<Integer, Integer> jumlahPerBarang = new HashMap<>();
+        for (int i = 0; i < itemTableModel.getRowCount(); i++) {
+            int barangId = barangIds.get(i);
+            int jumlah = readJumlah(itemTableModel, i);
+            Integer totalLama = jumlahPerBarang.get(barangId);
+            jumlahPerBarang.put(barangId, (totalLama == null ? 0 : totalLama) + jumlah);
+        }
+
+        for (Map.Entry<Integer, Integer> entry : jumlahPerBarang.entrySet()) {
+            decreaseStock(connection, entry.getKey(), entry.getValue());
+        }
+    }
+
+    private void decreaseStock(Connection connection, int barangId, int jumlah) throws SQLException {
+        // Syarat stock >= jumlah membuat database menolak stock minus secara atomic.
+        try (PreparedStatement statement = connection.prepareStatement(SQL_DECREASE_STOCK)) {
+            statement.setInt(1, jumlah);
+            statement.setInt(2, barangId);
+            statement.setInt(3, jumlah);
+            int updatedRows = statement.executeUpdate();
+            if (updatedRows == 0) {
+                throw createStockError(connection, barangId, jumlah);
+            }
+        }
+    }
+
+    private SQLException createStockError(Connection connection, int barangId, int jumlah) throws SQLException {
+        try (PreparedStatement statement = connection.prepareStatement(SQL_FIND_BARANG_STOCK)) {
+            statement.setInt(1, barangId);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                if (resultSet.next()) {
+                    return new SQLException("Stok tidak cukup untuk \"" + resultSet.getString("nama")
+                        + "\". Stok tersedia: " + resultSet.getInt("stock")
+                        + ", jumlah diminta: " + jumlah + ".");
+                }
+            }
+        }
+        return new SQLException("Barang dengan ID " + barangId + " tidak ditemukan.");
+    }
+
+    private void restoreStockFromDetails(Connection connection, int transaksiId) throws SQLException {
+        // Saat edit/hapus, stock transaksi lama dikembalikan dulu dalam transaksi yang sama.
+        try (PreparedStatement statement = connection.prepareStatement(SQL_RESTORE_STOCK_FROM_DETAILS)) {
+            statement.setInt(1, transaksiId);
+            statement.executeUpdate();
+        }
+    }
+
+    private int readJumlah(DefaultTableModel itemTableModel, int row) throws SQLException {
+        try {
+            int jumlah = Integer.parseInt(itemTableModel.getValueAt(row, 5).toString());
+            if (jumlah <= 0) {
+                throw new NumberFormatException();
+            }
+            return jumlah;
+        } catch (NumberFormatException e) {
+            throw new SQLException("Jumlah barang tidak valid pada baris " + (row + 1) + ".", e);
         }
     }
 

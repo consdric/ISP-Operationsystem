@@ -1,5 +1,6 @@
 package isp.operating.system;
 
+import isp.operating.system.login.LoginFrame;
 import javax.swing.*;
 
 public class Main {
