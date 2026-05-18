@@ -13,8 +13,8 @@ public class ReportGangguanRepository {
 
     private static final String SQL_FIND_IN_RANGE =
         "SELECT dt.nama AS teknisi, COUNT(g.id) AS total_laporan, " +
-        "SUM(CASE WHEN g.status_gangguan = 'Selesai' THEN 1 ELSE 0 END) AS selesai, " +
-        "SUM(CASE WHEN g.status_gangguan != 'Selesai' THEN 1 ELSE 0 END) AS pending " +
+        "SUM(CASE WHEN g.status_gangguan = 'Resolved' THEN 1 ELSE 0 END) AS selesai, " +
+        "SUM(CASE WHEN g.status_gangguan != 'Resolved' THEN 1 ELSE 0 END) AS pending " +
         "FROM data_teknisi dt " +
         "LEFT JOIN gangguan g ON dt.id = g.id_teknisi " +
         "WHERE g.tanggal_laporan BETWEEN STR_TO_DATE(?, '%d/%m/%Y') AND STR_TO_DATE(?, '%d/%m/%Y') " +
