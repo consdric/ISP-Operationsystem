@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="data_pelanggan" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="a7f8b9c0-d1e2-4f3b-8d9e-0f1a2b3c4d5e">
+	<property name="ireport.zoom" value="1.0"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="USER_DIVISI" class="java.lang.String"/>
+	<parameter name="USER_NAMA" class="java.lang.String"/>
+	<field name="no" class="java.lang.Integer"/>
+	<field name="namaPelanggan" class="java.lang.String"/>
+	<field name="status" class="java.lang.String"/>
+	<field name="paketInternet" class="java.lang.String"/>
+	<field name="tglPemasangan" class="java.lang.String"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band splitType="Stretch"/>
+	</title>
+	<pageHeader>
+		<band height="80" splitType="Stretch">
+			<staticText>
+				<reportElement x="0" y="20" width="555" height="30" uuid="b1c2d3e4-f5a6-4b7c-8d9e-0f1a2b3c4d5e"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="20" isBold="true"/>
+				</textElement>
+				<text><![CDATA[LAPORAN DATA PELANGGAN]]></text>
+			</staticText>
+			<textField pattern="dd/MM/yyyy">
+				<reportElement x="455" y="59" width="100" height="20" uuid="c2d3e4f5-a6b7-4c8d-9e0f-1a2b3c4d5e6f"/>
+				<textElement textAlignment="Right"/>
+				<textFieldExpression><![CDATA[new java.util.Date()]]></textFieldExpression>
+			</textField>
+		</band>
+	</pageHeader>
+	<columnHeader>
+		<band height="30" splitType="Stretch">
+			<staticText>
+				<reportElement x="0" y="0" width="50" height="30" uuid="d3e4f5a6-b7c8-4d9e-9e0f-1a2b3c4d5e6f"/>
+				<box>
+					<pen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[No]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="50" y="0" width="150" height="30" uuid="e4f5a6b7-c8d9-4e0f-8d9e-0f1a2b3c4d5e"/>
+				<box>
+					<pen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Nama Pelanggan]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="200" y="0" width="100" height="30" uuid="f5a6b7c8-d9e0-4f1a-8d9e-0f1a2b3c4d5e"/>
+				<box>
+					<pen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Status]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="300" y="0" width="130" height="30" uuid="a6b7c8d9-e0f1-4a2b-8d9e-0f1a2b3c4d5e"/>
+				<box>
+					<pen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Paket Internet]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="430" y="0" width="125" height="30" uuid="b6c7d8e9-f0a1-4b2c-9d0e-1f2a3b4c5d6e"/>
+				<box>
+					<pen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Tgl Pemasangan]]></text>
+			</staticText>
+		</band>
+	</columnHeader>
+	<detail>
+		<band height="20" splitType="Stretch">
+			<textField>
+				<reportElement x="0" y="0" width="50" height="20" uuid="b7c8d9e0-f1a2-4b3c-8d9e-0f1a2b3c4d5e"/>
+				<box leftPadding="5">
+					<pen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{no}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="50" y="0" width="150" height="20" uuid="c8d9e0f1-a2b3-4c4d-8d9e-0f1a2b3c4d5e"/>
+				<box leftPadding="5">
+					<pen lineWidth="1.0"/>
+				</box>
+				<textElement verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{namaPelanggan}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="200" y="0" width="100" height="20" uuid="d9e0f1a2-b3c4-4d5e-8d9e-0f1a2b3c4d5e"/>
+				<box leftPadding="5">
+					<pen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{status}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="300" y="0" width="130" height="20" uuid="e0f1a2b3-c4d5-4e6f-8d9e-0f1a2b3c4d5e"/>
+				<box leftPadding="5">
+					<pen lineWidth="1.0"/>
+				</box>
+				<textElement verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{paketInternet}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="430" y="0" width="125" height="20" uuid="f0a1b2c3-d4e5-4f6a-9d0e-1f2a3b4c5d6e"/>
+				<box leftPadding="5">
+					<pen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{tglPemasangan}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<pageFooter>
+            <band height="120" splitType="Stretch">
+
+                <!-- Tanggal -->
+                <textField>
+                    <reportElement x="300" y="10" width="255" height="20"
+                        uuid="f1a2b3c4-d5e6-4f7a-8d9e-0f1a2b3c4d5e"/>
+                    <textElement textAlignment="Center" verticalAlignment="Middle">
+                        <font size="11"/>
+                    </textElement>
+                    <textFieldExpression><![CDATA[
+                        "Jakarta, " +
+                        new java.text.SimpleDateFormat(
+                            "EEEE, dd MMMM yyyy",
+                            java.util.Locale.forLanguageTag("id-ID")
+                        ).format(new java.util.Date())
+                    ]]></textFieldExpression>
+                </textField>
+
+                <!-- Divisi -->
+                <textField>
+                    <reportElement x="300" y="30" width="255" height="20"
+                        uuid="e2f3a4b5-c6d7-4e8f-9a0b-1c2d3e4f5a6b"/>
+                    <textElement textAlignment="Center" verticalAlignment="Middle">
+                        <font size="11"/>
+                    </textElement>
+                    <textFieldExpression><![CDATA[$P{USER_DIVISI}]]></textFieldExpression>
+                </textField>
+
+                <!-- Nama -->
+                <textField>
+                    <reportElement x="300" y="80" width="255" height="20"
+                        uuid="d3e4f5a6-b7c8-4d9e-8f0a-1b2c3d4e5f6a"/>
+                    <textElement textAlignment="Center" verticalAlignment="Middle">
+                        <font size="11" isBold="true"/>
+                    </textElement>
+                    <textFieldExpression><![CDATA[
+                        "( " + $P{USER_NAMA} + " )"
+                    ]]></textFieldExpression>
+                </textField>
+
+            </band>
+        </pageFooter>
+</jasperReport>

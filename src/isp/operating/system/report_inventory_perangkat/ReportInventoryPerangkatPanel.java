@@ -13,8 +13,13 @@ import java.awt.Dimension;
 import java.util.ArrayList;
 import java.util.List;
 
+import isp.operating.system.util.JasperReportManager;
+import java.util.HashMap;
+
 public class ReportInventoryPerangkatPanel extends JPanel implements RefreshablePanel {
     private static final int ROWS_PER_PAGE = 15;
+
+    private javax.swing.JButton btnPrint;
 
     private DefaultTableModel tableModel;
     private final ReportInventoryRepository repository = new ReportInventoryRepository();
@@ -40,12 +45,57 @@ public class ReportInventoryPerangkatPanel extends JPanel implements Refreshable
     }
 
     private void setupButtons() {
-        btnExport.setFocusPainted(false);
-        btnExport.setOpaque(true);
-        btnExport.setContentAreaFilled(true);
-        btnExport.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 16, 0, 16));
-        btnExport.setMinimumSize(new Dimension(120, 36));
-        btnExport.setPreferredSize(new Dimension(120, 36));
+        styleHeaderButton(btnExport, DesignConstants.SUCCESS_COLOR);
+
+        btnPrint = new javax.swing.JButton("Print Report");
+        styleHeaderButton(btnPrint, DesignConstants.PRIMARY_BLUE);
+        
+        btnPrint.addActionListener(e -> {
+            HashMap<String, Object> parameters = new HashMap<>();
+            parameters.put("USER_DIVISI", "Divisi Warehouse");
+            parameters.put("USER_NAMA", "Staff Inventory");
+            JasperReportManager.showReportWithCollection("report_inventory", parameters, inventoryList);
+        });
+
+        // Add btnPrint to headerPanel programmatically
+        javax.swing.GroupLayout headerPanelLayout = (javax.swing.GroupLayout) headerPanel.getLayout();
+        headerPanelLayout.setHorizontalGroup(
+            headerPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(headerPanelLayout.createSequentialGroup()
+                .addGroup(headerPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(lblTitle)
+                    .addComponent(lblSubtitle))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(btnPrint, javax.swing.GroupLayout.PREFERRED_SIZE, 120, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(8, 8, 8)
+                .addComponent(btnExport, javax.swing.GroupLayout.PREFERRED_SIZE, 120, javax.swing.GroupLayout.PREFERRED_SIZE))
+        );
+        headerPanelLayout.setVerticalGroup(
+            headerPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(headerPanelLayout.createSequentialGroup()
+                .addComponent(lblTitle)
+                .addGap(4, 4, 4)
+                .addComponent(lblSubtitle)
+                .addGap(0, 0, Short.MAX_VALUE))
+            .addGroup(headerPanelLayout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(headerPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(btnExport, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnPrint, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+        );
+    }
+
+    private void styleHeaderButton(javax.swing.JButton button, java.awt.Color background) {
+        button.setBackground(background);
+        button.setFont(DesignConstants.FONT_BUTTON);
+        button.setForeground(java.awt.Color.WHITE);
+        button.setFocusPainted(false);
+        button.setOpaque(true);
+        button.setContentAreaFilled(true);
+        button.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 16, 0, 16));
+        button.setMinimumSize(new Dimension(120, 36));
+        button.setPreferredSize(new Dimension(120, 36));
     }
 
     private void setupTable() {
