@@ -55,6 +55,7 @@ public final class PanelStyleSupport {
         button.setMinimumSize(new Dimension(160, 36));
         button.setPreferredSize(new Dimension(160, 36));
         button.setFocusPainted(false);
+        button.setBorderPainted(false);
         button.setBorder(BorderFactory.createEmptyBorder(0, 16, 0, 16));
         button.setOpaque(true);
         button.setContentAreaFilled(true);

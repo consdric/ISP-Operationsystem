@@ -16,6 +16,12 @@ public class LoginFrame extends javax.swing.JFrame {
 
     public LoginFrame() {
         initComponents();
+        btnLogin.setBackground(new java.awt.Color(30, 64, 175));
+        btnLogin.setForeground(new java.awt.Color(255, 255, 255));
+        btnLogin.setOpaque(true);
+        btnLogin.setContentAreaFilled(true);
+        btnLogin.setBorderPainted(false);
+        btnLogin.setFocusPainted(false);
     }
 
     private void login() {
@@ -161,7 +167,6 @@ public class LoginFrame extends javax.swing.JFrame {
             }
         });
 
-        lblFooter.setFont(new java.awt.Font("Segoe UI", 0, 12)); // NOI18N
         lblFooter.setForeground(new java.awt.Color(148, 163, 184));
         lblFooter.setText("Gunakan akun yang sudah terdaftar di database.");
 
@@ -172,7 +177,7 @@ public class LoginFrame extends javax.swing.JFrame {
             .addComponent(lblTitle)
             .addComponent(lblSubtitle)
             .addComponent(lblUsername)
-            .addComponent(txtUsername, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addComponent(txtUsername, javax.swing.GroupLayout.DEFAULT_SIZE, 282, Short.MAX_VALUE)
             .addComponent(lblPassword)
             .addComponent(txtPassword, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
             .addComponent(btnLogin, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
@@ -206,7 +211,7 @@ public class LoginFrame extends javax.swing.JFrame {
             .addGroup(rootPanelLayout.createSequentialGroup()
                 .addComponent(brandPanel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addGap(20, 20, 20)
-                .addComponent(formPanel, javax.swing.GroupLayout.PREFERRED_SIZE, 340, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addComponent(formPanel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
         );
         rootPanelLayout.setVerticalGroup(
             rootPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)

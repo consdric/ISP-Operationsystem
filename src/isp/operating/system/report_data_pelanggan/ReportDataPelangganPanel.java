@@ -94,6 +94,7 @@ public class ReportDataPelangganPanel extends JPanel implements RefreshablePanel
         button.setFont(DesignConstants.FONT_BUTTON);
         button.setForeground(java.awt.Color.WHITE);
         button.setFocusPainted(false);
+        button.setBorderPainted(false);
         button.setOpaque(true);
         button.setContentAreaFilled(true);
         button.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 16, 0, 16));

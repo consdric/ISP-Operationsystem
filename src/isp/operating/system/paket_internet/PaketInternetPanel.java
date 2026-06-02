@@ -31,9 +31,12 @@ public class PaketInternetPanel extends javax.swing.JPanel implements Refreshabl
     }
 
     private void setupHeader() {
-        btnAdd.setFocusPainted(false);
-        btnAdd.setOpaque(true);
-        btnAdd.setContentAreaFilled(true);
+    btnAdd.setBackground(DesignConstants.PRIMARY_BLUE);
+    btnAdd.setForeground(java.awt.Color.WHITE);
+    btnAdd.setOpaque(true);
+    btnAdd.setContentAreaFilled(true);
+    btnAdd.setBorderPainted(false);
+    btnAdd.setFocusPainted(false);
     }
 
     private void setupCardContainer() {

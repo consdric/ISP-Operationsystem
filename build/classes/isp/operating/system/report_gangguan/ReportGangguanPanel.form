@@ -45,6 +45,7 @@
       <Properties>
         <Property name="opaque" type="boolean" value="false"/>
       </Properties>
+
       <Layout>
         <DimensionLayout dim="0">
           <Group type="103" groupAlignment="0" attributes="0">
@@ -130,6 +131,7 @@
       <AuxValues>
         <AuxValue name="JavaCodeGenerator_CreateCodeCustom" type="java.lang.String" value="new isp.operating.system.RoundedPanel(12, DesignConstants.SURFACE_COLOR)"/>
       </AuxValues>
+
       <Layout>
         <DimensionLayout dim="0">
           <Group type="103" groupAlignment="0" attributes="0">
@@ -194,6 +196,7 @@
               <Dimension value="[200, 36]"/>
             </Property>
           </Properties>
+
           <Layout class="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout"/>
         </Container>
         <Container class="javax.swing.JPanel" name="pnlSampai">
@@ -209,6 +212,7 @@
               <Dimension value="[200, 36]"/>
             </Property>
           </Properties>
+
           <Layout class="org.netbeans.modules.form.compat2.layouts.DesignBorderLayout"/>
         </Container>
         <Component class="javax.swing.JLabel" name="lblDari">
@@ -265,6 +269,7 @@
               <Border info="null"/>
             </Property>
           </Properties>
+
           <Layout class="org.netbeans.modules.form.compat2.layouts.support.JScrollPaneSupportLayout"/>
           <SubComponents>
             <Component class="javax.swing.JTable" name="table">
@@ -286,6 +291,7 @@
           <Properties>
             <Property name="opaque" type="boolean" value="false"/>
           </Properties>
+
           <Layout>
             <DimensionLayout dim="0">
               <Group type="103" groupAlignment="0" attributes="0">

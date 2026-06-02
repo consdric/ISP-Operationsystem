@@ -58,7 +58,7 @@
               <Group type="102" attributes="0">
                   <Component id="brandPanel" max="32767" attributes="0"/>
                   <EmptySpace min="-2" pref="20" max="-2" attributes="0"/>
-                  <Component id="formPanel" min="-2" pref="340" max="-2" attributes="0"/>
+                  <Component id="formPanel" min="-2" max="-2" attributes="0"/>
               </Group>
           </Group>
         </DimensionLayout>
@@ -125,7 +125,7 @@
                   <Component id="lblTitle" min="-2" max="-2" attributes="0"/>
                   <Component id="lblSubtitle" min="-2" max="-2" attributes="0"/>
                   <Component id="lblUsername" min="-2" max="-2" attributes="0"/>
-                  <Component id="txtUsername" max="32767" attributes="0"/>
+                  <Component id="txtUsername" pref="282" max="32767" attributes="0"/>
                   <Component id="lblPassword" min="-2" max="-2" attributes="0"/>
                   <Component id="txtPassword" max="32767" attributes="0"/>
                   <Component id="btnLogin" max="32767" attributes="0"/>
@@ -285,9 +285,6 @@
             </Component>
             <Component class="javax.swing.JLabel" name="lblFooter">
               <Properties>
-                <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
-                  <Font name="Segoe UI" size="12" style="0"/>
-                </Property>
                 <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
                   <Color blue="b8" green="a3" red="94" type="rgb"/>
                 </Property>
