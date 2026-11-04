@@ -1,1 +1,10 @@
+# Hasil build NetBeans
+/build/
 /dist/
+
+# Pengaturan pribadi per komputer
+/nbproject/private/
+db.properties
+
+# File sistem macOS
+.DS_Store
