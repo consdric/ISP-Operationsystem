@@ -172,36 +172,36 @@ INSERT INTO installasi (id_pelanggan, id_paket, id_teknisi, tanggal_pemasangan, 
 
 -- transaksi_penjualan (12 data) - id_pelanggan 1-30
 INSERT INTO transaksi_penjualan (id_pelanggan, tanggal_transaksi, total_bayar) VALUES
-(1, STR_TO_DATE('11/01/2026', '%d/%m/%Y'), 535000),
+(1, STR_TO_DATE('11/01/2026', '%d/%m/%Y'), 645000),
 (3, STR_TO_DATE('21/01/2026', '%d/%m/%Y'), 1200000),
-(5, STR_TO_DATE('06/02/2026', '%d/%m/%Y'), 375000),
-(7, STR_TO_DATE('16/02/2026', '%d/%m/%Y'), 2600000),
+(5, STR_TO_DATE('06/02/2026', '%d/%m/%Y'), 435000),
+(7, STR_TO_DATE('16/02/2026', '%d/%m/%Y'), 3300000),
 (9, STR_TO_DATE('02/03/2026', '%d/%m/%Y'), 450000),
-(2, STR_TO_DATE('16/01/2026', '%d/%m/%Y'), 3300000),
+(2, STR_TO_DATE('16/01/2026', '%d/%m/%Y'), 2170000),
 (11, STR_TO_DATE('11/03/2026', '%d/%m/%Y'), 750000),
-(14, STR_TO_DATE('21/03/2026', '%d/%m/%Y'), 175000),
-(17, STR_TO_DATE('02/04/2026', '%d/%m/%Y'), 480000),
-(20, STR_TO_DATE('29/04/2026', '%d/%m/%Y'), 1890000),
-(23, STR_TO_DATE('13/04/2026', '%d/%m/%Y'), 305000),
-(26, STR_TO_DATE('30/04/2026', '%d/%m/%Y'), 950000);
+(14, STR_TO_DATE('21/03/2026', '%d/%m/%Y'), 405000),
+(17, STR_TO_DATE('02/04/2026', '%d/%m/%Y'), 520000),
+(20, STR_TO_DATE('29/04/2026', '%d/%m/%Y'), 1910000),
+(23, STR_TO_DATE('13/04/2026', '%d/%m/%Y'), 350000),
+(26, STR_TO_DATE('30/04/2026', '%d/%m/%Y'), 1250000);
 
--- detail_penjualan (30 data) - id_transaksi 1-12, id_barang 1-20
+-- detail_penjualan (28 data) - id_transaksi 1-12, id_barang 1-20
 INSERT INTO detail_penjualan (id_transaksi, id_barang, jumlah_beli, harga_satuan, subtotal) VALUES
 -- Transaksi 1 (Andi - beli patch cord + konektor)
-(1, 9, 5, 25000, 125000),
+(1, 10, 5, 25000, 125000),
 (1, 14, 2, 85000, 170000),
 (1, 3, 1, 350000, 350000),
 -- Transaksi 2 (Budi - beli router)
 (2, 2, 1, 1200000, 1200000),
 -- Transaksi 3 (Rizky - beli kabel + alat)
-(3, 8, 1, 350000, 350000),
+(3, 9, 1, 350000, 350000),
 (3, 14, 1, 85000, 85000),
 -- Transaksi 4 (Hendra - beli switch + SFP)
 (4, 7, 1, 2500000, 2500000),
 (4, 17, 4, 200000, 800000),
 -- Transaksi 5 (Doni - beli modem)
 (5, 11, 1, 300000, 300000),
-(5, 9, 6, 25000, 150000),
+(5, 10, 6, 25000, 150000),
 -- Transaksi 6 (Siti - beli banyak alat)
 (6, 1, 2, 450000, 900000),
 (6, 4, 1, 850000, 850000),
@@ -211,7 +211,7 @@ INSERT INTO detail_penjualan (id_transaksi, id_barang, jumlah_beli, harga_satuan
 (7, 6, 1, 750000, 750000),
 -- Transaksi 8 (Citra - beli modem + kabel)
 (8, 12, 1, 280000, 280000),
-(8, 9, 5, 25000, 125000),
+(8, 10, 5, 25000, 125000),
 -- Transaksi 9 (Wahyu - beli router + konektor)
 (9, 3, 1, 350000, 350000),
 (9, 14, 2, 85000, 170000),
@@ -222,10 +222,10 @@ INSERT INTO detail_penjualan (id_transaksi, id_barang, jumlah_beli, harga_satuan
 (10, 17, 5, 200000, 1000000),
 -- Transaksi 11 (Galih - beli modem + patch cord)
 (11, 13, 1, 250000, 250000),
-(11, 9, 4, 25000, 100000),
+(11, 10, 4, 25000, 100000),
 -- Transaksi 12 (Yuli - beli kabel + UPS)
-(12, 8, 1, 350000, 350000),
-(12, 9, 6, 25000, 150000),
+(12, 9, 1, 350000, 350000),
+(12, 10, 6, 25000, 150000),
 (12, 20, 1, 750000, 750000);
 
 -- ============================================================
