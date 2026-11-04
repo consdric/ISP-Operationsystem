@@ -118,21 +118,21 @@ public class DataPelangganPanel extends JPanel implements RefreshablePanel {
         updateTable();
     }
 
-    private void btnAddActionPerformed(java.awt.event.ActionEvent evt) {
+    private void btnAddActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddActionPerformed
         openForm(null);
-    }
+    }//GEN-LAST:event_btnAddActionPerformed
 
-    private void btnPrevActionPerformed(java.awt.event.ActionEvent evt) {
+    private void btnPrevActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnPrevActionPerformed
         goToPage(currentPage - 1);
-    }
+    }//GEN-LAST:event_btnPrevActionPerformed
 
-    private void btnNextActionPerformed(java.awt.event.ActionEvent evt) {
+    private void btnNextActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnNextActionPerformed
         goToPage(currentPage + 1);
-    }
+    }//GEN-LAST:event_btnNextActionPerformed
 
-    private void txtSearchKeyReleased(java.awt.event.KeyEvent evt) {
+    private void txtSearchKeyReleased(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_txtSearchKeyReleased
         refreshData();
-    }
+    }//GEN-LAST:event_txtSearchKeyReleased
 
     private void openForm(Pelanggan pelanggan) {
         new FormPelanggan(
