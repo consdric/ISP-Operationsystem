@@ -49,12 +49,12 @@ Commands are based on the Ant build script:
 - **Soft Delete:** Use `is_delete = 0` or `is_delete IS NULL` in queries to respect soft-deleted records.
 
 ### Reports & Export
-- **Export:** Use `isp.operating.system.util.CSVExporter` for exporting JTable data to CSV files.
+- **Export:** Use `isp.operating.system.util.ReportExporter` to export full report data to CSV or Excel.
 - **Analytics:** Reports should focus on aggregated data (JOINs, GROUP BY) rather than simple raw data listings.
 
 ## Database Configuration
 
-Hardcoded in `src/isp/operating/system/Koneksi.java`:
+Read by `src/isp/operating/system/Koneksi.java` from `db.properties` in the project root (not in git, see `db.properties.example`). Defaults when the file is absent:
 - **URL:** `jdbc:mysql://localhost:3306/isp_db`
 - **User:** `root`
-- **Password:** `root`
+- **Password:** empty

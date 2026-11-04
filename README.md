@@ -31,13 +31,15 @@ Dibangun dengan **NetBeans IDE** dan **GUI Builder**, menggunakan database **MyS
 ## Cara Menjalankan
 
 ### Prasyarat
-1. **NetBeans IDE** (versi 12 keatas) dengan JDK 8+
+1. **NetBeans IDE** dengan JDK 25
 2. **MySQL Server** (XAMPP / Laragon / standalone)
-3. Database `isp_operating_system` sudah dibuat dan di-import
+3. Database `isp_db` sudah dibuat, lalu isi data contoh dengan `seed_dummy_data.sql`
+   (script ini menghapus data lama, kecuali tabel `users`)
 
 ### Langkah
 1. Buka NetBeans → `File → Open Project` → pilih folder project ini
-2. Sesuaikan koneksi database di `src/isp/operating/system/Koneksi.java`
+2. Salin `db.properties.example` menjadi `db.properties`, lalu sesuaikan dengan MySQL di komputer masing-masing.
+   File ini tidak ikut git, jadi password tiap anggota tim tidak saling menimpa.
 3. Klik kanan project → `Clean and Build`
 4. Klik kanan project → `Run`
 
@@ -139,7 +141,7 @@ Menyimpan semua konstanta desain dalam satu tempat:
 #### `Koneksi.java`
 Mengelola koneksi ke database MySQL.
 - Method `getConnection()` mengembalikan `java.sql.Connection`
-- Konfigurasi: `URL`, `USER`, `PASS` — ganti sesuai database lokal
+- Konfigurasi dibaca dari `db.properties` (`db.url`, `db.user`, `db.password`) di folder project
 - Dipanggil oleh semua Repository class
 
 #### `RefreshablePanel.java`
@@ -181,7 +183,7 @@ Asset gambar: `Login.png`, `LoginFull.png`, `LoginSmall.png`
 
 #### `dashboard/DashboardPanel.java` + `dashboard/DashboardPanel.form`
 Halaman utama setelah login. Menampilkan ringkasan bisnis:
-- **4 kartu statistik:** Pelanggan Aktif, Teknisi, Gangguan Open, Pendapatan Bulan Ini
+- **4 kartu statistik:** Pelanggan Aktif, Teknisi, Gangguan Proses, Pendapatan Bulan Ini
 - **Stok Menipis:** daftar perangkat dengan stok < 5 (dibangun dinamis)
 - **Performa Teknisi:** progress bar jumlah task tiap teknisi (dibangun dinamis)
 - **Aktivitas Terbaru:** tabel instalasi & gangguan terkini
@@ -190,7 +192,7 @@ Halaman utama setelah login. Menampilkan ringkasan bisnis:
 Query SQL untuk dashboard:
 - `countPelangganAktif()` — hitung pelanggan status Aktif
 - `countTeknisi()` — hitung total teknisi
-- `countGangguanOpen()` — hitung gangguan Open / On Process
+- `countGangguanOpen()` — hitung gangguan berstatus Proses
 - `revenueBulanIni()` — total pendapatan instalasi + penjualan bulan ini
 - `findLowStock()` — daftar barang stok < 5
 - `findTechPerformance()` — jumlah task per teknisi
@@ -347,11 +349,11 @@ Panel daftar gangguan.
 #### `gangguan/FormGangguan.java` + `.form`
 Form Tambah/Ubah gangguan.
 Input: Pelanggan, Teknisi, Tanggal Laporan (CalendarDatePicker),
-Keterangan, Status (Open / On Process / Resolved / Closed).
+Keterangan, Status (Proses / Selesai).
 
 #### `gangguan/GangguanTableStyler.java`
 Styling tabel gangguan: kolom Status dengan badge warna
-(Open=biru, On Process=kuning, Resolved=hijau, Closed=abu-abu).
+(Proses=kuning, Selesai=hijau).
 
 ---
 
@@ -477,9 +479,12 @@ Styling khusus untuk tabel report (lebih sederhana dari TableStyleSupport):
 
 #### `util/ReportExporter.java`
 Export data tabel ke file:
-- `export(table, parent)` — tampilkan dialog Save As
+- `export(table, rows, toRow, parent)` — tampilkan dialog Save As dan ekspor seluruh data laporan (bukan hanya halaman yang tampil)
 - Format: CSV (nilai dipisah koma) atau XLS (HTML table untuk Excel)
 - Method `saveAsCSV()` dan `saveAsExcel()`
+
+#### `util/Rupiah.java`
+Format uang dengan titik sebagai pemisah ribuan, apa pun bahasa komputer pengguna.
 
 ---
 
