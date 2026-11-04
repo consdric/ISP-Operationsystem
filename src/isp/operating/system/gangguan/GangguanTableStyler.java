@@ -89,13 +89,10 @@ public final class GangguanTableStyler {
             badge.setBorder(BorderFactory.createEmptyBorder(4, 12, 4, 12));
 
             String status = value == null ? "" : value.toString();
-            if ("Open".equals(status)) {
-                badge.setBackground(new Color(254, 226, 226));
-                badge.setForeground(DesignConstants.DANGER_COLOR);
-            } else if ("On Process".equals(status)) {
+            if ("Proses".equals(status)) {
                 badge.setBackground(new Color(254, 243, 199));
                 badge.setForeground(DesignConstants.WARNING_COLOR);
-            } else if ("Resolved".equals(status)) {
+            } else if ("Selesai".equals(status)) {
                 badge.setBackground(new Color(220, 252, 231));
                 badge.setForeground(DesignConstants.SUCCESS_COLOR);
             } else {

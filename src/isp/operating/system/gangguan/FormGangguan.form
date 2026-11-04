@@ -124,7 +124,7 @@
         <Component class="javax.swing.JComboBox" name="fStatus">
           <Properties>
             <Property name="model" type="javax.swing.ComboBoxModel" editor="org.netbeans.modules.form.RADConnectionPropertyEditor">
-              <Connection code="new javax.swing.DefaultComboBoxModel&lt;&gt;(new String[] { &quot;Open&quot;, &quot;On Process&quot;, &quot;Resolved&quot;, &quot;Closed&quot; })" type="code"/>
+              <Connection code="new javax.swing.DefaultComboBoxModel&lt;&gt;(new String[] { &quot;Proses&quot;, &quot;Selesai&quot; })" type="code"/>
             </Property>
           </Properties>
           <AuxValues>

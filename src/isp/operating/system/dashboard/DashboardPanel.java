@@ -476,7 +476,7 @@ public class DashboardPanel extends JPanel implements RefreshablePanel {
 
         lblGangguanTitle.setFont(DesignConstants.FONT_SMALL);
         lblGangguanTitle.setForeground(DesignConstants.TEXT_MUTED);
-        lblGangguanTitle.setText("Gangguan Open");
+        lblGangguanTitle.setText("Gangguan Proses");
 
         lblGangguanValue.setFont(new java.awt.Font("SansSerif", 1, 22)); // NOI18N
         lblGangguanValue.setForeground(DesignConstants.TEXT_COLOR);
@@ -984,10 +984,10 @@ public class DashboardPanel extends JPanel implements RefreshablePanel {
             l.setBorder(new EmptyBorder(2, 10, 2, 10));
 
             String status = String.valueOf(v);
-            if (status.equalsIgnoreCase("Selesai") || status.equalsIgnoreCase("Closed")) {
+            if (status.equalsIgnoreCase("Selesai")) {
                 l.setBackground(new Color(220, 252, 231));
                 l.setForeground(new Color(22, 163, 74));
-            } else if (status.equalsIgnoreCase("On Process")) {
+            } else if (status.equalsIgnoreCase("Proses")) {
                 l.setBackground(new Color(254, 243, 199));
                 l.setForeground(new Color(217, 119, 6));
             } else {

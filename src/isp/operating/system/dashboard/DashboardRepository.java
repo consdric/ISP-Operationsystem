@@ -23,7 +23,7 @@ public class DashboardRepository {
         "SELECT COUNT(*) FROM data_teknisi WHERE (is_delete IS NULL OR is_delete = 0)";
 
     private static final String SQL_COUNT_GANGGUAN_OPEN =
-        "SELECT COUNT(*) FROM gangguan WHERE status_gangguan IN ('Open','On Process')";
+        "SELECT COUNT(*) FROM gangguan WHERE status_gangguan = 'Proses'";
 
     private static final String SQL_REVENUE_INSTALASI_BULAN_INI =
         "SELECT COALESCE(SUM(biaya_pemasangan),0) FROM installasi " +
@@ -41,7 +41,7 @@ public class DashboardRepository {
         "SELECT dt.nama, " +
         "(SELECT COUNT(*) FROM installasi ins WHERE ins.id_teknisi = dt.id " +
         " AND ins.tanggal_pemasangan BETWEEN DATE_FORMAT(CURDATE() ,'%Y-%m-01') AND LAST_DAY(CURDATE())) + " +
-        "(SELECT COUNT(*) FROM gangguan g WHERE g.id_teknisi = dt.id AND g.status_gangguan = 'Closed' " +
+        "(SELECT COUNT(*) FROM gangguan g WHERE g.id_teknisi = dt.id AND g.status_gangguan = 'Selesai' " +
         " AND g.tanggal_laporan BETWEEN DATE_FORMAT(CURDATE() ,'%Y-%m-01') AND LAST_DAY(CURDATE())) as total " +
         "FROM data_teknisi dt WHERE (dt.is_delete IS NULL OR dt.is_delete = 0) " +
         "ORDER BY total DESC LIMIT 5";

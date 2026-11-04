@@ -211,7 +211,7 @@ public class FormGangguan extends JDialog {
 
         lStatus.setText("Status");
 
-        fStatus.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Open", "On Process", "Resolved", "Closed" }));
+        fStatus.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Proses", "Selesai" }));
 
         btnCancel.setText("Batal");
         btnCancel.addActionListener(new java.awt.event.ActionListener() {

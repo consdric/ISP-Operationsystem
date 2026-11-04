@@ -17,6 +17,10 @@ ALTER TABLE installasi AUTO_INCREMENT = 1;
 DELETE FROM gangguan;
 ALTER TABLE gangguan AUTO_INCREMENT = 1;
 
+-- Sesuaikan pilihan status gangguan: hanya 'Proses' & 'Selesai'
+ALTER TABLE gangguan
+    MODIFY COLUMN status_gangguan ENUM('Proses','Selesai') NOT NULL DEFAULT 'Proses';
+
 -- Hapus master tables
 DELETE FROM data_pelanggan;
 ALTER TABLE data_pelanggan AUTO_INCREMENT = 1;
@@ -117,31 +121,31 @@ INSERT INTO data_barang (nama, jenis, merk, stock, harga) VALUES
 
 -- gangguan (25 data) - id_pelanggan 1-30, id_teknisi 1-10
 INSERT INTO gangguan (id_pelanggan, id_teknisi, tanggal_laporan, keterangan, status_gangguan) VALUES
-(1, 1, STR_TO_DATE('01/03/2026', '%d/%m/%Y'), 'Internet putus sejak pagi, lampu LOS merah berkedip', 'Resolved'),
-(3, 2, STR_TO_DATE('02/03/2026', '%d/%m/%Y'), 'Koneksi lambat, speedtest hanya 2 Mbps padahal langganan 20 Mbps', 'Resolved'),
-(5, 3, STR_TO_DATE('05/03/2026', '%d/%m/%Y'), 'WiFi tidak muncul di daftar jaringan', 'Resolved'),
-(7, 4, STR_TO_DATE('08/03/2026', '%d/%m/%Y'), 'Indikator PON mati total', 'Resolved'),
-(2, 1, STR_TO_DATE('10/03/2026', '%d/%m/%Y'), 'Sering RTO (Request Time Out) saat browsing', 'Closed'),
-(9, 5, STR_TO_DATE('12/03/2026', '%d/%m/%Y'), 'Kabel fiber optik putus kena pohon tumbang', 'Resolved'),
-(11, 6, STR_TO_DATE('15/03/2026', '%d/%m/%Y'), 'Bandwidth tidak sesuai, upload lebih besar dari download', 'Resolved'),
-(13, 2, STR_TO_DATE('18/03/2026', '%d/%m/%Y'), 'Pelanggan komplain tidak bisa akses game online padahal paket gamer', 'Resolved'),
-(4, 7, STR_TO_DATE('20/03/2026', '%d/%m/%Y'), 'Modem sering restart sendiri setiap 30 menit', 'On Process'),
-(15, 8, STR_TO_DATE('22/03/2026', '%d/%m/%Y'), 'Kecepatan turun drastis di jam sibuk malam', 'Open'),
-(17, 3, STR_TO_DATE('25/03/2026', '%d/%m/%Y'), 'IP address tidak bisa didapatkan (APIPA)', 'Resolved'),
-(6, 9, STR_TO_DATE('28/03/2026', '%d/%m/%Y'), 'Tidak bisa streaming Netflix, buffering terus', 'Resolved'),
-(19, 4, STR_TO_DATE('01/04/2026', '%d/%m/%Y'), 'Ada suara bising di line telepon (jika pakai VoIP)', 'Open'),
-(8, 5, STR_TO_DATE('03/04/2026', '%d/%m/%Y'), 'Koneksi terputus saat hujan deras', 'On Process'),
-(21, 10, STR_TO_DATE('06/04/2026', '%d/%m/%Y'), 'Pelanggan pindah rumah, minta pemindahan jalur', 'On Process'),
-(10, 1, STR_TO_DATE('09/04/2026', '%d/%m/%Y'), 'Paket internet tidak sesuai, bandwidth dibatasi', 'Resolved'),
-(23, 6, STR_TO_DATE('12/04/2026', '%d/%m/%Y'), 'Modem tidak bisa login ke web admin', 'Resolved'),
-(12, 2, STR_TO_DATE('15/04/2026', '%d/%m/%Y'), 'Indikator internet warna merah, tidak bisa browsing', 'Open'),
-(14, 7, STR_TO_DATE('18/04/2026', '%d/%m/%Y'), 'Pelanggan minta upgrade kecepatan dari 10 ke 20 Mbps', 'On Process'),
-(25, 8, STR_TO_DATE('20/04/2026', '%d/%m/%Y'), 'Ping tinggi ke server game, di atas 300ms', 'Open'),
-(16, 9, STR_TO_DATE('22/04/2026', '%d/%m/%Y'), 'Rekening bulan lalu belum tercatat di sistem', 'Closed'),
-(18, 10, STR_TO_DATE('25/04/2026', '%d/%m/%Y'), 'Koneksi intermitten, kadang nyala kadang mati', 'On Process'),
-(20, 3, STR_TO_DATE('28/04/2026', '%d/%m/%Y'), 'Streaming Youtube sering buffer di resolusi 1080p', 'Open'),
-(22, 4, STR_TO_DATE('01/05/2026', '%d/%m/%Y'), 'Ada penurunan kecepatan setelah upgrade firmware modem', 'Open'),
-(24, 5, STR_TO_DATE('03/05/2026', '%d/%m/%Y'), 'Semua lampu indikator modem mati, tidak ada power', 'On Process');
+(1, 1, STR_TO_DATE('01/03/2026', '%d/%m/%Y'), 'Internet putus sejak pagi, lampu LOS merah berkedip', 'Selesai'),
+(3, 2, STR_TO_DATE('02/03/2026', '%d/%m/%Y'), 'Koneksi lambat, speedtest hanya 2 Mbps padahal langganan 20 Mbps', 'Selesai'),
+(5, 3, STR_TO_DATE('05/03/2026', '%d/%m/%Y'), 'WiFi tidak muncul di daftar jaringan', 'Selesai'),
+(7, 4, STR_TO_DATE('08/03/2026', '%d/%m/%Y'), 'Indikator PON mati total', 'Selesai'),
+(2, 1, STR_TO_DATE('10/03/2026', '%d/%m/%Y'), 'Sering RTO (Request Time Out) saat browsing', 'Selesai'),
+(9, 5, STR_TO_DATE('12/03/2026', '%d/%m/%Y'), 'Kabel fiber optik putus kena pohon tumbang', 'Selesai'),
+(11, 6, STR_TO_DATE('15/03/2026', '%d/%m/%Y'), 'Bandwidth tidak sesuai, upload lebih besar dari download', 'Selesai'),
+(13, 2, STR_TO_DATE('18/03/2026', '%d/%m/%Y'), 'Pelanggan komplain tidak bisa akses game online padahal paket gamer', 'Selesai'),
+(4, 7, STR_TO_DATE('20/03/2026', '%d/%m/%Y'), 'Modem sering restart sendiri setiap 30 menit', 'Proses'),
+(15, 8, STR_TO_DATE('22/03/2026', '%d/%m/%Y'), 'Kecepatan turun drastis di jam sibuk malam', 'Proses'),
+(17, 3, STR_TO_DATE('25/03/2026', '%d/%m/%Y'), 'IP address tidak bisa didapatkan (APIPA)', 'Selesai'),
+(6, 9, STR_TO_DATE('28/03/2026', '%d/%m/%Y'), 'Tidak bisa streaming Netflix, buffering terus', 'Selesai'),
+(19, 4, STR_TO_DATE('01/04/2026', '%d/%m/%Y'), 'Ada suara bising di line telepon (jika pakai VoIP)', 'Proses'),
+(8, 5, STR_TO_DATE('03/04/2026', '%d/%m/%Y'), 'Koneksi terputus saat hujan deras', 'Proses'),
+(21, 10, STR_TO_DATE('06/04/2026', '%d/%m/%Y'), 'Pelanggan pindah rumah, minta pemindahan jalur', 'Proses'),
+(10, 1, STR_TO_DATE('09/04/2026', '%d/%m/%Y'), 'Paket internet tidak sesuai, bandwidth dibatasi', 'Selesai'),
+(23, 6, STR_TO_DATE('12/04/2026', '%d/%m/%Y'), 'Modem tidak bisa login ke web admin', 'Selesai'),
+(12, 2, STR_TO_DATE('15/04/2026', '%d/%m/%Y'), 'Indikator internet warna merah, tidak bisa browsing', 'Proses'),
+(14, 7, STR_TO_DATE('18/04/2026', '%d/%m/%Y'), 'Pelanggan minta upgrade kecepatan dari 10 ke 20 Mbps', 'Proses'),
+(25, 8, STR_TO_DATE('20/04/2026', '%d/%m/%Y'), 'Ping tinggi ke server game, di atas 300ms', 'Proses'),
+(16, 9, STR_TO_DATE('22/04/2026', '%d/%m/%Y'), 'Rekening bulan lalu belum tercatat di sistem', 'Selesai'),
+(18, 10, STR_TO_DATE('25/04/2026', '%d/%m/%Y'), 'Koneksi intermitten, kadang nyala kadang mati', 'Proses'),
+(20, 3, STR_TO_DATE('28/04/2026', '%d/%m/%Y'), 'Streaming Youtube sering buffer di resolusi 1080p', 'Proses'),
+(22, 4, STR_TO_DATE('01/05/2026', '%d/%m/%Y'), 'Ada penurunan kecepatan setelah upgrade firmware modem', 'Proses'),
+(24, 5, STR_TO_DATE('03/05/2026', '%d/%m/%Y'), 'Semua lampu indikator modem mati, tidak ada power', 'Proses');
 
 -- installasi (20 data) - id_pelanggan 1-30, id_paket 1-8, id_teknisi 1-10
 INSERT INTO installasi (id_pelanggan, id_paket, id_teknisi, tanggal_pemasangan, biaya_pemasangan, keterangan) VALUES
