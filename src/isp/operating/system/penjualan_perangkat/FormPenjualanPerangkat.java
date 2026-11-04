@@ -17,6 +17,8 @@ import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.Frame;
 import java.sql.SQLException;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -141,7 +143,8 @@ public class FormPenjualanPerangkat extends JDialog {
             return;
         }
 
-        selectPelanggan(existing.getIdPelanggan());
+        selectPelanggan(existing.getIdPelanggan(), existing.getNamaPelanggan());
+        fillTanggal();
 
         DefaultTableModel itemTableModel = (DefaultTableModel) itemTable.getModel();
         for (DetailPenjualan detail : existing.getDetails()) {
@@ -159,7 +162,19 @@ public class FormPenjualanPerangkat extends JDialog {
         recalculateTotal();
     }
 
-    private void selectPelanggan(int pelangganId) {
+    private void fillTanggal() {
+        String tanggal = existing.getTanggalTransaksi();
+        if (tanggal == null || tanggal.isEmpty()) {
+            return;
+        }
+
+        try {
+            dpTanggal.setDate(new SimpleDateFormat("dd/MM/yyyy").parse(tanggal));
+        } catch (ParseException ignored) {
+        }
+    }
+
+    private void selectPelanggan(int pelangganId, String namaPelanggan) {
         for (int i = 0; i < fPelanggan.getItemCount(); i++) {
             PenjualanPerangkatRepository.PelangganOption option = fPelanggan.getItemAt(i);
             if (option != null && option.getId() == pelangganId) {
@@ -167,6 +182,11 @@ public class FormPenjualanPerangkat extends JDialog {
                 return;
             }
         }
+
+        // Data lama sudah dihapus (soft delete) sehingga tidak ada di pilihan. Tetap
+        // dipertahankan supaya relasinya tidak berganti diam-diam saat disimpan.
+        fPelanggan.addItem(new PenjualanPerangkatRepository.PelangganOption(pelangganId, namaPelanggan + " (dihapus)"));
+        fPelanggan.setSelectedIndex(fPelanggan.getItemCount() - 1);
     }
 
     private void addBarang() {
@@ -217,7 +237,7 @@ public class FormPenjualanPerangkat extends JDialog {
 
     private void recalculateTotal() {
         DefaultTableModel itemTableModel = (DefaultTableModel) itemTable.getModel();
-        int total = 0;
+        long total = 0;
         for (int i = 0; i < itemTableModel.getRowCount(); i++) {
             total += cleanRupiah(itemTableModel.getValueAt(i, 6).toString());
         }
@@ -284,12 +304,12 @@ public class FormPenjualanPerangkat extends JDialog {
         return "Rp " + String.format("%,.0f", value).replace(",", ".");
     }
 
-    private int cleanRupiah(String value) {
+    private long cleanRupiah(String value) {
         String numberOnly = value == null ? "" : value.replaceAll("[^0-9]", "");
         if (numberOnly.isEmpty()) {
             return 0;
         }
-        return Integer.parseInt(numberOnly);
+        return Long.parseLong(numberOnly);
     }
 
     @SuppressWarnings("unchecked")

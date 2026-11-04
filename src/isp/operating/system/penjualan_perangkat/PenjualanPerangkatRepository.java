@@ -217,7 +217,7 @@ public class PenjualanPerangkatRepository {
         try (PreparedStatement statement = connection.prepareStatement(SQL_INSERT_TRANSAKSI, Statement.RETURN_GENERATED_KEYS)) {
             statement.setInt(1, penjualan.getIdPelanggan());
             statement.setString(2, penjualan.getTanggalTransaksi());
-            statement.setInt(3, cleanRupiah(penjualan.getTotalBayar()));
+            statement.setLong(3, cleanRupiah(penjualan.getTotalBayar()));
             statement.executeUpdate();
             try (ResultSet generatedKeys = statement.getGeneratedKeys()) {
                 if (generatedKeys.next()) {
@@ -232,7 +232,7 @@ public class PenjualanPerangkatRepository {
         try (PreparedStatement statement = connection.prepareStatement(SQL_UPDATE_TRANSAKSI)) {
             statement.setInt(1, penjualan.getIdPelanggan());
             statement.setString(2, penjualan.getTanggalTransaksi());
-            statement.setInt(3, cleanRupiah(penjualan.getTotalBayar()));
+            statement.setLong(3, cleanRupiah(penjualan.getTotalBayar()));
             statement.setInt(4, penjualan.getId());
             statement.executeUpdate();
         }
@@ -255,8 +255,8 @@ public class PenjualanPerangkatRepository {
                 statement.setInt(1, transaksiId);
                 statement.setInt(2, barangIds.get(i));
                 statement.setInt(3, readJumlah(itemTableModel, i));
-                statement.setInt(4, cleanRupiah(itemTableModel.getValueAt(i, 4).toString()));
-                statement.setInt(5, cleanRupiah(itemTableModel.getValueAt(i, 6).toString()));
+                statement.setLong(4, cleanRupiah(itemTableModel.getValueAt(i, 4).toString()));
+                statement.setLong(5, cleanRupiah(itemTableModel.getValueAt(i, 6).toString()));
                 statement.executeUpdate();
             }
         }
@@ -334,12 +334,12 @@ public class PenjualanPerangkatRepository {
         return "Rp " + String.format("%,.0f", value).replace(",", ".");
     }
 
-    private int cleanRupiah(String value) {
+    private long cleanRupiah(String value) {
         String numberOnly = value == null ? "" : value.replaceAll("[^0-9]", "");
         if (numberOnly.isEmpty()) {
             return 0;
         }
-        return Integer.parseInt(numberOnly);
+        return Long.parseLong(numberOnly);
     }
 
     public static class PelangganOption {

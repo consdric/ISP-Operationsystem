@@ -107,9 +107,14 @@ public class PelangganRepository {
 
     private void fillStatement(PreparedStatement statement, Pelanggan pelanggan) throws SQLException {
         statement.setString(1, pelanggan.getNama());
-        statement.setString(2, pelanggan.getEmail());
+        statement.setString(2, emptyToNull(pelanggan.getEmail()));
         statement.setString(3, pelanggan.getNoTelepon());
         statement.setString(4, pelanggan.getAlamat());
         statement.setString(5, pelanggan.getStatus());
+    }
+
+    private String emptyToNull(String value) {
+        // Kolom email UNIQUE: NULL boleh berulang, sedangkan string kosong dianggap duplikat.
+        return value == null || value.isEmpty() ? null : value;
     }
 }

@@ -74,8 +74,8 @@ public class FormGangguan extends JDialog {
             return;
         }
 
-        selectComboItem(fPelanggan, existing.getIdPelanggan());
-        selectComboItem(fTeknisi, existing.getIdTeknisi());
+        selectComboItem(fPelanggan, existing.getIdPelanggan(), existing.getNamaPelanggan());
+        selectComboItem(fTeknisi, existing.getIdTeknisi(), existing.getNamaTeknisi());
         fKeterangan.setText(existing.getKeterangan());
         fStatus.setSelectedItem(existing.getStatusGangguan());
 
@@ -88,7 +88,8 @@ public class FormGangguan extends JDialog {
         }
     }
 
-    private void selectComboItem(javax.swing.JComboBox<GangguanRepository.ComboItem> comboBox, int selectedId) {
+    private void selectComboItem(javax.swing.JComboBox<GangguanRepository.ComboItem> comboBox,
+                                 int selectedId, String label) {
         for (int i = 0; i < comboBox.getItemCount(); i++) {
             GangguanRepository.ComboItem item = comboBox.getItemAt(i);
             if (item != null && item.getId() == selectedId) {
@@ -96,6 +97,11 @@ public class FormGangguan extends JDialog {
                 return;
             }
         }
+
+        // Data lama sudah dihapus (soft delete) sehingga tidak ada di pilihan. Tetap
+        // dipertahankan supaya relasinya tidak berganti diam-diam saat disimpan.
+        comboBox.addItem(new GangguanRepository.ComboItem(selectedId, label + " (dihapus)"));
+        comboBox.setSelectedIndex(comboBox.getItemCount() - 1);
     }
 
     private Gangguan readFormData() {

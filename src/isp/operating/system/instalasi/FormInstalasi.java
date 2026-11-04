@@ -80,9 +80,9 @@ public class FormInstalasi extends JDialog {
             return;
         }
 
-        selectComboItem(fPelanggan, existing.getIdPelanggan());
-        selectComboItem(fPaket, existing.getIdPaket());
-        selectComboItem(fTeknisi, existing.getIdTeknisi());
+        selectComboItem(fPelanggan, existing.getIdPelanggan(), existing.getNamaPelanggan());
+        selectComboItem(fPaket, existing.getIdPaket(), existing.getNamaPaket());
+        selectComboItem(fTeknisi, existing.getIdTeknisi(), existing.getNamaTeknisi());
         fBiaya.setText(existing.getBiayaPemasangan());
         fKeterangan.setText(existing.getKeterangan());
 
@@ -95,7 +95,8 @@ public class FormInstalasi extends JDialog {
         }
     }
 
-    private void selectComboItem(javax.swing.JComboBox<InstalasiRepository.ComboItem> comboBox, int selectedId) {
+    private void selectComboItem(javax.swing.JComboBox<InstalasiRepository.ComboItem> comboBox,
+                                 int selectedId, String label) {
         for (int i = 0; i < comboBox.getItemCount(); i++) {
             InstalasiRepository.ComboItem item = comboBox.getItemAt(i);
             if (item != null && item.getId() == selectedId) {
@@ -103,6 +104,11 @@ public class FormInstalasi extends JDialog {
                 return;
             }
         }
+
+        // Data lama sudah dihapus (soft delete) sehingga tidak ada di pilihan. Tetap
+        // dipertahankan supaya relasinya tidak berganti diam-diam saat disimpan.
+        comboBox.addItem(new InstalasiRepository.ComboItem(selectedId, label + " (dihapus)"));
+        comboBox.setSelectedIndex(comboBox.getItemCount() - 1);
     }
 
     private Instalasi readFormData() {

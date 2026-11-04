@@ -2,6 +2,8 @@ package isp.operating.system.instalasi;
 
 import isp.operating.system.Koneksi;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -155,9 +157,16 @@ public class InstalasiRepository {
         instalasi.setIdTeknisi(resultSet.getInt("id_teknisi"));
         instalasi.setNamaTeknisi(resultSet.getString("nama_teknisi"));
         instalasi.setTanggalPemasangan(resultSet.getString("tanggal_pemasangan"));
-        instalasi.setBiayaPemasangan(resultSet.getString("biaya_pemasangan"));
+        instalasi.setBiayaPemasangan(readBiaya(resultSet));
         instalasi.setKeterangan(resultSet.getString("keterangan"));
         return instalasi;
+    }
+
+    private String readBiaya(ResultSet resultSet) throws SQLException {
+        // Kolom DECIMAL(12,2) terbaca "500000.00". Titiknya akan dibuang cleanBiaya()
+        // sehingga tanpa pembulatan ini biaya menjadi 100x lipat setiap kali diedit.
+        BigDecimal biaya = resultSet.getBigDecimal("biaya_pemasangan");
+        return biaya == null ? "" : biaya.setScale(0, RoundingMode.HALF_UP).toPlainString();
     }
 
     private List<ComboItem> readComboItems(String sql) throws SQLException {

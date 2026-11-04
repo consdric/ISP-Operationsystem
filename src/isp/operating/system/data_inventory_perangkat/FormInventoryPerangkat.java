@@ -67,17 +67,31 @@ public class FormInventoryPerangkat extends JDialog {
         try {
             return Integer.parseInt(fStok.getText().trim());
         } catch (NumberFormatException e) {
-            return 0;
+            return -1;
         }
     }
 
     private boolean isInputValid(InventoryPerangkat perangkat) {
-        if (!perangkat.getNama().isEmpty()) {
-            return true;
+        if (perangkat.getNama().isEmpty()) {
+            showWarning("Nama perangkat tidak boleh kosong.");
+            fNama.requestFocus();
+            return false;
         }
-        JOptionPane.showMessageDialog(this, "Nama perangkat tidak boleh kosong.", "Peringatan", JOptionPane.WARNING_MESSAGE);
-        fNama.requestFocus();
-        return false;
+        if (perangkat.getStock() < 0) {
+            showWarning("Stok harus berupa angka bulat, minimal 0.");
+            fStok.requestFocus();
+            return false;
+        }
+        if (perangkat.getHarga().replaceAll("[^0-9]", "").isEmpty()) {
+            showWarning("Harga harus diisi dengan angka.");
+            fHarga.requestFocus();
+            return false;
+        }
+        return true;
+    }
+
+    private void showWarning(String message) {
+        JOptionPane.showMessageDialog(this, message, "Peringatan", JOptionPane.WARNING_MESSAGE);
     }
 
     private void savePerangkat() {

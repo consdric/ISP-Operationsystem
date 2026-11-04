@@ -55,6 +55,12 @@ public class FormPaketInternet extends JDialog {
             return false;
         }
 
+        if (fHarga.getText().replaceAll("[^0-9]", "").isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Harga harus diisi dengan angka.", "Peringatan", JOptionPane.WARNING_MESSAGE);
+            fHarga.requestFocus();
+            return false;
+        }
+
         return true;
     }
 
