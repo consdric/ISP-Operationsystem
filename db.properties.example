@@ -1,0 +1,5 @@
+# Salin file ini menjadi db.properties lalu sesuaikan dengan MySQL di komputer masing-masing.
+# db.properties tidak ikut git, jadi aman diubah tanpa mengganggu anggota tim lain.
+db.url=jdbc:mysql://localhost:3306/isp_db
+db.user=root
+db.password=
