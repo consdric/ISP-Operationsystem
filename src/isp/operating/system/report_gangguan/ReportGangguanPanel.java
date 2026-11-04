@@ -5,6 +5,7 @@ import isp.operating.system.DesignConstants;
 import isp.operating.system.RefreshablePanel;
 import isp.operating.system.RoundedPanel;
 import isp.operating.system.util.ReportTableStyler;
+import isp.operating.system.util.DialogHelper;
 import isp.operating.system.util.ReportExporter;
 import isp.operating.system.util.PaginationHelper;
 
@@ -12,6 +13,7 @@ import javax.swing.JPanel;
 import javax.swing.table.DefaultTableModel;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -125,10 +127,10 @@ public class ReportGangguanPanel extends JPanel implements RefreshablePanel {
     }
 
     private void loadData(String dari, String sampai) {
-        gangguList.clear();
-
         try {
-            gangguList.addAll(repository.findInRange(dari, sampai));
+            List<ReportGangguan> rows = repository.findInRange(dari, sampai);
+            gangguList.clear();
+            gangguList.addAll(rows);
             currentPage = 1;
 
             int totalLaporan = 0;
@@ -145,8 +147,8 @@ public class ReportGangguanPanel extends JPanel implements RefreshablePanel {
             lblSummaryPending.setText("Pending: " + totalPending);
 
             updateTable();
-        } catch (Exception e) {
-            e.printStackTrace();
+        } catch (SQLException e) {
+            DialogHelper.showDatabaseError(this, "Gagal memuat laporan gangguan", e);
         }
     }
 
@@ -157,18 +159,21 @@ public class ReportGangguanPanel extends JPanel implements RefreshablePanel {
         int endIndex = PaginationHelper.endIndex(currentPage, ROWS_PER_PAGE, gangguList.size());
 
         for (int i = startIndex; i < endIndex; i++) {
-            ReportGangguan row = gangguList.get(i);
-            tableModel.addRow(new Object[]{
-                row.getNo(),
-                row.getNamaTeknisi(),
-                row.getTotalLaporan(),
-                row.getSelesai(),
-                row.getPending()
-            });
+            tableModel.addRow(toTableRow(gangguList.get(i)));
         }
 
         updatePageInfo(startIndex, endIndex);
         updatePaginationButtons();
+    }
+
+    private Object[] toTableRow(ReportGangguan row) {
+        return new Object[]{
+            row.getNo(),
+            row.getNamaTeknisi(),
+            row.getTotalLaporan(),
+            row.getSelesai(),
+            row.getPending()
+        };
     }
 
     private void updatePageInfo(int startIndex, int endIndex) {
@@ -419,7 +424,7 @@ public class ReportGangguanPanel extends JPanel implements RefreshablePanel {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnExportActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnExportActionPerformed
-        ReportExporter.export(table, this);
+        ReportExporter.export(table, gangguList, this::toTableRow, this);
     }//GEN-LAST:event_btnExportActionPerformed
 
     private void btnTampilkanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTampilkanActionPerformed

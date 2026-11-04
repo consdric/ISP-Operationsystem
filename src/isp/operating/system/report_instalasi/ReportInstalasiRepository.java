@@ -16,6 +16,7 @@ public class ReportInstalasiRepository {
         "FROM data_paket_internet pi " +
         "LEFT JOIN installasi ins ON pi.id = ins.id_paket " +
         "AND ins.tanggal_pemasangan BETWEEN STR_TO_DATE(?, '%d/%m/%Y') AND STR_TO_DATE(?, '%d/%m/%Y') " +
+        "WHERE pi.is_delete IS NULL OR pi.is_delete = 0 OR ins.id IS NOT NULL " +
         "GROUP BY pi.id, pi.nama";
 
     public List<ReportInstalasi> findInRange(String dari, String sampai) throws SQLException {

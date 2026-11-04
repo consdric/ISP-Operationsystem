@@ -3,6 +3,7 @@ package isp.operating.system.report_data_pelanggan;
 import isp.operating.system.DesignConstants;
 import isp.operating.system.RefreshablePanel;
 import isp.operating.system.util.ReportTableStyler;
+import isp.operating.system.util.DialogHelper;
 import isp.operating.system.util.ReportExporter;
 import isp.operating.system.util.PaginationHelper;
 
@@ -10,6 +11,7 @@ import javax.swing.DefaultComboBoxModel;
 import javax.swing.JPanel;
 import javax.swing.table.DefaultTableModel;
 import java.awt.Dimension;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -143,14 +145,14 @@ public class ReportDataPelangganPanel extends JPanel implements RefreshablePanel
     }
 
     private void loadData(String statusFilter) {
-        pelangganList.clear();
-
         try {
-            pelangganList.addAll(repository.find(statusFilter));
+            List<ReportPelanggan> rows = repository.find(statusFilter);
+            pelangganList.clear();
+            pelangganList.addAll(rows);
             currentPage = 1;
             updateTable();
-        } catch (Exception e) {
-            e.printStackTrace();
+        } catch (SQLException e) {
+            DialogHelper.showDatabaseError(this, "Gagal memuat laporan pelanggan", e);
         }
     }
 
@@ -161,19 +163,27 @@ public class ReportDataPelangganPanel extends JPanel implements RefreshablePanel
         int endIndex = PaginationHelper.endIndex(currentPage, ROWS_PER_PAGE, pelangganList.size());
 
         for (int i = startIndex; i < endIndex; i++) {
-            ReportPelanggan row = pelangganList.get(i);
-            tableModel.addRow(new Object[]{
-                row.getNo(),
-                row.getNamaPelanggan(),
-                row.getStatus(),
-                row.getPaketInternet(),
-                row.getTglPemasangan()
-            });
+            tableModel.addRow(toTableRow(pelangganList.get(i)));
         }
 
-        lblSummaryTotal.setText("Total Pelanggan: " + pelangganList.size());
+        lblSummaryTotal.setText("Total Pelanggan: " + countPelanggan());
         updatePageInfo(startIndex, endIndex);
         updatePaginationButtons();
+    }
+
+    private Object[] toTableRow(ReportPelanggan row) {
+        return new Object[]{
+            row.getNo(),
+            row.getNamaPelanggan(),
+            row.getStatus(),
+            row.getPaketInternet(),
+            row.getTglPemasangan()
+        };
+    }
+
+    private long countPelanggan() {
+        // Pelanggan dengan beberapa instalasi muncul di beberapa baris, tetapi dihitung satu.
+        return pelangganList.stream().map(ReportPelanggan::getIdPelanggan).distinct().count();
     }
 
     private void updatePageInfo(int startIndex, int endIndex) {
@@ -403,7 +413,7 @@ public class ReportDataPelangganPanel extends JPanel implements RefreshablePanel
     }//GEN-LAST:event_cmbStatusActionPerformed
 
     private void btnExportActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnExportActionPerformed
-        ReportExporter.export(table, this);
+        ReportExporter.export(table, pelangganList, this::toTableRow, this);
     }//GEN-LAST:event_btnExportActionPerformed
 
     private void btnPrevActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnPrevActionPerformed

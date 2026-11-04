@@ -4,12 +4,15 @@ import isp.operating.system.DesignConstants;
 import isp.operating.system.RefreshablePanel;
 import isp.operating.system.RoundedPanel;
 import isp.operating.system.util.ReportTableStyler;
+import isp.operating.system.util.DialogHelper;
 import isp.operating.system.util.ReportExporter;
 import isp.operating.system.util.PaginationHelper;
+import isp.operating.system.util.Rupiah;
 
 import javax.swing.JPanel;
 import javax.swing.table.DefaultTableModel;
 import java.awt.Dimension;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -115,10 +118,10 @@ public class ReportInventoryPerangkatPanel extends JPanel implements Refreshable
     }
 
     private void loadData() {
-        inventoryList.clear();
-
         try {
-            inventoryList.addAll(repository.findAll());
+            List<ReportInventory> rows = repository.findAll();
+            inventoryList.clear();
+            inventoryList.addAll(rows);
             currentPage = 1;
 
             long totalNilaiAset = 0;
@@ -126,10 +129,10 @@ public class ReportInventoryPerangkatPanel extends JPanel implements Refreshable
                 totalNilaiAset += row.getEstimasiNilaiAset();
             }
 
-            lblTotalNilaiAset.setText("Total Nilai Aset: Rp " + String.format("%,d", totalNilaiAset));
+            lblTotalNilaiAset.setText("Total Nilai Aset: " + Rupiah.format(totalNilaiAset));
             updateTable();
-        } catch (Exception e) {
-            e.printStackTrace();
+        } catch (SQLException e) {
+            DialogHelper.showDatabaseError(this, "Gagal memuat laporan inventory", e);
         }
     }
 
@@ -140,20 +143,23 @@ public class ReportInventoryPerangkatPanel extends JPanel implements Refreshable
         int endIndex = PaginationHelper.endIndex(currentPage, ROWS_PER_PAGE, inventoryList.size());
 
         for (int i = startIndex; i < endIndex; i++) {
-            ReportInventory row = inventoryList.get(i);
-            tableModel.addRow(new Object[]{
-                row.getNo(),
-                row.getNamaBarang(),
-                row.getJenis(),
-                row.getMerk(),
-                row.getSisaStok(),
-                row.getTotalTerjual(),
-                String.format("Rp %,d", row.getEstimasiNilaiAset())
-            });
+            tableModel.addRow(toTableRow(inventoryList.get(i)));
         }
 
         updatePageInfo(startIndex, endIndex);
         updatePaginationButtons();
+    }
+
+    private Object[] toTableRow(ReportInventory row) {
+        return new Object[]{
+            row.getNo(),
+            row.getNamaBarang(),
+            row.getJenis(),
+            row.getMerk(),
+            row.getSisaStok(),
+            row.getTotalTerjual(),
+            Rupiah.format(row.getEstimasiNilaiAset())
+        };
     }
 
     private void updatePageInfo(int startIndex, int endIndex) {
@@ -344,7 +350,7 @@ public class ReportInventoryPerangkatPanel extends JPanel implements Refreshable
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnExportActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnExportActionPerformed
-        ReportExporter.export(table, this);
+        ReportExporter.export(table, inventoryList, this::toTableRow, this);
     }//GEN-LAST:event_btnExportActionPerformed
 
     private void btnPrevActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnPrevActionPerformed

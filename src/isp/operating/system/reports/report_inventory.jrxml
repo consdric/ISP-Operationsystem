@@ -125,7 +125,7 @@
 				</textElement>
 				<textFieldExpression><![CDATA[$F{namaBarang}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="150" y="0" width="80" height="20" uuid="d6e7f8a9-b0c1-4d2e-e3f4-f5a6b7c8d9e0"/>
 				<box leftPadding="5">
 					<pen lineWidth="1.0"/>
@@ -135,7 +135,7 @@
 				</textElement>
 				<textFieldExpression><![CDATA[$F{jenis}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="230" y="0" width="80" height="20" uuid="e7f8a9b0-c1d2-4e3f-f4a5-a6b7c8d9e0f1"/>
 				<box leftPadding="5">
 					<pen lineWidth="1.0"/>

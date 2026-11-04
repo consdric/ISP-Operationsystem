@@ -24,6 +24,11 @@ public class JasperReportManager {
      * @param collection The Collection containing the bean data
      */
     public static void showReportWithCollection(String reportName, Map<String, Object> parameters, Collection<?> collection) {
+        if (collection == null || collection.isEmpty()) {
+            JOptionPane.showMessageDialog(null, "Tidak ada data untuk dicetak.", "Informasi", JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
+
         try {
             // Look for the report in the package path
             String reportPath = "/isp/operating/system/reports/" + reportName + ".jrxml";
@@ -39,6 +44,9 @@ public class JasperReportManager {
             
             // Create data source from Collection
             JRBeanCollectionDataSource dataSource = new JRBeanCollectionDataSource(collection);
+
+            // Format angka pada laporan mengikuti Indonesia (Rp 1.250.000)
+            parameters.put(JRParameter.REPORT_LOCALE, Rupiah.LOCALE_ID);
             
             // Fill the report
             JasperPrint jasperPrint = JasperFillManager.fillReport(jasperReport, parameters, dataSource);

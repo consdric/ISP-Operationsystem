@@ -2,6 +2,7 @@ package isp.operating.system.report_data_pelanggan;
 
 public class ReportPelanggan {
     private int no;
+    private int idPelanggan;
     private String namaPelanggan;
     private String status;
     private String paketInternet;
@@ -9,8 +10,9 @@ public class ReportPelanggan {
 
     public ReportPelanggan() {}
 
-    public ReportPelanggan(int no, String namaPelanggan, String status, String paketInternet, String tglPemasangan) {
+    public ReportPelanggan(int no, int idPelanggan, String namaPelanggan, String status, String paketInternet, String tglPemasangan) {
         this.no = no;
+        this.idPelanggan = idPelanggan;
         this.namaPelanggan = namaPelanggan;
         this.status = status;
         this.paketInternet = paketInternet;
@@ -19,6 +21,8 @@ public class ReportPelanggan {
 
     public int getNo() { return no; }
     public void setNo(int no) { this.no = no; }
+    public int getIdPelanggan() { return idPelanggan; }
+    public void setIdPelanggan(int idPelanggan) { this.idPelanggan = idPelanggan; }
     public String getNamaPelanggan() { return namaPelanggan; }
     public void setNamaPelanggan(String namaPelanggan) { this.namaPelanggan = namaPelanggan; }
     public String getStatus() { return status; }

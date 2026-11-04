@@ -112,7 +112,7 @@
 				<textElement textAlignment="Center" verticalAlignment="Middle"/>
 				<textFieldExpression><![CDATA[$F{status}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="300" y="0" width="130" height="20" uuid="e0f1a2b3-c4d5-4e6f-8d9e-0f1a2b3c4d5e"/>
 				<box leftPadding="5">
 					<pen lineWidth="1.0"/>
@@ -120,7 +120,7 @@
 				<textElement verticalAlignment="Middle"/>
 				<textFieldExpression><![CDATA[$F{paketInternet}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="430" y="0" width="125" height="20" uuid="f0a1b2c3-d4e5-4f6a-9d0e-1f2a3b4c5d6e"/>
 				<box leftPadding="5">
 					<pen lineWidth="1.0"/>

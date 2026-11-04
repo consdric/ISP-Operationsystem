@@ -30,6 +30,7 @@ public final class InstalasiTableStyler {
                              IntConsumer onEditRow, IntConsumer onDeleteRow) {
         TableStyleSupport.styleTable(table);
         TableStyleSupport.styleHeader(table.getTableHeader());
+        table.setDefaultEditor(Object.class, null); // hanya kolom Aksi yang boleh diklik
         setColumns(table, rowProvider, onEditRow, onDeleteRow);
         TableStyleSupport.styleScrollPane(scrollPane);
     }

@@ -23,6 +23,7 @@ public final class ReportTableStyler {
         TableStyleSupport.styleHeader(table.getTableHeader());
         TableStyleSupport.styleScrollPane(scrollPane);
         scrollPane.setBorder(null);
+        table.setDefaultEditor(Object.class, null); // tabel laporan hanya untuk dibaca
     }
 
     public static DefaultTableCellRenderer createCenterRenderer() {

@@ -2,6 +2,7 @@ package isp.operating.system.dashboard;
 
 import isp.operating.system.DesignConstants;
 import isp.operating.system.RefreshablePanel;
+import isp.operating.system.util.Rupiah;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableCellRenderer;
@@ -72,6 +73,7 @@ public class DashboardPanel extends JPanel implements RefreshablePanel {
         tableActivity.setShowHorizontalLines(false);
         tableActivity.setShowVerticalLines(false);
         tableActivity.setFocusable(false);
+        tableActivity.setDefaultEditor(Object.class, null);
         tableActivity.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
 
         tableActivity.getColumnModel().getColumn(0).setPreferredWidth(130);
@@ -103,7 +105,7 @@ public class DashboardPanel extends JPanel implements RefreshablePanel {
             lblPelangganValue.setText(String.format("%,d", repository.countPelangganAktif()));
             lblTeknisiValue.setText(String.format("%,d", repository.countTeknisi()));
             lblGangguanValue.setText(String.format("%,d", repository.countGangguanOpen()));
-            lblPendapatanValue.setText("Rp " + String.format("%,d", repository.revenueBulanIni()));
+            lblPendapatanValue.setText(Rupiah.format(repository.revenueBulanIni()));
         } catch (Exception e) {
             e.printStackTrace();
         }
