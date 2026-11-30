@@ -34,6 +34,13 @@ public class PelangganRepository {
     private static final String SQL_DELETE =
         "UPDATE data_pelanggan SET is_delete = 1 WHERE id = ?";
 
+    private static final String SQL_COUNT_ACTIVE_EMAIL =
+        "SELECT COUNT(*) FROM data_pelanggan " +
+        "WHERE email = ? AND id <> ? AND (is_delete IS NULL OR is_delete != 1)";
+
+    private static final String SQL_RELEASE_DELETED_EMAIL =
+        "UPDATE data_pelanggan SET email = NULL WHERE email = ? AND is_delete = 1";
+
     public List<Pelanggan> findAll() throws SQLException {
         try (Connection connection = Koneksi.getConnection();
              PreparedStatement statement = connection.prepareStatement(SQL_FIND_ALL)) {
@@ -50,18 +57,58 @@ public class PelangganRepository {
     }
 
     public void insert(Pelanggan pelanggan) throws SQLException {
-        try (Connection connection = Koneksi.getConnection();
-             PreparedStatement statement = connection.prepareStatement(SQL_INSERT)) {
-            fillStatement(statement, pelanggan);
-            statement.executeUpdate();
-        }
+        save(pelanggan, SQL_INSERT, false);
     }
 
     public void update(Pelanggan pelanggan) throws SQLException {
+        save(pelanggan, SQL_UPDATE, true);
+    }
+
+    /** True bila email sudah dipakai pelanggan aktif lain (pelangganId sendiri dikecualikan). */
+    public boolean isEmailUsedByOther(String email, int pelangganId) throws SQLException {
+        String cleanEmail = emptyToNull(email);
+        if (cleanEmail == null) {
+            return false;
+        }
         try (Connection connection = Koneksi.getConnection();
-             PreparedStatement statement = connection.prepareStatement(SQL_UPDATE)) {
-            fillStatement(statement, pelanggan);
-            statement.setInt(6, pelanggan.getId());
+             PreparedStatement statement = connection.prepareStatement(SQL_COUNT_ACTIVE_EMAIL)) {
+            statement.setString(1, cleanEmail);
+            statement.setInt(2, pelangganId);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                return resultSet.next() && resultSet.getInt(1) > 0;
+            }
+        }
+    }
+
+    private void save(Pelanggan pelanggan, String sql, boolean isUpdate) throws SQLException {
+        try (Connection connection = Koneksi.getConnection()) {
+            connection.setAutoCommit(false);
+            try {
+                releaseEmailOfDeletedPelanggan(connection, pelanggan.getEmail());
+                try (PreparedStatement statement = connection.prepareStatement(sql)) {
+                    fillStatement(statement, pelanggan);
+                    if (isUpdate) {
+                        statement.setInt(6, pelanggan.getId());
+                    }
+                    statement.executeUpdate();
+                }
+                connection.commit();
+            } catch (SQLException e) {
+                connection.rollback();
+                throw e;
+            }
+        }
+    }
+
+    private void releaseEmailOfDeletedPelanggan(Connection connection, String email) throws SQLException {
+        // Kolom email UNIQUE, padahal pelanggan yang dihapus hanya ditandai is_delete = 1.
+        // Email milik pelanggan terhapus dilepas (NULL) supaya bisa dipakai lagi oleh data baru.
+        String cleanEmail = emptyToNull(email);
+        if (cleanEmail == null) {
+            return;
+        }
+        try (PreparedStatement statement = connection.prepareStatement(SQL_RELEASE_DELETED_EMAIL)) {
+            statement.setString(1, cleanEmail);
             statement.executeUpdate();
         }
     }

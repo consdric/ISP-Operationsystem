@@ -35,9 +35,12 @@ public class GangguanRepository {
         "INSERT INTO gangguan (id_pelanggan, id_teknisi, tanggal_laporan, keterangan, status_gangguan) " +
         "VALUES (?, ?, STR_TO_DATE(?, '%d/%m/%Y'), ?, ?)";
 
+    // Form hanya mengubah tanggal; jam laporan yang sudah tersimpan dipertahankan
+    // supaya tidak berubah menjadi 00:00 setiap kali data diedit.
     private static final String SQL_UPDATE =
         "UPDATE gangguan SET id_pelanggan = ?, id_teknisi = ?, " +
-        "tanggal_laporan = STR_TO_DATE(?, '%d/%m/%Y'), keterangan = ?, status_gangguan = ? " +
+        "tanggal_laporan = TIMESTAMP(STR_TO_DATE(?, '%d/%m/%Y'), COALESCE(TIME(tanggal_laporan), '00:00:00')), " +
+        "keterangan = ?, status_gangguan = ? " +
         "WHERE id = ?";
 
     private static final String SQL_DELETE =

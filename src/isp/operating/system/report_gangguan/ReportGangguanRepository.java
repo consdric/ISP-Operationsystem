@@ -17,7 +17,10 @@ public class ReportGangguanRepository {
         "SUM(CASE WHEN g.status_gangguan = 'Proses' THEN 1 ELSE 0 END) AS pending " +
         "FROM data_teknisi dt " +
         "LEFT JOIN gangguan g ON dt.id = g.id_teknisi " +
-        "WHERE g.tanggal_laporan BETWEEN STR_TO_DATE(?, '%d/%m/%Y') AND STR_TO_DATE(?, '%d/%m/%Y') " +
+        // tanggal_laporan bertipe DATETIME: batas akhir dibuat "< hari berikutnya" supaya
+        // laporan di tanggal "Sampai" setelah jam 00:00 tetap ikut terhitung.
+        "WHERE g.tanggal_laporan >= STR_TO_DATE(?, '%d/%m/%Y') " +
+        "AND g.tanggal_laporan < DATE_ADD(STR_TO_DATE(?, '%d/%m/%Y'), INTERVAL 1 DAY) " +
         "GROUP BY dt.id, dt.nama";
 
     public List<ReportGangguan> findInRange(String dari, String sampai) throws SQLException {

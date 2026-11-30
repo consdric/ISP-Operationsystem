@@ -87,6 +87,11 @@ public class FormPelanggan extends javax.swing.JDialog {
         }
 
         try {
+            if (pelangganRepository.isEmailUsedByOther(pelanggan.getEmail(), pelanggan.getId())) {
+                JOptionPane.showMessageDialog(this, "Email sudah dipakai pelanggan lain.", "Peringatan", JOptionPane.WARNING_MESSAGE);
+                txtEmail.requestFocus();
+                return;
+            }
             saveToDatabase(pelanggan);
         } catch (SQLException e) {
             showDatabaseError("Gagal menyimpan", e);

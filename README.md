@@ -35,6 +35,9 @@ Dibangun dengan **NetBeans IDE** dan **GUI Builder**, menggunakan database **MyS
 2. **MySQL Server** (XAMPP / Laragon / standalone)
 3. Database `isp_db` sudah dibuat, lalu isi data contoh dengan `seed_dummy_data.sql`
    (script ini menghapus data lama, kecuali tabel `users`)
+4. Punya database lama yang ingin datanya dipertahankan? Jika status gangguan masih
+   `Open / On Process / Resolved / Closed`, jalankan `migrasi_status_gangguan.sql`
+   (tidak menghapus data) supaya cocok dengan status aplikasi `Proses / Selesai`.
 
 ### Langkah
 1. Buka NetBeans → `File → Open Project` → pilih folder project ini
@@ -171,7 +174,8 @@ Halaman login. Layout split kiri-kanan:
 
 Method `login()`:
 1. Validasi input tidak kosong
-2. Query `SELECT * FROM users WHERE username=? AND password=?`
+2. Query `SELECT password FROM users WHERE username=?`, lalu password dicocokkan di Java
+   (case-sensitive; collation MySQL tidak membedakan huruf besar/kecil)
 3. Jika cocok → buka `MainFrame`, tutup login
 4. Jika salah → tampilkan error
 

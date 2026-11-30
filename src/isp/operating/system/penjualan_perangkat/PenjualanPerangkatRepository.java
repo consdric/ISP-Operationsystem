@@ -48,9 +48,11 @@ public class PenjualanPerangkatRepository {
         "INSERT INTO transaksi_penjualan (id_pelanggan, tanggal_transaksi, total_bayar) " +
         "VALUES (?, STR_TO_DATE(?, '%d/%m/%Y'), ?)";
 
+    // Form hanya mengubah tanggal; jam transaksi yang sudah tersimpan dipertahankan.
     private static final String SQL_UPDATE_TRANSAKSI =
         "UPDATE transaksi_penjualan SET id_pelanggan = ?, " +
-        "tanggal_transaksi = STR_TO_DATE(?, '%d/%m/%Y'), total_bayar = ? WHERE id = ?";
+        "tanggal_transaksi = TIMESTAMP(STR_TO_DATE(?, '%d/%m/%Y'), COALESCE(TIME(tanggal_transaksi), '00:00:00')), " +
+        "total_bayar = ? WHERE id = ?";
 
     private static final String SQL_INSERT_DETAIL =
         "INSERT INTO detail_penjualan (id_transaksi, id_barang, jumlah_beli, harga_satuan, subtotal) " +

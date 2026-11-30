@@ -428,6 +428,9 @@ public class ReportGangguanPanel extends JPanel implements RefreshablePanel {
     }//GEN-LAST:event_btnExportActionPerformed
 
     private void btnTampilkanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTampilkanActionPerformed
+        if (!DialogHelper.checkDateRange(this, dpDari.getText(), dpSampai.getText())) {
+            return;
+        }
         loadData(dpDari.getText(), dpSampai.getText());
     }//GEN-LAST:event_btnTampilkanActionPerformed
 

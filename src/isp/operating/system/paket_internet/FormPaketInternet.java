@@ -2,6 +2,7 @@ package isp.operating.system.paket_internet;
 
 import isp.operating.system.util.DialogHelper;
 import isp.operating.system.util.ModalStyleSupport;
+import isp.operating.system.util.Rupiah;
 
 import javax.swing.JDialog;
 import javax.swing.JOptionPane;
@@ -55,8 +56,8 @@ public class FormPaketInternet extends JDialog {
             return false;
         }
 
-        if (fHarga.getText().replaceAll("[^0-9]", "").isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Harga harus diisi dengan angka.", "Peringatan", JOptionPane.WARNING_MESSAGE);
+        if (Rupiah.parse(fHarga.getText()) == null) {
+            JOptionPane.showMessageDialog(this, "Harga harus berupa angka tanpa desimal, contoh 150000 atau 150.000.", "Peringatan", JOptionPane.WARNING_MESSAGE);
             fHarga.requestFocus();
             return false;
         }

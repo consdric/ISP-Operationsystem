@@ -40,19 +40,22 @@ public class LoginFrame extends javax.swing.JFrame {
             return;
         }
 
-        String sql = "SELECT * FROM users WHERE username=? AND password=?";
+        // Password dicocokkan di Java, bukan di WHERE: collation MySQL (utf8mb4_0900_ai_ci)
+        // tidak membedakan huruf besar/kecil, sehingga "RAHASIA" akan dianggap sama dengan "rahasia".
+        String sql = "SELECT password FROM users WHERE username=?";
 
         try (Connection conn = Koneksi.getConnection();
              PreparedStatement pst = conn.prepareStatement(sql)) {
 
             pst.setString(1, username);
-            pst.setString(2, password);
 
             try (ResultSet rs = pst.executeQuery()) {
-                if (rs.next()) {
-                    new MainFrame().setVisible(true);
-                    dispose();
-                    return;
+                while (rs.next()) {
+                    if (password.equals(rs.getString("password"))) {
+                        new MainFrame().setVisible(true);
+                        dispose();
+                        return;
+                    }
                 }
             }
 

@@ -23,8 +23,16 @@ public class PaketInternetCardPanel extends javax.swing.JPanel {
         lblBadge.setText(speedText);
         lblNama.setText(paket.getNama());
         lblKecepatan.setText(speedText);
-        lblDeskripsi.setText("<html>" + paket.getDeskripsi() + "</html>");
+        lblDeskripsi.setText("<html>" + escapeHtml(paket.getDeskripsi()) + "</html>");
         lblHarga.setText(paket.getHargaDisplay() + "/bulan");
+    }
+
+    private String escapeHtml(String text) {
+        // Deskripsi boleh kosong (NULL) di database; jangan sampai tampil tulisan "null".
+        if (text == null) {
+            return "";
+        }
+        return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
     }
 
     private String formatSpeed(String speed) {

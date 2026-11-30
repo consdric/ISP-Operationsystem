@@ -25,13 +25,19 @@ public class DashboardRepository {
     private static final String SQL_COUNT_GANGGUAN_OPEN =
         "SELECT COUNT(*) FROM gangguan WHERE status_gangguan = 'Proses'";
 
+    // Batas "bulan ini" dibuat [tanggal 1 bulan ini, tanggal 1 bulan depan). Kolom tanggal transaksi
+    // dan gangguan bertipe DATETIME (ada jamnya), sehingga "BETWEEN ... AND LAST_DAY(CURDATE())"
+    // berhenti di jam 00:00 hari terakhir dan data hari itu (misal jam 10:15) tidak terhitung.
+    private static final String AWAL_BULAN_INI = "DATE_FORMAT(CURDATE(), '%Y-%m-01')";
+    private static final String AWAL_BULAN_DEPAN = "DATE_ADD(LAST_DAY(CURDATE()), INTERVAL 1 DAY)";
+
     private static final String SQL_REVENUE_INSTALASI_BULAN_INI =
         "SELECT COALESCE(SUM(biaya_pemasangan),0) FROM installasi " +
-        "WHERE tanggal_pemasangan BETWEEN DATE_FORMAT(CURDATE() ,'%Y-%m-01') AND LAST_DAY(CURDATE())";
+        "WHERE tanggal_pemasangan >= " + AWAL_BULAN_INI + " AND tanggal_pemasangan < " + AWAL_BULAN_DEPAN;
 
     private static final String SQL_REVENUE_PENJUALAN_BULAN_INI =
         "SELECT COALESCE(SUM(total_bayar),0) FROM transaksi_penjualan " +
-        "WHERE tanggal_transaksi BETWEEN DATE_FORMAT(CURDATE() ,'%Y-%m-01') AND LAST_DAY(CURDATE())";
+        "WHERE tanggal_transaksi >= " + AWAL_BULAN_INI + " AND tanggal_transaksi < " + AWAL_BULAN_DEPAN;
 
     private static final String SQL_LOW_STOCK =
         "SELECT nama, stock FROM data_barang " +
@@ -40,9 +46,9 @@ public class DashboardRepository {
     private static final String SQL_TECH_PERFORMANCE =
         "SELECT dt.nama, " +
         "(SELECT COUNT(*) FROM installasi ins WHERE ins.id_teknisi = dt.id " +
-        " AND ins.tanggal_pemasangan BETWEEN DATE_FORMAT(CURDATE() ,'%Y-%m-01') AND LAST_DAY(CURDATE())) + " +
+        " AND ins.tanggal_pemasangan >= " + AWAL_BULAN_INI + " AND ins.tanggal_pemasangan < " + AWAL_BULAN_DEPAN + ") + " +
         "(SELECT COUNT(*) FROM gangguan g WHERE g.id_teknisi = dt.id AND g.status_gangguan = 'Selesai' " +
-        " AND g.tanggal_laporan BETWEEN DATE_FORMAT(CURDATE() ,'%Y-%m-01') AND LAST_DAY(CURDATE())) as total " +
+        " AND g.tanggal_laporan >= " + AWAL_BULAN_INI + " AND g.tanggal_laporan < " + AWAL_BULAN_DEPAN + ") as total " +
         "FROM data_teknisi dt WHERE (dt.is_delete IS NULL OR dt.is_delete = 0) " +
         "ORDER BY total DESC LIMIT 5";
 

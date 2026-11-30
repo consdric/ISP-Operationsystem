@@ -3,6 +3,7 @@ package isp.operating.system.instalasi;
 import isp.operating.system.CalendarDatePicker;
 import isp.operating.system.util.DialogHelper;
 import isp.operating.system.util.ModalStyleSupport;
+import isp.operating.system.util.Rupiah;
 
 import javax.swing.DefaultComboBoxModel;
 import javax.swing.JDialog;
@@ -161,8 +162,8 @@ public class FormInstalasi extends JDialog {
             dpTanggal.requestFocus();
             return false;
         }
-        if (cleanBiaya(instalasi.getBiayaPemasangan()).isEmpty()) {
-            showWarning("Biaya pemasangan tidak boleh kosong.");
+        if (Rupiah.parse(instalasi.getBiayaPemasangan()) == null) {
+            showWarning("Biaya pemasangan harus berupa angka tanpa desimal, contoh 350000 atau 350.000.");
             fBiaya.requestFocus();
             return false;
         }
@@ -202,10 +203,6 @@ public class FormInstalasi extends JDialog {
 
     private void showDatabaseError(String message, SQLException e) {
         DialogHelper.showDatabaseError(this, message, e);
-    }
-
-    private String cleanBiaya(String biaya) {
-        return biaya == null ? "" : biaya.replaceAll("[^0-9]", "");
     }
 
     @SuppressWarnings("unchecked")

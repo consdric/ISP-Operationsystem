@@ -3,6 +3,7 @@ package isp.operating.system.data_inventory_perangkat;
 import isp.operating.system.DesignConstants;
 import isp.operating.system.util.DialogHelper;
 import isp.operating.system.util.ModalStyleSupport;
+import isp.operating.system.util.Rupiah;
 
 import javax.swing.*;
 import java.awt.*;
@@ -44,10 +45,23 @@ public class FormInventoryPerangkat extends JDialog {
             return;
         }
         fNama.setText(existing.getNama());
-        fJenis.setSelectedItem(existing.getJenis());
+        selectJenis(existing.getJenis());
         fMerk.setText(existing.getMerk());
         fStok.setText(String.valueOf(existing.getStock()));
         fHarga.setText(existing.getHarga());
+    }
+
+    private void selectJenis(String jenis) {
+        if (jenis == null || jenis.isEmpty()) {
+            return;
+        }
+        DefaultComboBoxModel<String> model = (DefaultComboBoxModel<String>) fJenis.getModel();
+        if (model.getIndexOf(jenis) < 0) {
+            // Jenis lama di luar pilihan standar (misal "ONT") tetap dipertahankan
+            // supaya tidak berubah diam-diam menjadi "Router" saat disimpan.
+            model.addElement(jenis);
+        }
+        fJenis.setSelectedItem(jenis);
     }
 
     private InventoryPerangkat readFormData() {
@@ -82,8 +96,8 @@ public class FormInventoryPerangkat extends JDialog {
             fStok.requestFocus();
             return false;
         }
-        if (perangkat.getHarga().replaceAll("[^0-9]", "").isEmpty()) {
-            showWarning("Harga harus diisi dengan angka.");
+        if (Rupiah.parse(perangkat.getHarga()) == null) {
+            showWarning("Harga harus berupa angka tanpa desimal, contoh 450000 atau 450.000.");
             fHarga.requestFocus();
             return false;
         }
