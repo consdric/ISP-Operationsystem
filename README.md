@@ -33,8 +33,9 @@ Dibangun dengan **NetBeans IDE** dan **GUI Builder**, menggunakan database **MyS
 ### Prasyarat
 1. **NetBeans IDE** dengan JDK 25
 2. **MySQL Server** (XAMPP / Laragon / standalone)
-3. Database `isp_db` sudah dibuat, lalu isi data contoh dengan `seed_dummy_data.sql`
-   (script ini menghapus data lama, kecuali tabel `users`)
+3. Jalankan `seed_dummy_data.sql`. Database `isp_db` dan semua tabelnya dibuat otomatis
+   bila belum ada, lalu diisi data contoh. Script ini menghapus data lama, kecuali tabel `users`.
+   Akun login default **admin / 12345** dibuat bila belum ada.
 4. Punya database lama yang ingin datanya dipertahankan? Jika status gangguan masih
    `Open / On Process / Resolved / Closed`, jalankan `migrasi_status_gangguan.sql`
    (tidak menghapus data) supaya cocok dengan status aplikasi `Proses / Selesai`.

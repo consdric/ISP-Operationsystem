@@ -1,9 +1,135 @@
 -- ============================================================
 -- HAPUS SEMUA DATA + INSERT DUMMY DATA
 -- Database: isp_db
+--
+-- Bisa dijalankan di MySQL yang masih kosong: database dan tabel
+-- dibuat otomatis bila belum ada. Tabel yang sudah ada tidak diubah
+-- strukturnya (kecuali kolom status gangguan, lihat di bawah).
+-- Tabel users TIDAK dikosongkan; akun admin / 12345 hanya dibuat
+-- bila belum ada.
 -- ============================================================
 
+CREATE DATABASE IF NOT EXISTS isp_db;
 USE isp_db;
+SET SQL_SAFE_UPDATES = 0;
+
+-- ============================================================
+-- STRUKTUR TABEL (hanya dibuat bila belum ada)
+-- ============================================================
+
+CREATE TABLE IF NOT EXISTS users (
+  id int NOT NULL AUTO_INCREMENT,
+  username varchar(50) DEFAULT NULL,
+  password varchar(50) DEFAULT NULL,
+  PRIMARY KEY (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS data_pelanggan (
+  id int NOT NULL AUTO_INCREMENT,
+  nama_pelanggan varchar(100) NOT NULL,
+  alamat text,
+  nomor_telepon varchar(20) DEFAULT NULL,
+  email varchar(100) DEFAULT NULL,
+  status_pelanggan enum('Aktif','Nonaktif') DEFAULT 'Aktif',
+  is_delete tinyint(1) DEFAULT '0',
+  PRIMARY KEY (id),
+  UNIQUE KEY email (email)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS data_teknisi (
+  id int NOT NULL AUTO_INCREMENT,
+  nama varchar(100) NOT NULL,
+  nomor_telepon varchar(20) DEFAULT NULL,
+  alamat text,
+  is_delete tinyint(1) DEFAULT '0',
+  email varchar(100) DEFAULT NULL,
+  PRIMARY KEY (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS data_paket_internet (
+  id int NOT NULL AUTO_INCREMENT,
+  nama varchar(50) NOT NULL,
+  kecepatan_internet varchar(20) DEFAULT NULL,
+  harga decimal(10,0) DEFAULT NULL,
+  deskripsi text,
+  is_delete tinyint(1) DEFAULT '0',
+  PRIMARY KEY (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS data_barang (
+  id int NOT NULL AUTO_INCREMENT,
+  nama varchar(100) NOT NULL,
+  jenis varchar(50) DEFAULT NULL,
+  merk varchar(50) DEFAULT NULL,
+  stock int DEFAULT '0',
+  harga decimal(10,0) DEFAULT NULL,
+  is_delete tinyint(1) DEFAULT '0',
+  PRIMARY KEY (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS gangguan (
+  id int NOT NULL AUTO_INCREMENT,
+  id_pelanggan int DEFAULT NULL,
+  id_teknisi int DEFAULT NULL,
+  tanggal_laporan datetime DEFAULT CURRENT_TIMESTAMP,
+  keterangan varchar(225) DEFAULT NULL,
+  status_gangguan enum('Proses','Selesai') NOT NULL DEFAULT 'Proses',
+  PRIMARY KEY (id),
+  KEY id_pelanggan (id_pelanggan),
+  KEY id_teknisi (id_teknisi),
+  CONSTRAINT gangguan_ibfk_1 FOREIGN KEY (id_pelanggan) REFERENCES data_pelanggan (id),
+  CONSTRAINT gangguan_ibfk_2 FOREIGN KEY (id_teknisi) REFERENCES data_teknisi (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS installasi (
+  id int NOT NULL AUTO_INCREMENT,
+  id_pelanggan int DEFAULT NULL,
+  id_paket int DEFAULT NULL,
+  id_teknisi int DEFAULT NULL,
+  tanggal_pemasangan date DEFAULT NULL,
+  biaya_pemasangan decimal(12,2) DEFAULT NULL,
+  keterangan text,
+  PRIMARY KEY (id),
+  KEY id_pelanggan (id_pelanggan),
+  KEY id_paket (id_paket),
+  KEY id_teknisi (id_teknisi),
+  CONSTRAINT installasi_ibfk_1 FOREIGN KEY (id_pelanggan) REFERENCES data_pelanggan (id),
+  CONSTRAINT installasi_ibfk_2 FOREIGN KEY (id_paket) REFERENCES data_paket_internet (id),
+  CONSTRAINT installasi_ibfk_3 FOREIGN KEY (id_teknisi) REFERENCES data_teknisi (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS transaksi_penjualan (
+  id int NOT NULL AUTO_INCREMENT,
+  id_pelanggan int DEFAULT NULL,
+  tanggal_transaksi datetime DEFAULT CURRENT_TIMESTAMP,
+  total_bayar decimal(12,2) DEFAULT NULL,
+  PRIMARY KEY (id),
+  KEY id_pelanggan (id_pelanggan),
+  CONSTRAINT transaksi_penjualan_ibfk_1 FOREIGN KEY (id_pelanggan) REFERENCES data_pelanggan (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS detail_penjualan (
+  id int NOT NULL AUTO_INCREMENT,
+  id_transaksi int DEFAULT NULL,
+  id_barang int DEFAULT NULL,
+  jumlah_beli int DEFAULT NULL,
+  harga_satuan decimal(12,2) DEFAULT NULL,
+  subtotal decimal(12,2) DEFAULT NULL,
+  PRIMARY KEY (id),
+  KEY id_transaksi (id_transaksi),
+  KEY id_barang (id_barang),
+  CONSTRAINT detail_penjualan_ibfk_1 FOREIGN KEY (id_transaksi) REFERENCES transaksi_penjualan (id),
+  CONSTRAINT detail_penjualan_ibfk_2 FOREIGN KEY (id_barang) REFERENCES data_barang (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Akun login default, hanya ditambahkan bila belum ada (akun yang sudah ada tidak diubah)
+INSERT INTO users (username, password)
+SELECT 'admin', '12345' FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM users WHERE username = 'admin');
+
+-- ============================================================
+-- KOSONGKAN DATA LAMA
+-- ============================================================
 
 -- Hapus detail dan transaksi dulu (FK constraint)
 DELETE FROM detail_penjualan;
