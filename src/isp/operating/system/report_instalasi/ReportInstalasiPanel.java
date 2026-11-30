@@ -72,7 +72,7 @@ public class ReportInstalasiPanel extends JPanel implements RefreshablePanel {
             HashMap<String, Object> parameters = new HashMap<>();
             parameters.put("JUDUL", "LAPORAN DATA INSTALASI");
             parameters.put("KETERANGAN", JasperReportManager.formatPeriode(periodeDari, periodeSampai));
-            parameters.put("USER_DIVISI", "Admin Sistem");
+            parameters.put("USER_DIVISI", "Divisi IT Operational");
             parameters.put("USER_NAMA", "Administrator ISP");
             JasperReportManager.showReportWithCollection("report_instalasi", parameters, instalasiList);
         });

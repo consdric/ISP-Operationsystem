@@ -62,7 +62,7 @@ public class ReportDataPelangganPanel extends JPanel implements RefreshablePanel
             parameters.put("JUDUL", "LAPORAN DATA PELANGGAN");
             parameters.put("KETERANGAN", "Status pelanggan: " + statusLaporan
                 + "   •   Data per " + JasperReportManager.hariIni());
-            parameters.put("USER_DIVISI", "Admin Sistem");
+            parameters.put("USER_DIVISI", "Divisi IT Operational");
             parameters.put("USER_NAMA", "Administrator ISP");
             putJumlahPelanggan(parameters);
             // Use JRBeanCollectionDataSource to avoid "column0" index issues

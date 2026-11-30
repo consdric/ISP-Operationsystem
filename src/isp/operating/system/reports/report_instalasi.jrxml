@@ -207,39 +207,43 @@
 		</band>
 	</detail>
 	<pageFooter>
-		<band height="24" splitType="Stretch">
-			<line>
-				<reportElement forecolor="#CBD5E1" x="0" y="4" width="523" height="1" uuid="fdb20931-8ac6-47b2-bd0d-460a47138f79"/>
-				<graphicElement>
-					<pen lineWidth="0.75" lineColor="#CBD5E1"/>
-				</graphicElement>
-			</line>
-			<textField isBlankWhenNull="true">
-				<reportElement forecolor="#64748B" x="0" y="8" width="400" height="12" uuid="8eac060b-b05d-405a-ae0a-31eba241ffdb"/>
-				<textElement textAlignment="Left" verticalAlignment="Middle">
-					<font size="7.5"/>
+		<band height="120" splitType="Stretch">
+			<!-- Tanggal -->
+			<textField>
+				<reportElement x="268" y="10" width="255" height="20" uuid="f1a2b3c4-d5e6-4f7a-8d9e-0f1a2b3c4d5e"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="11"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$P{PERUSAHAAN_NAMA} + "  •  Dokumen ini dicetak otomatis dari ISP Operating System"]]></textFieldExpression>
+				<textFieldExpression><![CDATA[
+                        "Jakarta, " +
+                        new java.text.SimpleDateFormat(
+                            "EEEE, dd MMMM yyyy",
+                            java.util.Locale.forLanguageTag("id-ID")
+                        ).format(new java.util.Date())
+                    ]]></textFieldExpression>
 			</textField>
-			<textField isBlankWhenNull="true">
-				<reportElement forecolor="#64748B" x="400" y="8" width="103" height="12" uuid="a7686c85-e9ff-4a40-b4ba-e42e1e21a106"/>
-				<textElement textAlignment="Right" verticalAlignment="Middle">
-					<font size="7.5"/>
+			<!-- Divisi -->
+			<textField>
+				<reportElement x="268" y="30" width="255" height="20" uuid="e2f3a4b5-c6d7-4e8f-9a0b-1c2d3e4f5a6b"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="11"/>
 				</textElement>
-				<textFieldExpression><![CDATA["Halaman " + $V{PAGE_NUMBER} + " dari "]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$P{USER_DIVISI}]]></textFieldExpression>
 			</textField>
-			<textField evaluationTime="Report" isBlankWhenNull="true">
-				<reportElement forecolor="#64748B" x="503" y="8" width="20" height="12" uuid="1cb8a149-243b-48d9-ad21-9ba745ee5d33"/>
-				<box topPadding="0" leftPadding="3" bottomPadding="0" rightPadding="0"/>
-				<textElement textAlignment="Left" verticalAlignment="Middle">
-					<font size="7.5"/>
+			<!-- Nama -->
+			<textField>
+				<reportElement x="268" y="80" width="255" height="20" uuid="d3e4f5a6-b7c8-4d9e-8f0a-1b2c3d4e5f6a"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="11" isBold="true"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$V{PAGE_NUMBER}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[
+                        "( " + $P{USER_NAMA} + " )"
+                    ]]></textFieldExpression>
 			</textField>
 		</band>
 	</pageFooter>
 	<summary>
-		<band height="166" splitType="Prevent">
+		<band height="56" splitType="Prevent">
 			<staticText>
 				<reportElement mode="Opaque" forecolor="#1E3A8A" backcolor="#E0E7FF" x="0" y="0" width="283" height="20" uuid="d8a4f5fc-2b44-4a0b-8dae-553387d66236"/>
 				<box topPadding="0" leftPadding="5" bottomPadding="0" rightPadding="5">
@@ -287,55 +291,6 @@
 				</textElement>
 				<textFieldExpression><![CDATA["Total pendapatan dihitung dari biaya pemasangan pada periode yang dipilih."]]></textFieldExpression>
 			</textField>
-			<textField isBlankWhenNull="true">
-				<reportElement forecolor="#0F172A" positionType="Float" x="313" y="66" width="200" height="13" uuid="6e91bc89-4a8d-4567-aa40-3c9007a6e846"/>
-				<textElement textAlignment="Center" verticalAlignment="Middle">
-					<font size="9.5"/>
-				</textElement>
-				<textFieldExpression><![CDATA[$P{PERUSAHAAN_KOTA} + ", " + new java.text.SimpleDateFormat("dd MMMM yyyy", $P{REPORT_LOCALE}).format(new java.util.Date())]]></textFieldExpression>
-			</textField>
-			<staticText>
-				<reportElement forecolor="#0F172A" positionType="Float" x="10" y="81" width="200" height="13" uuid="2c1ac56a-11d7-41e5-ba36-32e39e69a3cb"/>
-				<textElement textAlignment="Center" verticalAlignment="Middle">
-					<font size="9.5"/>
-				</textElement>
-				<text><![CDATA[Dibuat oleh,]]></text>
-			</staticText>
-			<staticText>
-				<reportElement forecolor="#0F172A" positionType="Float" x="313" y="81" width="200" height="13" uuid="ac9761fd-370e-4572-9795-cc34c910f870"/>
-				<textElement textAlignment="Center" verticalAlignment="Middle">
-					<font size="9.5"/>
-				</textElement>
-				<text><![CDATA[Mengetahui,]]></text>
-			</staticText>
-			<textField isBlankWhenNull="true">
-				<reportElement forecolor="#0F172A" positionType="Float" x="10" y="94" width="200" height="13" uuid="7d8c91be-7ed9-41ff-a219-93fd28a609a0"/>
-				<textElement textAlignment="Center" verticalAlignment="Middle">
-					<font size="9.5"/>
-				</textElement>
-				<textFieldExpression><![CDATA[$P{USER_DIVISI}]]></textFieldExpression>
-			</textField>
-			<staticText>
-				<reportElement forecolor="#0F172A" positionType="Float" x="313" y="94" width="200" height="13" uuid="fbdbc21f-ed2d-49f9-a6bf-563f693ad8e2"/>
-				<textElement textAlignment="Center" verticalAlignment="Middle">
-					<font size="9.5"/>
-				</textElement>
-				<text><![CDATA[Manager Operasional]]></text>
-			</staticText>
-			<textField isBlankWhenNull="true">
-				<reportElement forecolor="#0F172A" positionType="Float" x="10" y="150" width="200" height="14" uuid="256445c6-1668-437d-beee-0bcb5da17d8a"/>
-				<textElement textAlignment="Center" verticalAlignment="Middle">
-					<font size="9.5" isBold="true"/>
-				</textElement>
-				<textFieldExpression><![CDATA["( " + ($P{USER_NAMA} == null ? "...................................." : $P{USER_NAMA}) + " )"]]></textFieldExpression>
-			</textField>
-			<staticText>
-				<reportElement forecolor="#0F172A" positionType="Float" x="313" y="150" width="200" height="14" uuid="0965c892-f1dd-4fc7-8f3c-b7f939ab7e48"/>
-				<textElement textAlignment="Center" verticalAlignment="Middle">
-					<font size="9.5"/>
-				</textElement>
-				<text><![CDATA[( .................................................. )]]></text>
-			</staticText>
 		</band>
 	</summary>
 </jasperReport>
