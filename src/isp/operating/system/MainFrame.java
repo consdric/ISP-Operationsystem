@@ -6,6 +6,7 @@ import isp.operating.system.data_inventory_perangkat.DataInventoryPerangkatPanel
 import isp.operating.system.data_teknisi.DataTeknisiPanel;
 import isp.operating.system.gangguan.GangguanPanel;
 import isp.operating.system.instalasi.InstalasiPanel;
+import isp.operating.system.login.LoginFrame;
 import isp.operating.system.paket_internet.PaketInternetPanel;
 import isp.operating.system.penjualan_perangkat.PenjualanPerangkatPanel;
 import isp.operating.system.report_data_pelanggan.ReportDataPelangganPanel;
@@ -43,6 +44,7 @@ public class MainFrame extends javax.swing.JFrame {
         setLocationRelativeTo(null);
 
         initMenuButtons();
+        btnLogout.setCursor(new Cursor(Cursor.HAND_CURSOR));
         registerPages();
         showPage("Dashboard");
     }
@@ -129,6 +131,30 @@ public class MainFrame extends javax.swing.JFrame {
         }
     }
 
+    private void logout() {
+        int jawaban = JOptionPane.showConfirmDialog(
+            this,
+            "Apakah Anda yakin ingin logout?",
+            "Konfirmasi Logout",
+            JOptionPane.YES_NO_OPTION,
+            JOptionPane.QUESTION_MESSAGE
+        );
+        if (jawaban != JOptionPane.YES_OPTION) {
+            return;
+        }
+
+        // Halaman login dibuka lebih dulu supaya aplikasi tidak tertutup saat semua jendela lain ditutup.
+        LoginFrame loginFrame = new LoginFrame();
+        loginFrame.setVisible(true);
+
+        // Tutup frame utama beserta jendela lain milik sesi ini (misal preview laporan Jasper).
+        for (Window window : Window.getWindows()) {
+            if (window != loginFrame && window.isDisplayable()) {
+                window.dispose();
+            }
+        }
+    }
+
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
@@ -159,6 +185,7 @@ public class MainFrame extends javax.swing.JFrame {
         userPanel = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
         avatar = new isp.operating.system.RoundedPanel(32, isp.operating.system.DesignConstants.PRIMARY_BLUE);
+        btnLogout = new javax.swing.JButton();
         contentPanel = new javax.swing.JPanel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
@@ -309,6 +336,21 @@ public class MainFrame extends javax.swing.JFrame {
 
         userPanel.add(avatar);
 
+        btnLogout.setBackground(new java.awt.Color(254, 226, 226));
+        btnLogout.setFont(isp.operating.system.DesignConstants.FONT_BUTTON);
+        btnLogout.setForeground(isp.operating.system.DesignConstants.DANGER_COLOR);
+        btnLogout.setText("Logout");
+        btnLogout.setToolTipText("Keluar dan kembali ke halaman login");
+        btnLogout.setBorder(javax.swing.BorderFactory.createEmptyBorder(6, 14, 6, 14));
+        btnLogout.setFocusPainted(false);
+        btnLogout.setOpaque(true);
+        btnLogout.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnLogoutActionPerformed(evt);
+            }
+        });
+        userPanel.add(btnLogout);
+
         topbar.add(userPanel, java.awt.BorderLayout.EAST);
 
         rightSide.add(topbar, java.awt.BorderLayout.NORTH);
@@ -350,6 +392,10 @@ public class MainFrame extends javax.swing.JFrame {
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
+    private void btnLogoutActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLogoutActionPerformed
+        logout();
+    }//GEN-LAST:event_btnLogoutActionPerformed
+
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private isp.operating.system.RoundedPanel avatar;
     private javax.swing.JLabel brandLabel;
@@ -358,6 +404,7 @@ public class MainFrame extends javax.swing.JFrame {
     private javax.swing.JButton btnGangguan;
     private javax.swing.JButton btnInstalasi;
     private javax.swing.JButton btnInventory;
+    private javax.swing.JButton btnLogout;
     private javax.swing.JButton btnPaketInternet;
     private javax.swing.JButton btnPelanggan;
     private javax.swing.JButton btnPenjualan;

@@ -134,6 +134,8 @@ Frame utama aplikasi setelah login berhasil.
 - **Content panel kanan:** menggunakan `CardLayout` untuk menampilkan 12 panel
 - Method `showPage()` mengganti panel yang tampil
 - Method `refreshPage()` memanggil `refreshPage()` pada panel yang aktif (via interface `RefreshablePanel`)
+- Tombol **Logout** di pojok kanan atas: minta konfirmasi, menutup frame utama beserta jendela
+  preview laporan yang masih terbuka, lalu kembali ke `LoginFrame`
 
 #### `DesignConstants.java`
 Menyimpan semua konstanta desain dalam satu tempat:
