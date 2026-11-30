@@ -433,7 +433,15 @@ Semua report panel memiliki:
 - Filter / dropdown / date picker di bagian atas
 - Tabel data dengan pagination (15 baris/halaman)
 - Tombol **Export Data** (CSV / Excel)
+- Tombol **Print Report** (JasperReports, folder `reports/*.jrxml`)
 - Label ringkasan (total / agregat)
+
+Format cetak (sama untuk keempat laporan, A4 portrait):
+- **KOP perusahaan**: logo, nama PT Akses Satu Nusantara, alamat, kontak, garis ganda
+- Judul laporan + keterangan (periode / filter / posisi stok) + tanggal cetak
+- Tabel dengan header biru, baris selang-seling, dan baris **TOTAL**
+- Catatan ringkas, blok tanda tangan **Dibuat oleh** dan **Mengetahui**
+- Halaman 2 dst. memakai header ringkas; footer berisi "Halaman X dari Y"
 
 ---
 
@@ -492,6 +500,16 @@ Export data tabel ke file:
 
 #### `util/Rupiah.java`
 Format uang dengan titik sebagai pemisah ribuan, apa pun bahasa komputer pengguna.
+
+#### `util/ProfilPerusahaan.java`
+Identitas perusahaan untuk KOP laporan cetak (nama, alamat, kontak, kota tanda tangan).
+Sumber: situs resmi perusahaan (sat1.id). Logo ada di `reports/logo_perusahaan.png`;
+untuk mengganti logo cukup timpa file tersebut.
+
+#### `util/JasperReportManager.java`
+Compile template `.jrxml`, isi data, lalu tampilkan preview. Parameter KOP (identitas
+perusahaan + logo) ditambahkan otomatis untuk semua laporan; panel hanya mengisi
+`JUDUL`, `KETERANGAN`, dan data khusus laporannya.
 
 ---
 

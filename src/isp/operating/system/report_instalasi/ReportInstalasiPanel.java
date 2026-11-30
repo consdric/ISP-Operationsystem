@@ -32,6 +32,9 @@ public class ReportInstalasiPanel extends JPanel implements RefreshablePanel {
     private final ReportInstalasiRepository repository = new ReportInstalasiRepository();
     private final List<ReportInstalasi> instalasiList = new ArrayList<>();
     private int currentPage = 1;
+    // Periode data yang sedang tampil (bisa beda dengan isi date picker bila belum klik Tampilkan).
+    private String periodeDari;
+    private String periodeSampai;
 
     public ReportInstalasiPanel() {
         initComponents();
@@ -67,7 +70,9 @@ public class ReportInstalasiPanel extends JPanel implements RefreshablePanel {
         
         btnPrint.addActionListener(e -> {
             HashMap<String, Object> parameters = new HashMap<>();
-            parameters.put("USER_DIVISI", "Divisi IT Operational");
+            parameters.put("JUDUL", "LAPORAN DATA INSTALASI");
+            parameters.put("KETERANGAN", JasperReportManager.formatPeriode(periodeDari, periodeSampai));
+            parameters.put("USER_DIVISI", "Admin Sistem");
             parameters.put("USER_NAMA", "Administrator ISP");
             JasperReportManager.showReportWithCollection("report_instalasi", parameters, instalasiList);
         });
@@ -130,6 +135,8 @@ public class ReportInstalasiPanel extends JPanel implements RefreshablePanel {
             List<ReportInstalasi> rows = repository.findInRange(dari, sampai);
             instalasiList.clear();
             instalasiList.addAll(rows);
+            periodeDari = dari;
+            periodeSampai = sampai;
             currentPage = 1;
 
             int totalInstalasi = 0;

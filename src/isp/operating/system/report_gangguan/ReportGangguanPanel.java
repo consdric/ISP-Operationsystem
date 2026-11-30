@@ -31,6 +31,9 @@ public class ReportGangguanPanel extends JPanel implements RefreshablePanel {
     private final ReportGangguanRepository repository = new ReportGangguanRepository();
     private final List<ReportGangguan> gangguList = new ArrayList<>();
     private int currentPage = 1;
+    // Periode data yang sedang tampil (bisa beda dengan isi date picker bila belum klik Tampilkan).
+    private String periodeDari;
+    private String periodeSampai;
 
     public ReportGangguanPanel() {
         initComponents();
@@ -66,7 +69,9 @@ public class ReportGangguanPanel extends JPanel implements RefreshablePanel {
         
         btnPrint.addActionListener(e -> {
             HashMap<String, Object> parameters = new HashMap<>();
-            parameters.put("USER_DIVISI", "Divisi IT Operational");
+            parameters.put("JUDUL", "LAPORAN GANGGUAN PER TEKNISI");
+            parameters.put("KETERANGAN", JasperReportManager.formatPeriode(periodeDari, periodeSampai));
+            parameters.put("USER_DIVISI", "Admin Sistem");
             parameters.put("USER_NAMA", "Administrator ISP");
             JasperReportManager.showReportWithCollection("report_gangguan", parameters, gangguList);
         });
@@ -131,6 +136,8 @@ public class ReportGangguanPanel extends JPanel implements RefreshablePanel {
             List<ReportGangguan> rows = repository.findInRange(dari, sampai);
             gangguList.clear();
             gangguList.addAll(rows);
+            periodeDari = dari;
+            periodeSampai = sampai;
             currentPage = 1;
 
             int totalLaporan = 0;

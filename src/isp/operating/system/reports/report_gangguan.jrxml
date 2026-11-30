@@ -1,176 +1,372 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="report_gangguan" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="c3d4e5f6-a7b8-4c9d-0e1f-2a3b4c5d6e7f">
-	<property name="ireport.zoom" value="1.0"/>
-	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="0"/>
+<!-- Template laporan resmi LAPORAN GANGGUAN PER TEKNISI: KOP perusahaan, tabel, total, tanda tangan, nomor halaman.
+     Identitas perusahaan & logo diisi dari util/ProfilPerusahaan.java lewat JasperReportManager. -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="report_gangguan" pageWidth="595" pageHeight="842" columnWidth="523" leftMargin="36" rightMargin="36" topMargin="28" bottomMargin="24" isSummaryWithPageHeaderAndFooter="true" uuid="ab767281-5dee-4226-8a7b-51dc562d2424">
+	<style name="Baris" mode="Transparent" forecolor="#0F172A" fontSize="9">
+		<box topPadding="2" leftPadding="5" bottomPadding="2" rightPadding="5">
+			<bottomPen lineWidth="0.5" lineColor="#E2E8F0"/>
+		</box>
+		<conditionalStyle>
+			<conditionExpression><![CDATA[$V{REPORT_COUNT} % 2 == 0]]></conditionExpression>
+			<style mode="Opaque" backcolor="#F1F5F9"/>
+		</conditionalStyle>
+	</style>
+	<parameter name="JUDUL" class="java.lang.String"/>
+	<parameter name="KETERANGAN" class="java.lang.String"/>
 	<parameter name="USER_DIVISI" class="java.lang.String"/>
 	<parameter name="USER_NAMA" class="java.lang.String"/>
+	<parameter name="PERUSAHAAN_NAMA" class="java.lang.String"/>
+	<parameter name="PERUSAHAAN_TAGLINE" class="java.lang.String"/>
+	<parameter name="PERUSAHAAN_ALAMAT" class="java.lang.String"/>
+	<parameter name="PERUSAHAAN_KONTAK" class="java.lang.String"/>
+	<parameter name="PERUSAHAAN_KOTA" class="java.lang.String"/>
+	<parameter name="PERUSAHAAN_LOGO" class="java.awt.Image"/>
 	<field name="no" class="java.lang.Integer"/>
 	<field name="namaTeknisi" class="java.lang.String"/>
 	<field name="totalLaporan" class="java.lang.Integer"/>
 	<field name="selesai" class="java.lang.Integer"/>
 	<field name="pending" class="java.lang.Integer"/>
-	<background>
-		<band splitType="Stretch"/>
-	</background>
+	<variable name="TOTAL_LAPORAN" class="java.lang.Integer" calculation="Sum">
+		<variableExpression><![CDATA[$F{totalLaporan}]]></variableExpression>
+	</variable>
+	<variable name="TOTAL_SELESAI" class="java.lang.Integer" calculation="Sum">
+		<variableExpression><![CDATA[$F{selesai}]]></variableExpression>
+	</variable>
+	<variable name="TOTAL_PROSES" class="java.lang.Integer" calculation="Sum">
+		<variableExpression><![CDATA[$F{pending}]]></variableExpression>
+	</variable>
 	<title>
-		<band splitType="Stretch"/>
+		<band height="144" splitType="Stretch">
+			<image scaleImage="RetainShape" hAlign="Left" vAlign="Middle" onErrorType="Blank">
+				<reportElement x="0" y="2" width="74" height="58" uuid="5d1ce62e-7c1b-4b2d-8f4c-7e32756a61f1"/>
+				<imageExpression><![CDATA[$P{PERUSAHAAN_LOGO}]]></imageExpression>
+			</image>
+			<textField isBlankWhenNull="true">
+				<reportElement forecolor="#1E3A8A" x="80" y="0" width="363" height="24" uuid="39bce88b-e2b3-4ca7-b9db-a19d4851e5b3"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="18" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{PERUSAHAAN_NAMA}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement forecolor="#475569" x="80" y="24" width="363" height="13" uuid="857fad84-8152-4cc3-91ae-b8bb535a1d5e"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8.5" isItalic="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{PERUSAHAAN_TAGLINE}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement forecolor="#1F2937" x="80" y="37" width="363" height="12" uuid="1ba02dee-58aa-4691-beb3-546d536dc022"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8.5"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{PERUSAHAAN_ALAMAT}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement forecolor="#1F2937" x="80" y="49" width="363" height="12" uuid="62ae8a4a-44f6-4161-96bf-b371775c521e"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="8.5"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{PERUSAHAAN_KONTAK}]]></textFieldExpression>
+			</textField>
+			<line>
+				<reportElement forecolor="#1E3A8A" x="0" y="66" width="523" height="1" uuid="591ff7f7-d8eb-40c0-aa1f-cc8679cccd6e"/>
+				<graphicElement>
+					<pen lineWidth="2.25" lineColor="#1E3A8A"/>
+				</graphicElement>
+			</line>
+			<line>
+				<reportElement forecolor="#EA7A1F" x="0" y="70" width="523" height="1" uuid="8aed9b72-617f-42aa-9e27-29a6defd2b4e"/>
+				<graphicElement>
+					<pen lineWidth="0.75" lineColor="#EA7A1F"/>
+				</graphicElement>
+			</line>
+			<textField isBlankWhenNull="true">
+				<reportElement forecolor="#0F172A" x="0" y="82" width="523" height="20" uuid="99525741-8465-4780-86df-29c995fd8527"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="14" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{JUDUL} == null ? "LAPORAN GANGGUAN PER TEKNISI" : $P{JUDUL}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement forecolor="#334155" x="0" y="102" width="523" height="14" uuid="8c30a019-9394-4ddc-a7e1-339baf5e4875"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="9.5"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{KETERANGAN}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement forecolor="#64748B" x="0" y="124" width="300" height="12" uuid="3381e4fb-d41f-46f9-9838-221a410957ec"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Tanggal cetak: " + new java.text.SimpleDateFormat("EEEE, dd MMMM yyyy HH:mm", $P{REPORT_LOCALE}).format(new java.util.Date())]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement forecolor="#64748B" x="300" y="124" width="223" height="12" uuid="af24900b-3ecc-4e54-85a1-afb3883beacf"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<text><![CDATA[Sumber data: ISP Operating System]]></text>
+			</staticText>
+		</band>
 	</title>
 	<pageHeader>
-		<band height="80" splitType="Stretch">
-			<staticText>
-				<reportElement x="0" y="20" width="555" height="30" uuid="d4e5f6a7-b8c9-4d0e-a1f2-a3b4c5d6e7f8"/>
-				<textElement textAlignment="Center" verticalAlignment="Middle">
-					<font size="20" isBold="true"/>
+		<band height="24" splitType="Stretch">
+			<printWhenExpression><![CDATA[$V{PAGE_NUMBER} > 1]]></printWhenExpression>
+			<textField isBlankWhenNull="true">
+				<reportElement forecolor="#1E3A8A" x="0" y="0" width="260" height="14" uuid="fe578fa9-f638-423d-b701-be0f07c94572"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="8" isBold="true"/>
 				</textElement>
-				<text><![CDATA[LAPORAN DATA GANGGUAN]]></text>
-			</staticText>
-			<textField pattern="dd/MM/yyyy">
-				<reportElement x="455" y="59" width="100" height="20" uuid="e5f6a7b8-c9d0-4e1f-a2b3-a4c5d6e7f8a9"/>
-				<textElement textAlignment="Right"/>
-				<textFieldExpression><![CDATA[new java.util.Date()]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$P{PERUSAHAAN_NAMA}]]></textFieldExpression>
 			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement forecolor="#64748B" x="260" y="0" width="263" height="14" uuid="113594a2-c228-49ca-8d0a-4b75c51f65d1"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{JUDUL}]]></textFieldExpression>
+			</textField>
+			<line>
+				<reportElement forecolor="#CBD5E1" x="0" y="17" width="523" height="1" uuid="6b4fb87a-080c-4f54-9d74-c76c0bffd655"/>
+				<graphicElement>
+					<pen lineWidth="0.75" lineColor="#CBD5E1"/>
+				</graphicElement>
+			</line>
 		</band>
 	</pageHeader>
 	<columnHeader>
-		<band height="30" splitType="Stretch">
+		<band height="26" splitType="Stretch">
 			<staticText>
-				<reportElement x="0" y="0" width="40" height="30" uuid="f6a7b8c9-d0e1-4f2a-a3b4-a5c6d7e8f9a0"/>
-				<box>
-					<pen lineWidth="1.0"/>
+				<reportElement mode="Opaque" forecolor="#FFFFFF" backcolor="#1E3A8A" x="0" y="0" width="36" height="26" uuid="bce6eb18-287f-4581-8ba4-52887e91f077"/>
+				<box topPadding="0" leftPadding="4" bottomPadding="0" rightPadding="4">
+					<pen lineWidth="0.5" lineColor="#1E3A8A"/>
+					<leftPen lineWidth="0.5" lineColor="#3B5BA9"/>
 				</box>
 				<textElement textAlignment="Center" verticalAlignment="Middle">
-					<font isBold="true"/>
+					<font size="9" isBold="true"/>
 				</textElement>
 				<text><![CDATA[No]]></text>
 			</staticText>
 			<staticText>
-				<reportElement x="40" y="0" width="215" height="30" uuid="a7b8c9d0-e1f2-4a3b-b4c5-c6d7e8f9a0b1"/>
-				<box>
-					<pen lineWidth="1.0"/>
+				<reportElement mode="Opaque" forecolor="#FFFFFF" backcolor="#1E3A8A" x="36" y="0" width="207" height="26" uuid="d06bc80a-d067-4381-999a-3737c8f2cee8"/>
+				<box topPadding="0" leftPadding="4" bottomPadding="0" rightPadding="4">
+					<pen lineWidth="0.5" lineColor="#1E3A8A"/>
+					<leftPen lineWidth="0.5" lineColor="#3B5BA9"/>
 				</box>
 				<textElement textAlignment="Center" verticalAlignment="Middle">
-					<font isBold="true"/>
+					<font size="9" isBold="true"/>
 				</textElement>
 				<text><![CDATA[Nama Teknisi]]></text>
 			</staticText>
 			<staticText>
-				<reportElement x="255" y="0" width="100" height="30" uuid="b8c9d0e1-f2a3-4b4c-c5d6-d7e8f9a0b1c2"/>
-				<box>
-					<pen lineWidth="1.0"/>
+				<reportElement mode="Opaque" forecolor="#FFFFFF" backcolor="#1E3A8A" x="243" y="0" width="90" height="26" uuid="5a29ce59-f7f4-4944-bbc4-71128ca03ebb"/>
+				<box topPadding="0" leftPadding="4" bottomPadding="0" rightPadding="4">
+					<pen lineWidth="0.5" lineColor="#1E3A8A"/>
+					<leftPen lineWidth="0.5" lineColor="#3B5BA9"/>
 				</box>
 				<textElement textAlignment="Center" verticalAlignment="Middle">
-					<font isBold="true"/>
+					<font size="9" isBold="true"/>
 				</textElement>
 				<text><![CDATA[Total Laporan]]></text>
 			</staticText>
 			<staticText>
-				<reportElement x="355" y="0" width="100" height="30" uuid="c9d0e1f2-a3b4-4c5d-d6e7-e8f9a0b1c2d3"/>
-				<box>
-					<pen lineWidth="1.0"/>
+				<reportElement mode="Opaque" forecolor="#FFFFFF" backcolor="#1E3A8A" x="333" y="0" width="90" height="26" uuid="aea50e31-2e43-4a04-9f91-77b889a1107a"/>
+				<box topPadding="0" leftPadding="4" bottomPadding="0" rightPadding="4">
+					<pen lineWidth="0.5" lineColor="#1E3A8A"/>
+					<leftPen lineWidth="0.5" lineColor="#3B5BA9"/>
 				</box>
 				<textElement textAlignment="Center" verticalAlignment="Middle">
-					<font isBold="true"/>
+					<font size="9" isBold="true"/>
 				</textElement>
 				<text><![CDATA[Selesai]]></text>
 			</staticText>
 			<staticText>
-				<reportElement x="455" y="0" width="100" height="30" uuid="d0e1f2a3-b4c5-4d6e-e7f8-f9a0b1c2d3e4"/>
-				<box>
-					<pen lineWidth="1.0"/>
+				<reportElement mode="Opaque" forecolor="#FFFFFF" backcolor="#1E3A8A" x="423" y="0" width="100" height="26" uuid="dad6873f-d2ce-4873-9619-52a560433cb9"/>
+				<box topPadding="0" leftPadding="4" bottomPadding="0" rightPadding="4">
+					<pen lineWidth="0.5" lineColor="#1E3A8A"/>
+					<leftPen lineWidth="0.5" lineColor="#3B5BA9"/>
 				</box>
 				<textElement textAlignment="Center" verticalAlignment="Middle">
-					<font isBold="true"/>
+					<font size="9" isBold="true"/>
 				</textElement>
-				<text><![CDATA[Pending]]></text>
+				<text><![CDATA[Proses]]></text>
 			</staticText>
 		</band>
 	</columnHeader>
 	<detail>
-		<band height="20" splitType="Stretch">
-			<textField>
-				<reportElement x="0" y="0" width="40" height="20" uuid="e1f2a3b4-c5d6-4e7f-a8b9-a0b1c2d3e4f5"/>
-				<box leftPadding="5">
-					<pen lineWidth="1.0"/>
-				</box>
+		<band height="18" splitType="Stretch">
+			<textField textAdjust="StretchHeight" isBlankWhenNull="true">
+				<reportElement style="Baris" stretchType="RelativeToTallestObject" x="0" y="0" width="36" height="18" uuid="3353c762-f155-4ee5-b45e-d506b5a5ae8e"/>
 				<textElement textAlignment="Center" verticalAlignment="Middle"/>
 				<textFieldExpression><![CDATA[$F{no}]]></textFieldExpression>
 			</textField>
-			<textField>
-				<reportElement x="40" y="0" width="215" height="20" uuid="f2a3b4c5-d6e7-4f8a-a9b0-c1d2e3f4a5b6"/>
-				<box leftPadding="5">
-					<pen lineWidth="1.0"/>
-				</box>
-				<textElement verticalAlignment="Middle"/>
+			<textField textAdjust="StretchHeight" isBlankWhenNull="true">
+				<reportElement style="Baris" stretchType="RelativeToTallestObject" x="36" y="0" width="207" height="18" uuid="0c4eb2cd-096c-4361-b2ce-17f8f4d93662"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
 				<textFieldExpression><![CDATA[$F{namaTeknisi}]]></textFieldExpression>
 			</textField>
-			<textField>
-				<reportElement x="255" y="0" width="100" height="20" uuid="a3b4c5d6-e7f8-4a9b-b0c1-d2e3f4a5b6c7"/>
-				<box leftPadding="5">
-					<pen lineWidth="1.0"/>
-				</box>
+			<textField textAdjust="StretchHeight" isBlankWhenNull="true">
+				<reportElement style="Baris" stretchType="RelativeToTallestObject" x="243" y="0" width="90" height="18" uuid="3b32152b-f806-483c-ac5b-ace2f15e6262"/>
 				<textElement textAlignment="Center" verticalAlignment="Middle"/>
 				<textFieldExpression><![CDATA[$F{totalLaporan}]]></textFieldExpression>
 			</textField>
-			<textField>
-				<reportElement x="355" y="0" width="100" height="20" uuid="b4c5d6e7-f8a9-4b0a-c1d2-d3e4f5a6b7c8"/>
-				<box leftPadding="5">
-					<pen lineWidth="1.0"/>
-				</box>
+			<textField textAdjust="StretchHeight" isBlankWhenNull="true">
+				<reportElement style="Baris" stretchType="RelativeToTallestObject" x="333" y="0" width="90" height="18" uuid="0d2ae28e-f318-43c1-89bf-c57cf9ff9d4d"/>
 				<textElement textAlignment="Center" verticalAlignment="Middle"/>
 				<textFieldExpression><![CDATA[$F{selesai}]]></textFieldExpression>
 			</textField>
-			<textField>
-				<reportElement x="455" y="0" width="100" height="20" uuid="c5d6e7f8-a9b0-4c1d-d2e3-e4f5a6b7c8d9"/>
-				<box leftPadding="5">
-					<pen lineWidth="1.0"/>
-				</box>
+			<textField textAdjust="StretchHeight" isBlankWhenNull="true">
+				<reportElement style="Baris" stretchType="RelativeToTallestObject" x="423" y="0" width="100" height="18" uuid="ca4a8251-64f4-48cb-b240-907ccb4da43a"/>
 				<textElement textAlignment="Center" verticalAlignment="Middle"/>
 				<textFieldExpression><![CDATA[$F{pending}]]></textFieldExpression>
 			</textField>
 		</band>
 	</detail>
 	<pageFooter>
-            <band height="120" splitType="Stretch">
-
-                <!-- Tanggal -->
-                <textField>
-                    <reportElement x="300" y="10" width="255" height="20"
-                        uuid="f1a2b3c4-d5e6-4f7a-8d9e-0f1a2b3c4d5e"/>
-                    <textElement textAlignment="Center" verticalAlignment="Middle">
-                        <font size="11"/>
-                    </textElement>
-                    <textFieldExpression><![CDATA[
-                        "Jakarta, " +
-                        new java.text.SimpleDateFormat(
-                            "EEEE, dd MMMM yyyy",
-                            java.util.Locale.forLanguageTag("id-ID")
-                        ).format(new java.util.Date())
-                    ]]></textFieldExpression>
-                </textField>
-
-                <!-- Divisi -->
-                <textField>
-                    <reportElement x="300" y="30" width="255" height="20"
-                        uuid="e2f3a4b5-c6d7-4e8f-9a0b-1c2d3e4f5a6b"/>
-                    <textElement textAlignment="Center" verticalAlignment="Middle">
-                        <font size="11"/>
-                    </textElement>
-                    <textFieldExpression><![CDATA[$P{USER_DIVISI}]]></textFieldExpression>
-                </textField>
-
-                <!-- Nama -->
-                <textField>
-                    <reportElement x="300" y="80" width="255" height="20"
-                        uuid="d3e4f5a6-b7c8-4d9e-8f0a-1b2c3d4e5f6a"/>
-                    <textElement textAlignment="Center" verticalAlignment="Middle">
-                        <font size="11" isBold="true"/>
-                    </textElement>
-                    <textFieldExpression><![CDATA[
-                        "( " + $P{USER_NAMA} + " )"
-                    ]]></textFieldExpression>
-                </textField>
-
-            </band>
-        </pageFooter>
+		<band height="24" splitType="Stretch">
+			<line>
+				<reportElement forecolor="#CBD5E1" x="0" y="4" width="523" height="1" uuid="aa707cdd-d4aa-4bb1-9255-486417ff6c3c"/>
+				<graphicElement>
+					<pen lineWidth="0.75" lineColor="#CBD5E1"/>
+				</graphicElement>
+			</line>
+			<textField isBlankWhenNull="true">
+				<reportElement forecolor="#64748B" x="0" y="8" width="400" height="12" uuid="d7f88616-a76b-49c8-81de-910de630561e"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="7.5"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{PERUSAHAAN_NAMA} + "  •  Dokumen ini dicetak otomatis dari ISP Operating System"]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement forecolor="#64748B" x="400" y="8" width="103" height="12" uuid="1527b3f7-2eb0-40d3-af01-c0047684ed71"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font size="7.5"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Halaman " + $V{PAGE_NUMBER} + " dari "]]></textFieldExpression>
+			</textField>
+			<textField evaluationTime="Report" isBlankWhenNull="true">
+				<reportElement forecolor="#64748B" x="503" y="8" width="20" height="12" uuid="75b2ba58-b103-4587-ba8b-b6746d4c958e"/>
+				<box topPadding="0" leftPadding="3" bottomPadding="0" rightPadding="0"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font size="7.5"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+		</band>
+	</pageFooter>
+	<summary>
+		<band height="166" splitType="Prevent">
+			<staticText>
+				<reportElement mode="Opaque" forecolor="#1E3A8A" backcolor="#E0E7FF" x="0" y="0" width="243" height="20" uuid="cf8b5e96-1282-46bd-bf60-a6401fca2e67"/>
+				<box topPadding="0" leftPadding="5" bottomPadding="0" rightPadding="5">
+					<topPen lineWidth="1.0" lineColor="#1E3A8A"/>
+					<bottomPen lineWidth="1.0" lineColor="#1E3A8A"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font size="9" isBold="true"/>
+				</textElement>
+				<text><![CDATA[TOTAL]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement mode="Opaque" forecolor="#1E3A8A" backcolor="#E0E7FF" x="243" y="0" width="90" height="20" uuid="bdd778d0-d8e5-4d93-8ea9-4e17efe2dcbe"/>
+				<box topPadding="0" leftPadding="5" bottomPadding="0" rightPadding="5">
+					<topPen lineWidth="1.0" lineColor="#1E3A8A"/>
+					<bottomPen lineWidth="1.0" lineColor="#1E3A8A"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="9" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{TOTAL_LAPORAN}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement mode="Opaque" forecolor="#1E3A8A" backcolor="#E0E7FF" x="333" y="0" width="90" height="20" uuid="2a32a4ad-4b23-4e2d-a34a-5a2537cd0270"/>
+				<box topPadding="0" leftPadding="5" bottomPadding="0" rightPadding="5">
+					<topPen lineWidth="1.0" lineColor="#1E3A8A"/>
+					<bottomPen lineWidth="1.0" lineColor="#1E3A8A"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="9" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{TOTAL_SELESAI}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement mode="Opaque" forecolor="#1E3A8A" backcolor="#E0E7FF" x="423" y="0" width="100" height="20" uuid="6e42847c-5e7d-4ae8-8c73-efbe05388d2b"/>
+				<box topPadding="0" leftPadding="5" bottomPadding="0" rightPadding="5">
+					<topPen lineWidth="1.0" lineColor="#1E3A8A"/>
+					<bottomPen lineWidth="1.0" lineColor="#1E3A8A"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="9" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{TOTAL_PROSES}]]></textFieldExpression>
+			</textField>
+			<textField textAdjust="StretchHeight" isBlankWhenNull="true">
+				<reportElement forecolor="#334155" positionType="Float" x="0" y="28" width="523" height="13" uuid="965bd462-d323-46bb-9760-24d82213dfd7"/>
+				<textElement textAlignment="Left" verticalAlignment="Top">
+					<font size="8.5"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Tingkat penyelesaian: " + ($V{TOTAL_LAPORAN} == 0 ? "-" : String.format($P{REPORT_LOCALE}, "%.1f%%", $V{TOTAL_SELESAI} * 100.0 / $V{TOTAL_LAPORAN})) + " (" + $V{TOTAL_SELESAI} + " dari " + $V{TOTAL_LAPORAN} + " laporan selesai)"]]></textFieldExpression>
+			</textField>
+			<textField textAdjust="StretchHeight" isBlankWhenNull="true">
+				<reportElement forecolor="#64748B" positionType="Float" x="0" y="41" width="523" height="13" uuid="e0b67f60-e156-4a7a-8d5a-bdba737678a7"/>
+				<textElement textAlignment="Left" verticalAlignment="Top">
+					<font size="8.5" isItalic="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Status \"Proses\" berarti gangguan masih dalam penanganan teknisi."]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement forecolor="#0F172A" positionType="Float" x="313" y="66" width="200" height="13" uuid="a5812f14-e349-4920-bfad-4c3457568305"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="9.5"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{PERUSAHAAN_KOTA} + ", " + new java.text.SimpleDateFormat("dd MMMM yyyy", $P{REPORT_LOCALE}).format(new java.util.Date())]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement forecolor="#0F172A" positionType="Float" x="10" y="81" width="200" height="13" uuid="67aeb38e-28c5-4a31-8af7-706210f6c360"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="9.5"/>
+				</textElement>
+				<text><![CDATA[Dibuat oleh,]]></text>
+			</staticText>
+			<staticText>
+				<reportElement forecolor="#0F172A" positionType="Float" x="313" y="81" width="200" height="13" uuid="333d3d1e-0c1b-4688-adb7-ae71d931b113"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="9.5"/>
+				</textElement>
+				<text><![CDATA[Mengetahui,]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement forecolor="#0F172A" positionType="Float" x="10" y="94" width="200" height="13" uuid="f583771c-2468-4772-b5f4-ce88de9cec34"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="9.5"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{USER_DIVISI}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement forecolor="#0F172A" positionType="Float" x="313" y="94" width="200" height="13" uuid="14b13c21-a7b8-410c-a83b-929966cf7c89"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="9.5"/>
+				</textElement>
+				<text><![CDATA[Manager Operasional]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement forecolor="#0F172A" positionType="Float" x="10" y="150" width="200" height="14" uuid="174567d7-20cd-49c7-a874-51a0b1d43bb2"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="9.5" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["( " + ($P{USER_NAMA} == null ? "...................................." : $P{USER_NAMA}) + " )"]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement forecolor="#0F172A" positionType="Float" x="313" y="150" width="200" height="14" uuid="bd8bf7fd-3bf6-430f-b1f2-a09f693c1f80"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="9.5"/>
+				</textElement>
+				<text><![CDATA[( .................................................. )]]></text>
+			</staticText>
+		</band>
+	</summary>
 </jasperReport>

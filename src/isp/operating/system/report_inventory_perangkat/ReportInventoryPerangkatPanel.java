@@ -55,8 +55,10 @@ public class ReportInventoryPerangkatPanel extends JPanel implements Refreshable
         
         btnPrint.addActionListener(e -> {
             HashMap<String, Object> parameters = new HashMap<>();
-            parameters.put("USER_DIVISI", "Divisi Warehouse");
-            parameters.put("USER_NAMA", "Staff Inventory");
+            parameters.put("JUDUL", "LAPORAN INVENTORY PERANGKAT");
+            parameters.put("KETERANGAN", "Posisi stok per " + JasperReportManager.hariIni());
+            parameters.put("USER_DIVISI", "Admin Sistem");
+            parameters.put("USER_NAMA", "Administrator ISP");
             JasperReportManager.showReportWithCollection("report_inventory", parameters, inventoryList);
         });
 

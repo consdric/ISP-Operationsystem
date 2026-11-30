@@ -17,6 +17,8 @@ import java.util.List;
 
 import isp.operating.system.util.JasperReportManager;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 public class ReportDataPelangganPanel extends JPanel implements RefreshablePanel {
     private static final int ROWS_PER_PAGE = 15;
@@ -27,6 +29,7 @@ public class ReportDataPelangganPanel extends JPanel implements RefreshablePanel
     private final List<ReportPelanggan> pelangganList = new ArrayList<>();
     private boolean loadingStatusOptions;
     private int currentPage = 1;
+    private String statusLaporan = "Semua"; // filter status dari data yang sedang tampil
 
     public ReportDataPelangganPanel() {
         initComponents();
@@ -56,8 +59,12 @@ public class ReportDataPelangganPanel extends JPanel implements RefreshablePanel
         
         btnPrint.addActionListener(e -> {
             HashMap<String, Object> parameters = new HashMap<>();
-            parameters.put("USER_DIVISI", "Divisi IT Operational");
+            parameters.put("JUDUL", "LAPORAN DATA PELANGGAN");
+            parameters.put("KETERANGAN", "Status pelanggan: " + statusLaporan
+                + "   •   Data per " + JasperReportManager.hariIni());
+            parameters.put("USER_DIVISI", "Admin Sistem");
             parameters.put("USER_NAMA", "Administrator ISP");
+            putJumlahPelanggan(parameters);
             // Use JRBeanCollectionDataSource to avoid "column0" index issues
             JasperReportManager.showReportWithCollection("data_pelanggan", parameters, pelangganList);
         });
@@ -89,6 +96,17 @@ public class ReportDataPelangganPanel extends JPanel implements RefreshablePanel
                     .addComponent(btnPrint, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
+    }
+
+    private void putJumlahPelanggan(Map<String, Object> parameters) {
+        // Satu pelanggan bisa muncul di beberapa baris (satu baris per instalasi), jadi dihitung per id.
+        Map<Integer, String> statusPerPelanggan = new LinkedHashMap<>();
+        for (ReportPelanggan row : pelangganList) {
+            statusPerPelanggan.put(row.getIdPelanggan(), row.getStatus());
+        }
+        parameters.put("JUMLAH_PELANGGAN", statusPerPelanggan.size());
+        parameters.put("JUMLAH_AKTIF", (int) statusPerPelanggan.values().stream().filter("Aktif"::equals).count());
+        parameters.put("JUMLAH_NONAKTIF", (int) statusPerPelanggan.values().stream().filter("Nonaktif"::equals).count());
     }
 
     private void styleHeaderButton(javax.swing.JButton button, java.awt.Color background, int width) {
@@ -149,6 +167,7 @@ public class ReportDataPelangganPanel extends JPanel implements RefreshablePanel
             List<ReportPelanggan> rows = repository.find(statusFilter);
             pelangganList.clear();
             pelangganList.addAll(rows);
+            statusLaporan = statusFilter;
             currentPage = 1;
             updateTable();
         } catch (SQLException e) {
