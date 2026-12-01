@@ -437,11 +437,12 @@ Semua report panel memiliki:
 - Label ringkasan (total / agregat)
 
 Format cetak (sama untuk keempat laporan, A4 portrait):
-- **KOP perusahaan**: logo, nama PT Akses Satu Nusantara, alamat, kontak, garis ganda
+- **Kop surat resmi PT. Akses Satu Nusantara** di setiap halaman: logo SAT-1 + garis kop di atas,
+  watermark globe, dan kaki kop (email, telepon, alamat, pita biru-oranye) di bawah
 - Judul laporan + keterangan (periode / filter / posisi stok) + tanggal cetak
-- Tabel dengan header biru, baris selang-seling, dan baris **TOTAL**
-- Catatan ringkas, blok tanda tangan **Dibuat oleh** dan **Mengetahui**
-- Halaman 2 dst. memakai header ringkas; footer berisi "Halaman X dari Y"
+- Tabel dengan header biru, baris selang-seling, dan baris **TOTAL**, rata dengan garis kop
+- Catatan ringkas; bagian bawah tiap halaman: "Jakarta, <tanggal>", divisi, dan nama
+- Halaman 2 dst. menampilkan judul + keterangan laporan di bawah kop
 
 ---
 
@@ -502,14 +503,15 @@ Export data tabel ke file:
 Format uang dengan titik sebagai pemisah ribuan, apa pun bahasa komputer pengguna.
 
 #### `util/ProfilPerusahaan.java`
-Identitas perusahaan untuk KOP laporan cetak (nama, alamat, kontak, kota tanda tangan).
-Sumber: situs resmi perusahaan (sat1.id). Logo ada di `reports/logo_perusahaan.png`;
-untuk mengganti logo cukup timpa file tersebut.
+Nama perusahaan dan lokasi gambar kop surat. Kop diambil dari template resmi perusahaan
+lalu dipotong jadi tiga gambar di `reports/`: `kop_header.png` (logo + garis),
+`kop_watermark.png` (globe), dan `kop_footer.png` (kontak + pita). Untuk mengganti kop,
+timpa ketiga file itu dengan ukuran yang sama.
 
 #### `util/JasperReportManager.java`
-Compile template `.jrxml`, isi data, lalu tampilkan preview. Parameter KOP (identitas
-perusahaan + logo) ditambahkan otomatis untuk semua laporan; panel hanya mengisi
-`JUDUL`, `KETERANGAN`, dan data khusus laporannya.
+Compile template `.jrxml`, isi data, lalu tampilkan preview. Parameter kop surat
+(`KOP_HEADER`, `KOP_WATERMARK`, `KOP_FOOTER`) ditambahkan otomatis untuk semua laporan;
+panel hanya mengisi `JUDUL`, `KETERANGAN`, dan data khusus laporannya.
 
 ---
 

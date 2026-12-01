@@ -1,20 +1,25 @@
 package isp.operating.system.util;
 
 /**
- * Profil perusahaan untuk KOP (kepala surat) di semua laporan cetak.
+ * Profil perusahaan dan kop surat resmi untuk semua laporan cetak.
  * <p>
- * Sumber data: situs resmi perusahaan sat1.id / aksessatunusantara.id
- * (diakses 30 November 2026). Bila alamat atau kontak berubah, cukup ubah di sini.
- * Logo ada di {@code reports/logo_perusahaan.png}; untuk mengganti logo, timpa file itu.
+ * Kop surat diambil dari template resmi perusahaan (kop surat PT. Akses Satu Nusantara)
+ * lalu dipotong menjadi tiga gambar di folder {@code reports/}:
+ * <ul>
+ * <li>{@code kop_header.png}: logo SAT-1, nama PT, garis kop</li>
+ * <li>{@code kop_watermark.png}: watermark globe di tengah halaman</li>
+ * <li>{@code kop_footer.png}: email, telepon, alamat, dan pita biru-oranye</li>
+ * </ul>
+ * Kop dipasang di setiap halaman laporan. Bila kop berubah, cukup timpa ketiga file itu
+ * dengan ukuran yang sama.
  */
 public final class ProfilPerusahaan {
-    public static final String NAMA = "PT AKSES SATU NUSANTARA";
-    public static final String TAGLINE = "Internet Service Provider • Akses Internet Satelit Seluruh Nusantara";
-    public static final String ALAMAT = "Gedung Cyber 1, Jl. Kuningan Barat No. 8, Jakarta Selatan 12710";
-    public static final String KONTAK = "Telp/WA: +62 812 9988 4588   |   Email: info@sat1.id   |   Web: www.sat1.id";
-    /** Kota untuk baris tanda tangan, misal "Jakarta, 30 November 2026". */
-    public static final String KOTA = "Jakarta";
-    public static final String LOGO = "/isp/operating/system/reports/logo_perusahaan.png";
+    public static final String NAMA = "PT. Akses Satu Nusantara";
+
+    /** Lokasi gambar kop di classpath (tanpa "/" di depan, sesuai cara JasperReports mencari file). */
+    public static final String KOP_HEADER = "isp/operating/system/reports/kop_header.png";
+    public static final String KOP_WATERMARK = "isp/operating/system/reports/kop_watermark.png";
+    public static final String KOP_FOOTER = "isp/operating/system/reports/kop_footer.png";
 
     private ProfilPerusahaan() {
     }

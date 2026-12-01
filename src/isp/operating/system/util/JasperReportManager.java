@@ -7,45 +7,28 @@ import net.sf.jasperreports.view.JasperViewer;
 import net.sf.jasperreports.engine.data.JRBeanCollectionDataSource;
 import net.sf.jasperreports.engine.data.JRTableModelDataSource;
 
-import java.awt.Image;
-import java.io.IOException;
 import java.io.InputStream;
-import java.net.URL;
 import java.sql.Connection;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Collection;
 import java.util.Date;
 import java.util.Map;
-import javax.imageio.ImageIO;
 import javax.swing.JOptionPane;
 import javax.swing.table.TableModel;
 
 public class JasperReportManager {
 
     /**
-     * Data KOP (kepala surat) yang sama untuk semua laporan: identitas perusahaan dan logo.
+     * Kop surat resmi yang sama untuk semua laporan (gambar kepala, watermark, kaki).
      * Panel cukup mengisi parameter khusus laporannya (JUDUL, KETERANGAN, dst).
+     * Gambar dibaca JasperReports dari classpath sekali per laporan lalu dipakai ulang di
+     * setiap halaman; kalau file tidak ada, laporan tetap tercetak tanpa kop.
      */
     private static void addKopParameters(Map<String, Object> parameters) {
-        parameters.put("PERUSAHAAN_NAMA", ProfilPerusahaan.NAMA);
-        parameters.put("PERUSAHAAN_TAGLINE", ProfilPerusahaan.TAGLINE);
-        parameters.put("PERUSAHAAN_ALAMAT", ProfilPerusahaan.ALAMAT);
-        parameters.put("PERUSAHAAN_KONTAK", ProfilPerusahaan.KONTAK);
-        parameters.put("PERUSAHAAN_KOTA", ProfilPerusahaan.KOTA);
-        parameters.put("PERUSAHAAN_LOGO", loadLogo());
-    }
-
-    private static Image loadLogo() {
-        URL logoUrl = JasperReportManager.class.getResource(ProfilPerusahaan.LOGO);
-        if (logoUrl == null) {
-            return null; // laporan tetap bisa dicetak, hanya tanpa logo
-        }
-        try {
-            return ImageIO.read(logoUrl);
-        } catch (IOException e) {
-            return null;
-        }
+        parameters.put("KOP_HEADER", ProfilPerusahaan.KOP_HEADER);
+        parameters.put("KOP_WATERMARK", ProfilPerusahaan.KOP_WATERMARK);
+        parameters.put("KOP_FOOTER", ProfilPerusahaan.KOP_FOOTER);
     }
 
     private static String viewerTitle(Map<String, Object> parameters) {
